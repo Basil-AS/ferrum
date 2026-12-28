@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
 import { useScopedInventory } from "@/lib/fleet"
@@ -31,10 +32,10 @@ export function PoolUsageWidget({ settings }: { settings: WidgetSettings }) {
   }
 
   if (guests.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No guests found.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No guests found.")}</p>
   }
   if (counts.size === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No guests are assigned to a pool yet.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No guests are assigned to a pool yet.")}</p>
   }
 
   const allPools = Array.from(counts.entries())
@@ -57,7 +58,7 @@ export function PoolUsageWidget({ settings }: { settings: WidgetSettings }) {
         </BarChart>
       </ResponsiveContainer>
       <p className="mt-1 text-center text-xs text-[var(--text-muted)]">
-        {counts.size} pool{counts.size === 1 ? "" : "s"} across {guests.length} guests{unassigned > 0 ? ` · ${unassigned} unassigned` : ""}
+        {counts.size}{tr(" pool")}{counts.size === 1 ? "" : "s"}{tr(" across ")}{guests.length}{tr(" guests")}{unassigned > 0 ? ` · ${unassigned} unassigned` : ""}
       </p>
       <WidgetViewAllLink to="/inventory" shown={rows.length} total={allPools.length} />
     </div>

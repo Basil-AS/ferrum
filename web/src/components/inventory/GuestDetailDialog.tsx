@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Camera, Copy, HardDrive, Loader2, Lock, Network, Pencil, Snowflake, SquareTerminal, Sun, Terminal, Trash2, Workflow, X } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
@@ -118,7 +119,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
         notes: configForm.notes,
       }),
     onSuccess: () => {
-      toast.success("Configuration updated")
+      toast.success(tr("Configuration updated"))
       setEditingConfig(false)
       queryClient.invalidateQueries({ queryKey: ["guest-config", connId, guest?.id] })
       queryClient.invalidateQueries({ queryKey: ["inventory"] })
@@ -134,7 +135,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
   const setExtraConfig = useMutation({
     mutationFn: (extra: Record<string, string>) => api.put(`${base}/config`, { extra }),
     onSuccess: () => {
-      toast.success("Configuration updated")
+      toast.success(tr("Configuration updated"))
       setEditingKey(null)
       dnsSyncedFor.current = undefined // pick up the saved values from the refetch
       queryClient.invalidateQueries({ queryKey: ["guest-config", connId, guest?.id] })
@@ -186,7 +187,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
   // --- QEMU guest agent (exec, fsfreeze, shutdown, set-password) ---
   const agentPing = useMutation({
     mutationFn: () => api.post(`${base}/agent/ping`),
-    onSuccess: () => toast.success("Guest agent responded"),
+    onSuccess: () => toast.success(tr("Guest agent responded")),
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Guest agent unavailable"),
   })
 
@@ -221,24 +222,24 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
 
   const agentShutdown = useMutation({
     mutationFn: () => api.post(`${base}/agent/shutdown`),
-    onSuccess: () => toast.success("Shutdown requested via guest agent"),
+    onSuccess: () => toast.success(tr("Shutdown requested via guest agent")),
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Agent shutdown failed"),
   })
 
   async function confirmFreeze() {
     const ok = await confirm({
-      title: "Freeze filesystems?",
-      description: "This suspends I/O inside the guest until thawed — leaving it frozen for long, or an unexpected disconnect, can hang the guest.",
-      confirmLabel: "Freeze filesystems",
+      title: tr("Freeze filesystems?"),
+      description: tr("This suspends I/O inside the guest until thawed — leaving it frozen for long, or an unexpected disconnect, can hang the guest."),
+      confirmLabel: tr("Freeze filesystems"),
     })
     if (ok) fsfreeze.mutate("freeze")
   }
 
   async function confirmAgentShutdown() {
     const ok = await confirm({
-      title: "Shut down guest via agent?",
-      description: "Requests a graceful shutdown from inside the guest through the guest agent. This cannot be undone.",
-      confirmLabel: "Shut down",
+      title: tr("Shut down guest via agent?"),
+      description: tr("Requests a graceful shutdown from inside the guest through the guest agent. This cannot be undone."),
+      confirmLabel: tr("Shut down"),
     })
     if (ok) agentShutdown.mutate()
   }
@@ -274,7 +275,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
         protected: protect,
       }),
     onSuccess: () => {
-      toast.success("Backup archive updated")
+      toast.success(tr("Backup archive updated"))
       queryClient.invalidateQueries({ queryKey: ["guest-backups", connId, guest?.id] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to update backup archive"),
@@ -364,7 +365,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
   // timeout isn't spent on the popup's own boot time. See openConsolePopup.
   const openConsole = useMutation({
     mutationFn: async () => api.post<{ wsPath: string; password?: string }>(`${base}/console`),
-    onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to open console"),
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : tr("Failed to open console")),
   })
   function handleOpenConsole() {
     if (guest) openConsolePopup(buildConsoleUrl(connId, guest), "width=1024,height=768", () => openConsole.mutateAsync())
@@ -387,7 +388,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
   const createSnap = useMutation({
     mutationFn: () => api.post(`${base}/snapshots`, { name: snapName }),
     onSuccess: () => {
-      toast.success("Snapshot creation started")
+      toast.success(tr("Snapshot creation started"))
       setSnapName("")
       invalidate()
     },
@@ -397,7 +398,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
   const rollbackSnap = useMutation({
     mutationFn: (name: string) => api.post(`${base}/snapshots/${encodeURIComponent(name)}/rollback`),
     onSuccess: () => {
-      toast.success("Rollback started")
+      toast.success(tr("Rollback started"))
       invalidate()
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Rollback failed"),
@@ -406,8 +407,8 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
   async function rollbackSnapshot(name: string) {
     const ok = await confirm({
       title: `Roll back to "${name}"?`,
-      description: "The guest's disks are reverted to the state captured in this snapshot. Changes made since then are lost.",
-      confirmLabel: "Roll back",
+      description: tr("The guest's disks are reverted to the state captured in this snapshot. Changes made since then are lost."),
+      confirmLabel: tr("Roll back"),
     })
     if (ok) rollbackSnap.mutate(name)
   }
@@ -415,8 +416,8 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
   async function removeSnapshot(name: string) {
     const ok = await confirm({
       title: `Delete snapshot "${name}"?`,
-      description: "The snapshot point is removed. The guest's current data is not affected.",
-      confirmLabel: "Delete snapshot",
+      description: tr("The snapshot point is removed. The guest's current data is not affected."),
+      confirmLabel: tr("Delete snapshot"),
     })
     if (ok) deleteSnap.mutate(name)
   }
@@ -424,7 +425,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
   const deleteSnap = useMutation({
     mutationFn: (name: string) => api.delete(`${base}/snapshots/${encodeURIComponent(name)}`),
     onSuccess: () => {
-      toast.success("Snapshot deleted")
+      toast.success(tr("Snapshot deleted"))
       invalidate()
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to delete snapshot"),
@@ -435,7 +436,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
   const cloneGuest = useMutation({
     mutationFn: () => api.post(`${base}/clone`, { newId: Number(cloneNewId), name: cloneName.trim() || undefined, full: true }),
     onSuccess: () => {
-      toast.success("Clone started")
+      toast.success(tr("Clone started"))
       handleOpenChange(false)
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Clone failed"),
@@ -445,7 +446,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
   const migrateGuest = useMutation({
     mutationFn: () => api.post(`${base}/migrate`, { targetNode: migrateTarget, online: guest?.status === "running" }),
     onSuccess: () => {
-      toast.success("Migration started")
+      toast.success(tr("Migration started"))
       handleOpenChange(false)
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Migration failed"),
@@ -454,7 +455,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
   const unlockGuest = useMutation({
     mutationFn: () => api.post(`${base}/unlock`),
     onSuccess: () => {
-      toast.success("Guest unlocked")
+      toast.success(tr("Guest unlocked"))
       invalidate()
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Unlock failed"),
@@ -462,9 +463,9 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
 
   async function clearLock() {
     const ok = await confirm({
-      title: "Clear this guest's lock?",
-      description: "Only do this if you're sure no task is actually using the guest — clearing a lock held by a running operation can corrupt its state.",
-      confirmLabel: "Clear lock",
+      title: tr("Clear this guest's lock?"),
+      description: tr("Only do this if you're sure no task is actually using the guest — clearing a lock held by a running operation can corrupt its state."),
+      confirmLabel: tr("Clear lock"),
     })
     if (ok) unlockGuest.mutate()
   }
@@ -491,7 +492,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
       return api.delete(base)
     },
     onSuccess: () => {
-      toast.success("Guest deletion started")
+      toast.success(tr("Guest deletion started"))
       queryClient.invalidateQueries({ queryKey: ["inventory"] })
       handleOpenChange(false)
     },
@@ -506,7 +507,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
       description: running
         ? "The guest is running — it will be shut down gracefully first, and deletion starts automatically once it's stopped (up to two minutes). All of its disks are removed. This cannot be undone."
         : "The guest and all of its disks are removed from the cluster. This cannot be undone.",
-      confirmLabel: running ? "Stop & delete guest" : "Delete guest",
+      confirmLabel: running ? "Stop & delete guest" : tr("Delete guest"),
     })
     if (ok) deleteGuest.mutate({ stopFirst: running })
   }
@@ -573,24 +574,24 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
 
         {guest.status === "running" && (
           <div className="flex flex-wrap items-center justify-around gap-x-4 gap-y-3 rounded-md border border-[var(--border)] bg-[var(--bg-muted)] px-3 py-3">
-            <GaugeChart value={(guest.cpu ?? 0) * 100} label="CPU" size={72} />
-            <GaugeChart value={guest.maxmem ? ((guest.mem ?? 0) / guest.maxmem) * 100 : 0} label="Memory" size={72} />
+            <GaugeChart value={(guest.cpu ?? 0) * 100} label={tr("CPU")} size={72} />
+            <GaugeChart value={guest.maxmem ? ((guest.mem ?? 0) / guest.maxmem) * 100 : 0} label={tr("Memory")} size={72} />
             {(guest.maxdisk ?? 0) > 0 && (
-              <GaugeChart value={guest.maxdisk ? ((guest.disk ?? 0) / guest.maxdisk) * 100 : 0} label="Disk" size={72} />
+              <GaugeChart value={guest.maxdisk ? ((guest.disk ?? 0) / guest.maxdisk) * 100 : 0} label={tr("Disk")} size={72} />
             )}
             <div className="min-w-40 space-y-0.5 text-xs text-[var(--text-muted)]">
               <p className="flex justify-between gap-3">
-                <span>Memory</span>
+                <span>{tr("Memory")}</span>
                 <span className="tabular">{formatBytes(guest.mem ?? 0)} / {formatBytes(guest.maxmem ?? 0)}</span>
               </p>
               {(guest.maxdisk ?? 0) > 0 && (
                 <p className="flex justify-between gap-3">
-                  <span>Disk</span>
+                  <span>{tr("Disk")}</span>
                   <span className="tabular">{formatBytes(guest.disk ?? 0)} / {formatBytes(guest.maxdisk ?? 0)}</span>
                 </p>
               )}
               <p className="flex justify-between gap-3">
-                <span>Uptime</span>
+                <span>{tr("Uptime")}</span>
                 <span className="tabular">{formatUptime(guest.uptime ?? 0)}</span>
               </p>
             </div>
@@ -600,27 +601,27 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
         {/* mt-3 keeps the tab bar clear of the live-status strip above it. */}
         <Tabs defaultValue="config" className="mt-3">
           <TabsList>
-            <TabsTrigger value="config">Config</TabsTrigger>
-            <TabsTrigger value="hardware">Hardware</TabsTrigger>
-            <TabsTrigger value="network">Network</TabsTrigger>
-            <TabsTrigger value="firewall">Firewall</TabsTrigger>
-            <TabsTrigger value="metrics">Metrics</TabsTrigger>
-            <TabsTrigger value="snapshots">Snapshots</TabsTrigger>
-            <TabsTrigger value="backups">Backups</TabsTrigger>
-            {canManage && guest.type === "qemu" && <TabsTrigger value="agent">Agent</TabsTrigger>}
-            {canOperate && <TabsTrigger value="actions">Actions</TabsTrigger>}
+            <TabsTrigger value="config">{tr("Config")}</TabsTrigger>
+            <TabsTrigger value="hardware">{tr("Hardware")}</TabsTrigger>
+            <TabsTrigger value="network">{tr("Network")}</TabsTrigger>
+            <TabsTrigger value="firewall">{tr("Firewall")}</TabsTrigger>
+            <TabsTrigger value="metrics">{tr("Metrics")}</TabsTrigger>
+            <TabsTrigger value="snapshots">{tr("Snapshots")}</TabsTrigger>
+            <TabsTrigger value="backups">{tr("Backups")}</TabsTrigger>
+            {canManage && guest.type === "qemu" && <TabsTrigger value="agent">{tr("Agent")}</TabsTrigger>}
+            {canOperate && <TabsTrigger value="actions">{tr("Actions")}</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="config" className="space-y-3">
             {configQuery.isLoading ? (
               <Skeleton className="h-24" />
             ) : configQuery.isError ? (
-              <ErrorState title="Couldn't load this guest's configuration" onRetry={configQuery.refetch} />
+              <ErrorState title={tr("Couldn't load this guest's configuration")} onRetry={configQuery.refetch} />
             ) : editingConfig ? (
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label>Cores</Label>
+                    <Label>{tr("Cores")}</Label>
                     <Input
                       type="number"
                       min={1}
@@ -629,7 +630,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Memory (MB)</Label>
+                    <Label>{tr("Memory (MB)")}</Label>
                     <Input
                       type="number"
                       min={16}
@@ -639,58 +640,54 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Tags (comma or semicolon separated)</Label>
+                  <Label>{tr("Tags (comma or semicolon separated)")}</Label>
                   <Input value={configForm.tags} onChange={(e) => setConfigForm((f) => ({ ...f, tags: e.target.value }))} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Notes</Label>
+                  <Label>{tr("Notes")}</Label>
                   <Textarea className="font-sans" rows={3} value={configForm.notes} onChange={(e) => setConfigForm((f) => ({ ...f, notes: e.target.value }))} />
                 </div>
                 <div className="flex gap-2">
-                  <Button size="sm" loading={updateConfig.isPending} onClick={() => updateConfig.mutate()}>
-                    Save
-                  </Button>
+                  <Button size="sm" loading={updateConfig.isPending} onClick={() => updateConfig.mutate()}>{tr("Save")}</Button>
                   <Button size="sm" variant="ghost" onClick={() => setEditingConfig(false)}>
-                    <X className="h-3.5 w-3.5" /> Cancel
-                  </Button>
+                    <X className="h-3.5 w-3.5" />{tr(" Cancel")}</Button>
                 </div>
               </div>
             ) : (
               <>
                 <dl className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <dt className="text-xs text-[var(--text-muted)]">Cores</dt>
+                    <dt className="text-xs text-[var(--text-muted)]">{tr("Cores")}</dt>
                     <dd>{configQuery.data?.cores ?? "-"}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[var(--text-muted)]">Memory</dt>
+                    <dt className="text-xs text-[var(--text-muted)]">{tr("Memory")}</dt>
                     <dd>{configQuery.data?.memory ? formatBytes(configQuery.data.memory * 1024 * 1024) : "-"}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[var(--text-muted)]">Boot order</dt>
+                    <dt className="text-xs text-[var(--text-muted)]">{tr("Boot order")}</dt>
                     <dd className="font-mono text-xs">{configQuery.data?.boot ?? "-"}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[var(--text-muted)]">Tags</dt>
+                    <dt className="text-xs text-[var(--text-muted)]">{tr("Tags")}</dt>
                     <dd>{configQuery.data?.tags || "-"}</dd>
                   </div>
                   {configQuery.data?.notes && (
                     <div className="col-span-2">
-                      <dt className="text-xs text-[var(--text-muted)]">Notes</dt>
+                      <dt className="text-xs text-[var(--text-muted)]">{tr("Notes")}</dt>
                       <dd className="whitespace-pre-wrap text-xs">{configQuery.data.notes}</dd>
                     </div>
                   )}
                 </dl>
                 <Button needs="manager" size="sm" variant="secondary" onClick={() => setEditingConfig(true)}>
-                  <Pencil className="h-3.5 w-3.5" /> Edit
-                </Button>
+                  <Pencil className="h-3.5 w-3.5" />{tr(" Edit")}</Button>
               </>
             )}
           </TabsContent>
 
           <TabsContent value="hardware" className="space-y-4">
             <div>
-              <p className="mb-1.5 text-xs font-medium text-[var(--text-muted)]">Disks</p>
+              <p className="mb-1.5 text-xs font-medium text-[var(--text-muted)]">{tr("Disks")}</p>
               <div className="space-y-1">
                 {(configQuery.data?.disks ?? []).map((d) => (
                   <div key={d.key} className="flex items-start gap-2 rounded-md border border-[var(--border)] px-3 py-1.5 text-sm">
@@ -698,11 +695,11 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                     <span className="break-all font-mono text-xs">{d.value}</span>
                   </div>
                 ))}
-                {(configQuery.data?.disks ?? []).length === 0 && <p className="text-sm text-[var(--text-muted)]">No disks found.</p>}
+                {(configQuery.data?.disks ?? []).length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No disks found.")}</p>}
               </div>
             </div>
             <div>
-              <p className="mb-1.5 text-xs font-medium text-[var(--text-muted)]">Network interfaces (configured)</p>
+              <p className="mb-1.5 text-xs font-medium text-[var(--text-muted)]">{tr("Network interfaces (configured)")}</p>
               <div className="space-y-1">
                 {(configQuery.data?.networkDevices ?? []).map((n) =>
                   editingKey === n.key ? (
@@ -731,7 +728,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                     </div>
                   ),
                 )}
-                {(configQuery.data?.networkDevices ?? []).length === 0 && <p className="text-sm text-[var(--text-muted)]">No network devices found.</p>}
+                {(configQuery.data?.networkDevices ?? []).length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No network devices found.")}</p>}
               </div>
             </div>
 
@@ -740,11 +737,11 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                 <p className="mb-1.5 text-xs font-medium text-[var(--text-muted)]">DNS</p>
                 <div className="flex flex-wrap items-end gap-2">
                   <div className="space-y-1">
-                    <Label className="text-xs">Nameserver</Label>
+                    <Label className="text-xs">{tr("Nameserver")}</Label>
                     <Input value={dns.nameserver} onChange={(e) => setDns((d) => ({ ...d, nameserver: e.target.value }))} placeholder="8.8.8.8 1.1.1.1" className="h-8 w-48 text-xs" />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs">Search domain</Label>
+                    <Label className="text-xs">{tr("Search domain")}</Label>
                     <Input value={dns.searchdomain} onChange={(e) => setDns((d) => ({ ...d, searchdomain: e.target.value }))} placeholder="example.com" className="h-8 w-48 text-xs" />
                   </div>
                   <Button
@@ -758,28 +755,23 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                       if (dns.searchdomain) extra.searchdomain = dns.searchdomain
                       setExtraConfig.mutate(extra)
                     }}
-                  >
-                    Save
-                  </Button>
+                  >{tr("Save")}</Button>
                 </div>
-                <p className="mt-1 text-xs text-[var(--text-muted)]">Falls back to the host's own resolv.conf when unset — clearing an already-set value needs Proxmox's own UI for now.</p>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">{tr("Falls back to the host's own resolv.conf when unset — clearing an already-set value needs Proxmox's own UI for now.")}</p>
               </div>
             )}
           </TabsContent>
 
           <TabsContent value="network" className="space-y-2">
             {guest.status !== "running" ? (
-              <p className="text-sm text-[var(--text-muted)]">Start this {guest.type === "lxc" ? "container" : "VM"} to see its live network info.</p>
+              <p className="text-sm text-[var(--text-muted)]">{tr("Start this ")}{guest.type === "lxc" ? "container" : "VM"}{tr(" to see its live network info.")}</p>
             ) : agentQuery.isLoading ? (
               <Skeleton className="h-24" />
             ) : agentQuery.isError ? (
               guest.type === "lxc" ? (
-                <p className="text-sm text-[var(--text-muted)]">Couldn't read the container's network namespace.</p>
+                <p className="text-sm text-[var(--text-muted)]">{tr("Couldn't read the container's network namespace.")}</p>
               ) : (
-                <p className="text-sm text-[var(--text-muted)]">
-                  Guest agent unavailable. Install <code className="rounded-sm bg-[var(--bg-muted)] px-1 py-0.5">qemu-guest-agent</code> inside the VM and enable
-                  the QEMU Guest Agent option for it, then reopen this dialog.
-                </p>
+                <p className="text-sm text-[var(--text-muted)]">{tr("Guest agent unavailable. Install ")}<code className="rounded-sm bg-[var(--bg-muted)] px-1 py-0.5">qemu-guest-agent</code>{tr(" inside the VM and enable the QEMU Guest Agent option for it, then reopen this dialog.")}</p>
               )
             ) : (
               <div className="space-y-1.5">
@@ -797,12 +789,12 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                         {(iface["ip-addresses"] ?? []).map((ip) => (
                           <Badge key={ip} variant="default">{ip}</Badge>
                         ))}
-                        {(iface["ip-addresses"] ?? []).length === 0 && <span className="text-xs text-[var(--text-muted)]">No IP reported</span>}
+                        {(iface["ip-addresses"] ?? []).length === 0 && <span className="text-xs text-[var(--text-muted)]">{tr("No IP reported")}</span>}
                       </div>
                     </div>
                   ))}
                 {(agentQuery.data ?? []).filter((i) => i.name !== "lo").length === 0 && (
-                  <p className="text-sm text-[var(--text-muted)]">No non-loopback interfaces reported yet.</p>
+                  <p className="text-sm text-[var(--text-muted)]">{tr("No non-loopback interfaces reported yet.")}</p>
                 )}
               </div>
             )}
@@ -810,11 +802,11 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
             {agentInfoEnabled && (osInfoQuery.data || hostnameQuery.data || timezoneQuery.data) && (
               <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 rounded-md border border-[var(--border)] px-3 py-2 text-sm sm:grid-cols-4">
                 <div>
-                  <p className="text-xs text-[var(--text-muted)]">Hostname</p>
+                  <p className="text-xs text-[var(--text-muted)]">{tr("Hostname")}</p>
                   <p className="truncate font-medium">{hostnameQuery.data?.hostname || "—"}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[var(--text-muted)]">Timezone</p>
+                  <p className="text-xs text-[var(--text-muted)]">{tr("Timezone")}</p>
                   <p className="truncate font-medium">{timezoneQuery.data?.zone || "—"}</p>
                 </div>
                 <div>
@@ -824,7 +816,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-[var(--text-muted)]">Kernel</p>
+                  <p className="text-xs text-[var(--text-muted)]">{tr("Kernel")}</p>
                   <p className="truncate font-medium">
                     {(osInfoQuery.data?.["kernel-release"] as string) ?? (osInfoQuery.data?.version as string) ?? "—"}
                   </p>
@@ -834,7 +826,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
 
             {agentInfoEnabled && (fsInfoQuery.data ?? []).length > 0 && (
               <div className="mt-3 space-y-1.5">
-                <p className="text-xs font-medium text-[var(--text-muted)]">Filesystems</p>
+                <p className="text-xs font-medium text-[var(--text-muted)]">{tr("Filesystems")}</p>
                 {(fsInfoQuery.data ?? []).map((fs, i) => {
                   const total = Number(fs["total-bytes"] ?? 0)
                   const used = Number(fs["used-bytes"] ?? 0)
@@ -863,34 +855,31 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
             {/* Live counters — status/current cumulative diffs → bytes/sec */}
             {guest.status === "running" && (
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <LiveChip icon={Network} label="Net in" value={formatRate(liveRates.netin ?? 0)} />
-                <LiveChip icon={Network} label="Net out" value={formatRate(liveRates.netout ?? 0)} />
-                <LiveChip icon={HardDrive} label="Disk read" value={formatRate(liveRates.diskread ?? 0)} />
-                <LiveChip icon={HardDrive} label="Disk write" value={formatRate(liveRates.diskwrite ?? 0)} />
+                <LiveChip icon={Network} label={tr("Net in")} value={formatRate(liveRates.netin ?? 0)} />
+                <LiveChip icon={Network} label={tr("Net out")} value={formatRate(liveRates.netout ?? 0)} />
+                <LiveChip icon={HardDrive} label={tr("Disk read")} value={formatRate(liveRates.diskread ?? 0)} />
+                <LiveChip icon={HardDrive} label={tr("Disk write")} value={formatRate(liveRates.diskwrite ?? 0)} />
               </div>
             )}
             {guest.status === "running" && liveStatus?.balloon !== undefined && guest.type === "qemu" && (
-              <p className="text-xs text-[var(--text-muted)]">
-                Balloon target: {formatBytes(liveStatus.balloon)}
+              <p className="text-xs text-[var(--text-muted)]">{tr("Balloon target: ")}{formatBytes(liveStatus.balloon)}
                 {liveStatus.cpus ? ` · ${liveStatus.cpus} vCPU` : ""}
               </p>
             )}
 
             <div className="flex items-center justify-end gap-3">
-              <label className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                Peaks
-                <Switch checked={metricPeaks} onCheckedChange={setMetricPeaks} aria-label="Show peak envelope" />
+              <label className="flex items-center gap-2 text-xs text-[var(--text-muted)]">{tr("Peaks")}<Switch checked={metricPeaks} onCheckedChange={setMetricPeaks} aria-label={tr("Show peak envelope")} />
               </label>
               <Select value={metricTimeframe} onValueChange={setMetricTimeframe}>
-                <SelectTrigger className="w-32" aria-label="Time range">
+                <SelectTrigger className="w-32" aria-label={tr("Time range")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="hour">Last hour</SelectItem>
-                  <SelectItem value="day">Last day</SelectItem>
-                  <SelectItem value="week">Last week</SelectItem>
-                  <SelectItem value="month">Last month</SelectItem>
-                  <SelectItem value="year">Last year</SelectItem>
+                  <SelectItem value="hour">{tr("Last hour")}</SelectItem>
+                  <SelectItem value="day">{tr("Last day")}</SelectItem>
+                  <SelectItem value="week">{tr("Last week")}</SelectItem>
+                  <SelectItem value="month">{tr("Last month")}</SelectItem>
+                  <SelectItem value="year">{tr("Last year")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -898,16 +887,16 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
             {metricAvgQuery.isLoading ? (
               <Skeleton className="h-40" />
             ) : metricAvgQuery.isError ? (
-              <ErrorState title="Couldn't load metrics for this guest" onRetry={metricAvgQuery.refetch} />
+              <ErrorState title={tr("Couldn't load metrics for this guest")} onRetry={metricAvgQuery.refetch} />
             ) : metricRows.length === 0 ? (
-              <p className="text-sm text-[var(--text-muted)]">No historical data available yet.</p>
+              <p className="text-sm text-[var(--text-muted)]">{tr("No historical data available yet.")}</p>
             ) : (
               <div className="grid gap-4">
-                <MetricChart title="CPU utilization" rows={metricRows} series={GUEST_SERIES.cpu(metricPeaks)} yDomain={[0, 100]} yTickFormatter={FORMATTERS.pct} />
-                <MetricChart title="Memory" rows={metricRows} series={GUEST_SERIES.memory(metricPeaks)} valueKind="bytes" showLegend />
+                <MetricChart title={tr("CPU utilization")} rows={metricRows} series={GUEST_SERIES.cpu(metricPeaks)} yDomain={[0, 100]} yTickFormatter={FORMATTERS.pct} />
+                <MetricChart title={tr("Memory")} rows={metricRows} series={GUEST_SERIES.memory(metricPeaks)} valueKind="bytes" showLegend />
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <MetricChart title="Network traffic" rows={metricRows} series={GUEST_SERIES.network(metricPeaks)} valueKind="rate" showLegend />
-                  <MetricChart title="Disk I/O" rows={metricRows} series={GUEST_SERIES.disk(metricPeaks)} valueKind="rate" showLegend />
+                  <MetricChart title={tr("Network traffic")} rows={metricRows} series={GUEST_SERIES.network(metricPeaks)} valueKind="rate" showLegend />
+                  <MetricChart title={tr("Disk I/O")} rows={metricRows} series={GUEST_SERIES.disk(metricPeaks)} valueKind="rate" showLegend />
                 </div>
               </div>
             )}
@@ -915,12 +904,11 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
 
           <TabsContent value="snapshots" className="space-y-3">
             {canOperate && <div className="flex gap-2">
-              <Input aria-label="Snapshot name" placeholder="snapshot name" value={snapName} onChange={(e) => setSnapName(e.target.value)} />
+              <Input aria-label={tr("Snapshot name")} placeholder={tr("snapshot name")} value={snapName} onChange={(e) => setSnapName(e.target.value)} />
               <Button size="sm" loading={createSnap.isPending} disabled={!snapName} onClick={() => createSnap.mutate()}>
-                {!createSnap.isPending && <Camera className="h-3.5 w-3.5" />} Create
-              </Button>
+                {!createSnap.isPending && <Camera className="h-3.5 w-3.5" />}{tr(" Create")}</Button>
             </div>}
-            {snapshotsQuery.isError && <ErrorState title="Couldn't load snapshots for this guest" onRetry={snapshotsQuery.refetch} />}
+            {snapshotsQuery.isError && <ErrorState title={tr("Couldn't load snapshots for this guest")} onRetry={snapshotsQuery.refetch} />}
             {/* Scoped scroll instead of growing the whole dialog past the tab
                 bar — a guest with a long snapshot history stays inside this tab. */}
             <div className={(snapshotsQuery.data?.length ?? 0) > 8 ? "max-h-96 space-y-1.5 overflow-y-auto pr-1" : "space-y-1.5"}>
@@ -931,9 +919,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                     {snap.description && <p className="break-words text-xs text-[var(--text-muted)]">{snap.description}</p>}
                   </div>
                   <div className="flex shrink-0 gap-1">
-                    <Button needs="operator" size="sm" variant="ghost" onClick={() => rollbackSnapshot(snap.name)}>
-                      Rollback
-                    </Button>
+                    <Button needs="operator" size="sm" variant="ghost" onClick={() => rollbackSnapshot(snap.name)}>{tr("Rollback")}</Button>
                     <Button needs="operator"
                       size="icon"
                       variant="ghost-danger"
@@ -946,7 +932,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                 </div>
               ))}
               {snapshotsQuery.data?.length === 0 && (
-                <p className="text-sm text-[var(--text-muted)]">No snapshots yet.</p>
+                <p className="text-sm text-[var(--text-muted)]">{tr("No snapshots yet.")}</p>
               )}
             </div>
           </TabsContent>
@@ -955,9 +941,9 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
             {backupsQuery.isLoading ? (
               <Skeleton className="h-24" />
             ) : backupsQuery.isError ? (
-              <ErrorState title="Couldn't load backup archives for this guest" onRetry={backupsQuery.refetch} />
+              <ErrorState title={tr("Couldn't load backup archives for this guest")} onRetry={backupsQuery.refetch} />
             ) : backups.length === 0 ? (
-              <p className="text-sm text-[var(--text-muted)]">No backup archives found for this guest on its node's storage.</p>
+              <p className="text-sm text-[var(--text-muted)]">{tr("No backup archives found for this guest on its node's storage.")}</p>
             ) : (
               <div className={backups.length > 8 ? "max-h-96 space-y-1.5 overflow-y-auto pr-1" : "space-y-1.5"}>
               {backups
@@ -978,7 +964,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      {b.protected ? <Badge variant="ok">Protected</Badge> : null}
+                      {b.protected ? <Badge variant="ok">{tr("Protected")}</Badge> : null}
                       <Button needs="manager"
                         size="sm"
                         variant="ghost"
@@ -986,9 +972,9 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                         onClick={async () => {
                           if (b.protected) {
                             const ok = await confirm({
-                              title: "Remove backup protection?",
-                              description: "This archive becomes eligible for prune-backups deletion again.",
-                              confirmLabel: "Remove protection",
+                              title: tr("Remove backup protection?"),
+                              description: tr("This archive becomes eligible for prune-backups deletion again."),
+                              confirmLabel: tr("Remove protection"),
                             })
                             if (!ok) return
                           }
@@ -997,17 +983,14 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                       >
                         {b.protected ? "Unprotect" : "Protect"}
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setBrowsingBackup(b.volid)}>
-                        Browse files
-                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => setBrowsingBackup(b.volid)}>{tr("Browse files")}</Button>
                     </div>
                   </div>
                 ))}
               </div>
             )}
             {backupWarnings.length > 0 && (
-              <p className="text-xs text-[var(--text-muted)]">
-                Some storages couldn't be scanned, so the list may be incomplete: {backupWarnings.join("; ")}
+              <p className="text-xs text-[var(--text-muted)]">{tr("Some storages couldn't be scanned, so the list may be incomplete: ")}{backupWarnings.join("; ")}
               </p>
             )}
             {browsingBackup && (
@@ -1025,46 +1008,39 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
           {canManage && guest.type === "qemu" && (
             <TabsContent value="agent" className="space-y-4">
               {guest.status !== "running" ? (
-                <p className="text-sm text-[var(--text-muted)]">Start this VM to use the guest agent.</p>
+                <p className="text-sm text-[var(--text-muted)]">{tr("Start this VM to use the guest agent.")}</p>
               ) : (
                 <>
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" variant="secondary" loading={agentPing.isPending} onClick={() => agentPing.mutate()}>
-                      Ping agent
-                    </Button>
+                    <Button size="sm" variant="secondary" loading={agentPing.isPending} onClick={() => agentPing.mutate()}>{tr("Ping agent")}</Button>
                     <Button size="sm" variant="secondary" disabled={fsfreeze.isPending} onClick={() => void confirmFreeze()}>
-                      <Snowflake className="h-3.5 w-3.5" /> Freeze filesystems
-                    </Button>
+                      <Snowflake className="h-3.5 w-3.5" />{tr(" Freeze filesystems")}</Button>
                     <Button size="sm" variant="secondary" disabled={fsfreeze.isPending} onClick={() => fsfreeze.mutate("thaw")}>
-                      <Sun className="h-3.5 w-3.5" /> Thaw filesystems
-                    </Button>
-                    <Button size="sm" variant="secondary" disabled={agentShutdown.isPending} onClick={() => void confirmAgentShutdown()}>
-                      Guest shutdown
-                    </Button>
+                      <Sun className="h-3.5 w-3.5" />{tr(" Thaw filesystems")}</Button>
+                    <Button size="sm" variant="secondary" disabled={agentShutdown.isPending} onClick={() => void confirmAgentShutdown()}>{tr("Guest shutdown")}</Button>
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Run command (via guest agent, in-guest shell)</Label>
+                    <Label>{tr("Run command (via guest agent, in-guest shell)")}</Label>
                     <div className="flex gap-2">
                       <Input
-                        placeholder="e.g. uptime"
+                        placeholder={tr("e.g. uptime")}
                         value={execCommand}
                         onChange={(e) => setExecCommand(e.target.value)}
                         className="font-mono text-xs"
                       />
                       <Button size="sm" disabled={!execCommand || execMutation.isPending} onClick={() => execMutation.mutate(guestKey)}>
-                        <Terminal className="h-3.5 w-3.5" /> Run
-                      </Button>
+                        <Terminal className="h-3.5 w-3.5" />{tr(" Run")}</Button>
                     </div>
                     {execPid !== null && (
                       <div className="rounded-md border border-[var(--border)] bg-[var(--bg-muted)] p-2">
                         {!execStatusQuery.data?.exited ? (
                           <p className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                            <Loader2 className="h-3 w-3 animate-spin" /> Running (pid {execPid})…
+                            <Loader2 className="h-3 w-3 animate-spin" />{tr(" Running (pid ")}{execPid})…
                           </p>
                         ) : (
                           <>
-                            <p className="text-xs text-[var(--text-muted)]">Exit code: {execStatusQuery.data.exitcode ?? 0}</p>
+                            <p className="text-xs text-[var(--text-muted)]">{tr("Exit code: ")}{execStatusQuery.data.exitcode ?? 0}</p>
                             {execStatusQuery.data["out-data"] && (
                               <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all font-mono text-xs">{execStatusQuery.data["out-data"]}</pre>
                             )}
@@ -1080,12 +1056,12 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                   </div>
 
                   <div className="space-y-1.5 border-t border-[var(--border)] pt-4">
-                    <Label>Set in-guest user password</Label>
+                    <Label>{tr("Set in-guest user password")}</Label>
                     <div className="flex gap-2">
-                      <Input placeholder="username" value={agentPwUser} onChange={(e) => setAgentPwUser(e.target.value)} className="w-32" />
+                      <Input placeholder={tr("username")} value={agentPwUser} onChange={(e) => setAgentPwUser(e.target.value)} className="w-32" />
                       <Input
                         type="password"
-                        placeholder="new password"
+                        placeholder={tr("new password")}
                         value={agentPwPass}
                         onChange={(e) => setAgentPwPass(e.target.value)}
                       />
@@ -1093,9 +1069,7 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                         size="sm"
                         disabled={!agentPwUser || !agentPwPass || agentSetPassword.isPending}
                         onClick={() => agentSetPassword.mutate()}
-                      >
-                        Set
-                      </Button>
+                      >{tr("Set")}</Button>
                     </div>
                   </div>
                 </>
@@ -1106,37 +1080,32 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
           <TabsContent value="actions" className="space-y-4">
             <div className="flex gap-2">
               <Button size="sm" variant="secondary" loading={openConsole.isPending} onClick={handleOpenConsole}>
-                {!openConsole.isPending && <SquareTerminal className="h-3.5 w-3.5" />}
-                Open console
-              </Button>
+                {!openConsole.isPending && <SquareTerminal className="h-3.5 w-3.5" />}{tr("Open console")}</Button>
               <Button size="sm" variant="secondary" loading={openShell.isPending} onClick={handleOpenShell}>
-                {!openShell.isPending && <SquareTerminal className="h-3.5 w-3.5" />}
-                Open shell
-              </Button>
+                {!openShell.isPending && <SquareTerminal className="h-3.5 w-3.5" />}{tr("Open shell")}</Button>
               <AdminOnly><SSHShellDialog connId={connId} /></AdminOnly>
             </div>
             <Allowed needs="manager">
             <div className="space-y-1.5">
-              <Label>Clone to new VMID</Label>
+              <Label>{tr("Clone to new VMID")}</Label>
               <div className="flex gap-2">
                 <Input type="number" min={100} placeholder="e.g. 105" className="w-28 shrink-0" value={cloneNewId} onChange={(e) => setCloneNewId(e.target.value)} />
-                <Input aria-label="Name of the clone" placeholder="Name (optional)" value={cloneName} onChange={(e) => setCloneName(e.target.value)} />
+                <Input aria-label={tr("Name of the clone")} placeholder={tr("Name (optional)")} value={cloneName} onChange={(e) => setCloneName(e.target.value)} />
                 <Button size="sm" disabled={!cloneNewId || cloneGuest.isPending} onClick={() => cloneGuest.mutate()}>
-                  <Copy className="h-3.5 w-3.5" /> Clone
-                </Button>
+                  <Copy className="h-3.5 w-3.5" />{tr(" Clone")}</Button>
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label>Grow disk</Label>
+              <Label>{tr("Grow disk")}</Label>
               <div className="flex gap-2">
                 <Select value={resizeDisk} onValueChange={setResizeDisk}>
-                  <SelectTrigger className="w-32"><SelectValue placeholder="disk…" /></SelectTrigger>
+                  <SelectTrigger className="w-32"><SelectValue placeholder={tr("disk…")} /></SelectTrigger>
                   <SelectContent>
                     {diskKeys.map((k) => <SelectItem key={k} value={k}>{k}</SelectItem>)}
                   </SelectContent>
                 </Select>
                 <Input
-                  placeholder="add GB, e.g. 10"
+                  placeholder={tr("add GB, e.g. 10")}
                   type="number"
                   min={1}
                   value={resizeAmount}
@@ -1147,22 +1116,21 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                   disabled={!resizeDisk || !resizeAmount || resizeDiskMutation.isPending}
                   onClick={() => resizeDiskMutation.mutate()}
                 >
-                  <HardDrive className="h-3.5 w-3.5" /> Grow
-                </Button>
+                  <HardDrive className="h-3.5 w-3.5" />{tr(" Grow")}</Button>
               </div>
-              <p className="text-xs text-[var(--text-muted)]">Disks can only be grown, never shrunk, and only while the OS supports online resize.</p>
+              <p className="text-xs text-[var(--text-muted)]">{tr("Disks can only be grown, never shrunk, and only while the OS supports online resize.")}</p>
             </div>
             <div className="space-y-1.5">
-              <Label>Move disk to another storage</Label>
+              <Label>{tr("Move disk to another storage")}</Label>
               <div className="flex gap-2">
                 <Select value={moveDisk} onValueChange={setMoveDisk}>
-                  <SelectTrigger className="w-32"><SelectValue placeholder="disk…" /></SelectTrigger>
+                  <SelectTrigger className="w-32"><SelectValue placeholder={tr("disk…")} /></SelectTrigger>
                   <SelectContent>
                     {diskKeys.map((k) => <SelectItem key={k} value={k}>{k}</SelectItem>)}
                   </SelectContent>
                 </Select>
                 <Select value={moveTargetStorage} onValueChange={setMoveTargetStorage}>
-                  <SelectTrigger><SelectValue placeholder="target storage…" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder={tr("target storage…")} /></SelectTrigger>
                   <SelectContent>
                     {storages.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                   </SelectContent>
@@ -1173,40 +1141,34 @@ export function GuestDetailDialog({ connId, guest, onOpenChange }: GuestDetailDi
                   loading={moveDiskMutation.isPending}
                   onClick={() => moveDiskMutation.mutate()}
                 >
-                  {!moveDiskMutation.isPending && <HardDrive className="h-3.5 w-3.5" />} Move
-                </Button>
+                  {!moveDiskMutation.isPending && <HardDrive className="h-3.5 w-3.5" />}{tr(" Move")}</Button>
               </div>
               <label className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                <Switch checked={moveDeleteSource} onCheckedChange={setMoveDeleteSource} aria-label="Delete source disk after move" />
-                Delete source disk once the move succeeds
-              </label>
+                <Switch checked={moveDeleteSource} onCheckedChange={setMoveDeleteSource} aria-label={tr("Delete source disk after move")} />{tr("Delete source disk once the move succeeds")}</label>
             </div>
             <div className="space-y-1.5">
-              <Label>Migrate to node</Label>
+              <Label>{tr("Migrate to node")}</Label>
               <div className="flex gap-2">
                 <Select value={migrateTarget} onValueChange={setMigrateTarget}>
-                  <SelectTrigger><SelectValue placeholder="target node…" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder={tr("target node…")} /></SelectTrigger>
                   <SelectContent>
                     {otherNodes.map((n) => <SelectItem key={n.node} value={n.node!}>{n.node}</SelectItem>)}
                   </SelectContent>
                 </Select>
                 <Button size="sm" disabled={!migrateTarget || migrateGuest.isPending} onClick={() => migrateGuest.mutate()}>
-                  <Workflow className="h-3.5 w-3.5" /> Migrate
-                </Button>
+                  <Workflow className="h-3.5 w-3.5" />{tr(" Migrate")}</Button>
               </div>
             </div>
             <div className="flex gap-2 border-t border-[var(--border)] pt-4">
               <Button size="sm" variant="secondary" onClick={() => void clearLock()}>
-                <Lock className="h-3.5 w-3.5" /> Clear lock
-              </Button>
+                <Lock className="h-3.5 w-3.5" />{tr(" Clear lock")}</Button>
               <Button
                 size="sm"
                 variant="destructive"
                 loading={deleteGuest.isPending}
                 onClick={() => removeGuest()}
               >
-                {!deleteGuest.isPending && <Trash2 className="h-3.5 w-3.5" />} Delete guest
-              </Button>
+                {!deleteGuest.isPending && <Trash2 className="h-3.5 w-3.5" />}{tr(" Delete guest")}</Button>
             </div>
             </Allowed>
           </TabsContent>

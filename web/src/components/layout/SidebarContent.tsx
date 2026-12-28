@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { ChevronDown, type LucideIcon } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { NavLink, useLocation } from "react-router-dom"
@@ -66,7 +67,7 @@ export function SidebarContent({
     <div className="relative flex min-h-0 flex-1 flex-col">
     {/* When collapsed the rail is exactly one icon wide: hide the scrollbar
         (wheel/scroll still work) so it can't push the icons off-center. */}
-    <nav ref={navRef} className={cn("flex-1 scroll-py-12 overflow-y-auto py-3", collapsed && "no-scrollbar")} aria-label="Main navigation">
+    <nav ref={navRef} className={cn("flex-1 scroll-py-12 overflow-y-auto py-3", collapsed && "no-scrollbar")} aria-label={tr("Main navigation")}>
       {groups.map((group) => (
         <div key={group.label} className={cn("mb-4 px-2.5 last:mb-0", collapsed && "px-2")}>
           {/* Full-opacity muted text: at 70% these 10px labels fell to ~3.7:1 on the rail. */}

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Upload } from "lucide-react"
 import { useRef, useState } from "react"
@@ -115,7 +116,7 @@ export function UploadTemplateDialog({ connId, nodes, content }: UploadTemplateD
       reset()
     },
     onError: (err) => {
-      if (err instanceof DOMException && err.name === "AbortError") return void toast.info("Upload cancelled")
+      if (err instanceof DOMException && err.name === "AbortError") return void toast.info(tr("Upload cancelled"))
       toast.error(err instanceof Error && err.message ? err.message : "Upload failed")
     },
   })
@@ -151,33 +152,33 @@ export function UploadTemplateDialog({ connId, nodes, content }: UploadTemplateD
     >
       <DialogTrigger asChild>
         <Button type="button" variant="outline" size="sm">
-          <Upload className="h-3.5 w-3.5" /> Add {label}
+          <Upload className="h-3.5 w-3.5" />{tr(" Add ")}{label}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add {label}</DialogTitle>
-          <DialogDescription>Upload a file, or have the node fetch it directly from a URL.</DialogDescription>
+          <DialogTitle>{tr("Add ")}{label}</DialogTitle>
+          <DialogDescription>{tr("Upload a file, or have the node fetch it directly from a URL.")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label>Node</Label>
+            <Label>{tr("Node")}</Label>
             <Select value={node} onValueChange={(v) => { setNode(v); setStorage("") }}>
-              <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
+              <SelectTrigger><SelectValue placeholder={tr("Select...")} /></SelectTrigger>
               <SelectContent>
                 {nodes.map((n) => <SelectItem key={n.node} value={n.node!}>{n.node}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label>Storage</Label>
+            <Label>{tr("Storage")}</Label>
             <Select value={storage} onValueChange={setStorage} disabled={!node}>
-              <SelectTrigger><SelectValue placeholder={node ? "Select..." : "Choose a node first"} /></SelectTrigger>
+              <SelectTrigger><SelectValue placeholder={node ? tr("Select...") : "Choose a node first"} /></SelectTrigger>
               <SelectContent>
                 {eligibleStorages.map((s) => <SelectItem key={s.storage} value={s.storage}>{s.storage}</SelectItem>)}
                 {node && eligibleStorages.length === 0 && !storagesQuery.isLoading && (
-                  <SelectItem value="__none__" disabled>No storage on this node accepts {label}s</SelectItem>
+                  <SelectItem value="__none__" disabled>{tr("No storage on this node accepts ")}{label}s</SelectItem>
                 )}
               </SelectContent>
             </Select>
@@ -185,8 +186,8 @@ export function UploadTemplateDialog({ connId, nodes, content }: UploadTemplateD
 
           <Tabs defaultValue="upload">
             <TabsList>
-              <TabsTrigger value="upload">Upload file</TabsTrigger>
-              <TabsTrigger value="url">Download by URL</TabsTrigger>
+              <TabsTrigger value="upload">{tr("Upload file")}</TabsTrigger>
+              <TabsTrigger value="url">{tr("Download by URL")}</TabsTrigger>
             </TabsList>
             <TabsContent value="upload" className="space-y-3">
               <FileDropzone
@@ -205,14 +206,10 @@ export function UploadTemplateDialog({ connId, nodes, content }: UploadTemplateD
               />
               <DialogFooter>
                 {uploadMutation.isPending && (
-                  <Button variant="ghost" onClick={() => abortRef.current?.abort()}>
-                    Cancel upload
-                  </Button>
+                  <Button variant="ghost" onClick={() => abortRef.current?.abort()}>{tr("Cancel upload")}</Button>
                 )}
                 <Button disabled={!node || !storage || !file} loading={uploadMutation.isPending} onClick={() => uploadMutation.mutate()}>
-                  {!uploadMutation.isPending && <Upload className="h-3.5 w-3.5" />}
-                  Upload
-                </Button>
+                  {!uploadMutation.isPending && <Upload className="h-3.5 w-3.5" />}{tr("Upload")}</Button>
               </DialogFooter>
             </TabsContent>
             <TabsContent value="url" className="space-y-3">
@@ -221,15 +218,13 @@ export function UploadTemplateDialog({ connId, nodes, content }: UploadTemplateD
                 <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/image.iso" />
               </div>
               <div className="space-y-1.5">
-                <Label>Filename</Label>
+                <Label>{tr("Filename")}</Label>
                 <Input value={filename} onChange={(e) => setFilename(e.target.value)} placeholder="image.iso" />
               </div>
               <FormError message={downloadMutation.error instanceof ApiError ? downloadMutation.error.message : downloadMutation.error ? "Download failed" : undefined} />
               <DialogFooter>
                 <Button disabled={!node || !storage || !url || !filename} loading={downloadMutation.isPending} onClick={() => downloadMutation.mutate()}>
-                  {!downloadMutation.isPending && <Upload className="h-3.5 w-3.5" />}
-                  Fetch
-                </Button>
+                  {!downloadMutation.isPending && <Upload className="h-3.5 w-3.5" />}{tr("Fetch")}</Button>
               </DialogFooter>
             </TabsContent>
           </Tabs>

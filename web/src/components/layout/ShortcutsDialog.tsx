@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useEffect, useState } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 
@@ -42,8 +43,8 @@ export function ShortcutsDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Keyboard shortcuts</DialogTitle>
-          <DialogDescription>Available anywhere in Ferrum.</DialogDescription>
+          <DialogTitle>{tr("Keyboard shortcuts")}</DialogTitle>
+          <DialogDescription>{tr("Available anywhere in Ferrum.")}</DialogDescription>
         </DialogHeader>
         <ul className="space-y-2.5">
           {shortcuts.map((s) => (

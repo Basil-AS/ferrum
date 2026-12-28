@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQueries } from "@tanstack/react-query"
 import { Loader2 } from "lucide-react"
 import { useMemo } from "react"
@@ -74,11 +75,11 @@ export function UtilizationHeatmapWidget({ settings }: { settings: WidgetSetting
   }, [rrdQueries, nodePairs, metric])
 
   if (isError) return <WidgetError />
-  if (connections.length === 0) return <p className="text-sm text-[var(--text-muted)]">No connections configured yet.</p>
-  if (nodePairs.length === 0) return <p className="text-sm text-[var(--text-muted)]">No online nodes yet.</p>
+  if (connections.length === 0) return <p className="text-sm text-[var(--text-muted)]">{tr("No connections configured yet.")}</p>
+  if (nodePairs.length === 0) return <p className="text-sm text-[var(--text-muted)]">{tr("No online nodes yet.")}</p>
   if (rrdQueries.some((q) => q.isLoading)) return <Loader2 className="h-4 w-4 animate-spin text-[var(--text-muted)]" />
   if (nodePairs.length > 0 && rrdQueries.every((q) => q.isError)) return <WidgetError />
-  if (rows.length === 0) return <p className="text-sm text-[var(--text-muted)]">No historical data available yet.</p>
+  if (rows.length === 0) return <p className="text-sm text-[var(--text-muted)]">{tr("No historical data available yet.")}</p>
 
   return (
     <div>
@@ -88,8 +89,7 @@ export function UtilizationHeatmapWidget({ settings }: { settings: WidgetSetting
         valueFormatter={metric === "cpu" ? (v) => `${v.toFixed(1)}% CPU` : (v) => `${v.toFixed(1)}% mem`}
         cellHeight={16}
       />
-      <p className="mt-1.5 text-center text-[10px] text-[var(--text-faint)]">
-        Average {metric === "cpu" ? "CPU" : "memory"} utilization per node · {nodePairs.length} node{nodePairs.length === 1 ? "" : "s"}
+      <p className="mt-1.5 text-center text-[10px] text-[var(--text-faint)]">{tr("Average ")}{metric === "cpu" ? tr("CPU") : "memory"}{tr(" utilization per node · ")}{nodePairs.length}{tr(" node")}{nodePairs.length === 1 ? "" : "s"}
       </p>
     </div>
   )

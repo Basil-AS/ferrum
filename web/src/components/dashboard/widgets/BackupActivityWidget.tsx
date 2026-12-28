@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Bar, BarChart, Rectangle, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import type { BarShapeProps } from "recharts"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
@@ -17,7 +18,7 @@ export function BackupActivityWidget({ settings }: { settings: WidgetSettings })
   if (isError) return <WidgetError />
 
   if (backups.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No recent backup activity.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No recent backup activity.")}</p>
   }
 
   const byConn = new Map<string, { name: string; ok: number; failed: number }>()
@@ -110,8 +111,7 @@ export function BackupActivityWidget({ settings }: { settings: WidgetSettings })
         </BarChart>
       </ResponsiveContainer>
       <p className="text-center text-xs text-[var(--text-muted)]">
-        {backups.filter((t) => t.status === "OK").length} succeeded · {backups.filter((t) => t.endtime && t.status !== "OK").length} failed (recent tasks)
-      </p>
+        {backups.filter((t) => t.status === "OK").length}{tr(" succeeded · ")}{backups.filter((t) => t.endtime && t.status !== "OK").length}{tr(" failed (recent tasks)")}</p>
     </div>
   )
 }

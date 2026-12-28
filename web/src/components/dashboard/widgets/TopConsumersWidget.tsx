@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { RankedBarChart } from "@/components/charts/RankedBarChart"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
 import { useScopedInventory } from "@/lib/fleet"
@@ -20,7 +21,7 @@ export function TopConsumersWidget({ settings }: { settings: WidgetSettings }) {
   const guests = running.slice(0, 8)
 
   if (guests.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No running guests.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No running guests.")}</p>
   }
 
   return (

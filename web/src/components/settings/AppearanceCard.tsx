@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Check, LayoutList, Monitor, Moon, Rows3, Sun } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useTheme, type Accent, type Density, type Look, type ThemePreference } from "@/lib/theme"
@@ -112,18 +113,16 @@ export function AppearanceCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Appearance</CardTitle>
-        <CardDescription>
-          Saved to your account — follows you on every device you sign in from. "System" tracks your operating system's light/dark setting.
-        </CardDescription>
+        <CardTitle>{tr("Appearance")}</CardTitle>
+        <CardDescription>{tr("Saved to your account — follows you on every device you sign in from. \"System\" tracks your operating system's light/dark setting.")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         <div>
-          <p className="mb-2 text-sm font-medium">Look &amp; feel</p>
+          <p className="mb-2 text-sm font-medium">{tr("Look & feel")}</p>
           {/* Twelve presets, laid out 6/6 on wide screens and stepping down
               through 4/4/4, 3/3/3/3, then 2-per-row as the viewport narrows —
               never a lone dangling item in the last row at any width. */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6" role="radiogroup" aria-label="Look and feel">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6" role="radiogroup" aria-label={tr("Look and feel")}>
             {LOOKS.map((opt) => {
               const active = look === opt.value
               return (
@@ -142,7 +141,7 @@ export function AppearanceCard() {
                   <LookPreview variant={opt.value} dark={effectiveTheme === "dark"} />
                   <p className="mt-2.5 flex items-center gap-1.5 text-sm font-medium">
                     {opt.label}
-                    {active && <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">Active</span>}
+                    {active && <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{tr("Active")}</span>}
                   </p>
                   <p className="mt-0.5 text-xs text-[var(--text-muted)]">{opt.hint}</p>
                 </button>
@@ -152,8 +151,8 @@ export function AppearanceCard() {
         </div>
 
         <div>
-          <p className="mb-2 text-sm font-medium">Theme</p>
-          <div className="grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-label="UI theme">
+          <p className="mb-2 text-sm font-medium">{tr("Theme")}</p>
+          <div className="grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-label={tr("UI theme")}>
             {OPTIONS.map((opt) => {
               const active = theme === opt.value
               const Icon = opt.icon
@@ -173,7 +172,7 @@ export function AppearanceCard() {
                   <ThemePreview variant={opt.value} active={false} />
                   <p className="mt-2.5 flex items-center gap-1.5 text-sm font-medium">
                     <Icon className="h-3.5 w-3.5 text-[var(--text-muted)]" /> {opt.label}
-                    {active && <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">Active</span>}
+                    {active && <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{tr("Active")}</span>}
                   </p>
                   <p className="mt-0.5 text-xs text-[var(--text-muted)]">{opt.hint}</p>
                 </button>
@@ -183,8 +182,8 @@ export function AppearanceCard() {
         </div>
 
         <div>
-          <p className="mb-2 text-sm font-medium">Accent color</p>
-          <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Accent color">
+          <p className="mb-2 text-sm font-medium">{tr("Accent color")}</p>
+          <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label={tr("Accent color")}>
             {ACCENTS.map((a) => {
               const active = accent === a.value
               return (
@@ -209,8 +208,8 @@ export function AppearanceCard() {
         </div>
 
         <div>
-          <p className="mb-2 text-sm font-medium">Density</p>
-          <div className="grid max-w-md grid-cols-2 gap-3" role="radiogroup" aria-label="Density">
+          <p className="mb-2 text-sm font-medium">{tr("Density")}</p>
+          <div className="grid max-w-md grid-cols-2 gap-3" role="radiogroup" aria-label={tr("Density")}>
             {DENSITIES.map((d) => {
               const active = density === d.value
               return (
@@ -230,7 +229,7 @@ export function AppearanceCard() {
                   <span>
                     <span className="flex items-center gap-1.5 text-sm font-medium">
                       {d.label}
-                      {active && <span className="text-[10px] font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">Active</span>}
+                      {active && <span className="text-[10px] font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{tr("Active")}</span>}
                     </span>
                     <span className="mt-0.5 block text-xs text-[var(--text-muted)]">{d.hint}</span>
                   </span>

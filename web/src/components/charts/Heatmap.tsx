@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 export interface HeatmapRow {
@@ -87,7 +88,7 @@ export function Heatmap({ rows, columnLabels, valueFormatter, max, cellHeight = 
           </div>
         ))}
         <div className="flex items-center justify-end gap-1.5 pt-1.5 text-[10px] text-[var(--text-faint)]">
-          <span>low</span>
+          <span>{tr("low")}</span>
           {[0.15, 0.35, 0.55, 0.75, 0.95].map((r) => (
             <span
               key={r}
@@ -95,7 +96,7 @@ export function Heatmap({ rows, columnLabels, valueFormatter, max, cellHeight = 
               style={{ background: `color-mix(in oklab, var(--chart-1) ${Math.round(8 + r * 86)}%, var(--bg-muted))` }}
             />
           ))}
-          <span>high</span>
+          <span>{tr("high")}</span>
         </div>
       </div>
     </div>

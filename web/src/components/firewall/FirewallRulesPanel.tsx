@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { Plus, Trash2 } from "lucide-react"
@@ -47,7 +48,7 @@ export function FirewallRulesPanel({ basePath, queryKey }: { basePath: string; q
   const addRule = useMutation({
     mutationFn: () => api.post(`${basePath}/rules`, { ...form, enable: true }),
     onSuccess: () => {
-      toast.success("Rule added")
+      toast.success(tr("Rule added"))
       setForm(emptyForm)
       setShowForm(false)
       invalidate()
@@ -58,7 +59,7 @@ export function FirewallRulesPanel({ basePath, queryKey }: { basePath: string; q
   const deleteRule = useMutation({
     mutationFn: (pos: number) => api.delete(`${basePath}/rules/${pos}`),
     onSuccess: () => {
-      toast.success("Rule deleted")
+      toast.success(tr("Rule deleted"))
       invalidate()
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to delete rule"),
@@ -86,7 +87,7 @@ export function FirewallRulesPanel({ basePath, queryKey }: { basePath: string; q
       description: rule.action === "ACCEPT"
         ? "Traffic this rule allowed falls through to the next matching rule or the default policy."
         : `Traffic that was ${rule.action === "DROP" ? "blocked" : "rejected"} by this rule may get through.`,
-      confirmLabel: "Delete rule",
+      confirmLabel: tr("Delete rule"),
     })
     if (ok) deleteRule.mutate(rule.pos)
   }
@@ -94,8 +95,8 @@ export function FirewallRulesPanel({ basePath, queryKey }: { basePath: string; q
   async function bulkRemove(ids: string[]) {
     const ok = await confirm({
       title: `Delete ${ids.length} rule${ids.length === 1 ? "" : "s"}?`,
-      description: "All selected rules are removed at once. Traffic they matched falls through to the remaining rules and the default policy.",
-      confirmLabel: "Delete rules",
+      description: tr("All selected rules are removed at once. Traffic they matched falls through to the remaining rules and the default policy."),
+      confirmLabel: tr("Delete rules"),
     })
     if (ok) bulkDelete.mutate(ids)
   }
@@ -130,7 +131,7 @@ export function FirewallRulesPanel({ basePath, queryKey }: { basePath: string; q
         id: "actions",
         header: "",
         cell: (c) => (
-          <Hint label="Delete rule">
+          <Hint label={tr("Delete rule")}>
             <Button needs="manager"
               size="icon"
               variant="ghost"
@@ -151,65 +152,62 @@ export function FirewallRulesPanel({ basePath, queryKey }: { basePath: string; q
   return (
     <div className="space-y-3">
       <Button needs="manager" size="sm" variant="secondary" onClick={() => setShowForm((s) => !s)}>
-        <Plus className="h-3.5 w-3.5" /> Add rule
-      </Button>
+        <Plus className="h-3.5 w-3.5" />{tr(" Add rule")}</Button>
       {showForm && (
         <div className="grid grid-cols-2 gap-3 rounded-md border border-[var(--border)] p-3 sm:grid-cols-4">
           <div className="space-y-1.5">
-            <Label>Direction</Label>
+            <Label>{tr("Direction")}</Label>
             <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="in">Inbound</SelectItem>
-                <SelectItem value="out">Outbound</SelectItem>
+                <SelectItem value="in">{tr("Inbound")}</SelectItem>
+                <SelectItem value="out">{tr("Outbound")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label>Action</Label>
+            <Label>{tr("Action")}</Label>
             <Select value={form.action} onValueChange={(v) => setForm({ ...form, action: v })}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="ACCEPT">Accept</SelectItem>
-                <SelectItem value="DROP">Drop</SelectItem>
-                <SelectItem value="REJECT">Reject</SelectItem>
+                <SelectItem value="ACCEPT">{tr("Accept")}</SelectItem>
+                <SelectItem value="DROP">{tr("Drop")}</SelectItem>
+                <SelectItem value="REJECT">{tr("Reject")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label>Source</Label>
+            <Label>{tr("Source")}</Label>
             <Input value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="10.0.0.0/24" />
           </div>
           <div className="space-y-1.5">
-            <Label>Dest</Label>
+            <Label>{tr("Dest")}</Label>
             <Input value={form.dest} onChange={(e) => setForm({ ...form, dest: e.target.value })} />
           </div>
           <div className="space-y-1.5">
-            <Label>Macro (optional)</Label>
+            <Label>{tr("Macro (optional)")}</Label>
             <Input value={form.macro} onChange={(e) => setForm({ ...form, macro: e.target.value })} placeholder="SSH" />
           </div>
           <div className="space-y-1.5">
-            <Label>Proto</Label>
+            <Label>{tr("Proto")}</Label>
             <Input value={form.proto} onChange={(e) => setForm({ ...form, proto: e.target.value })} placeholder="tcp" />
           </div>
           <div className="space-y-1.5">
-            <Label>Port</Label>
+            <Label>{tr("Port")}</Label>
             <Input value={form.dport} onChange={(e) => setForm({ ...form, dport: e.target.value })} placeholder="443" />
           </div>
           <div className="col-span-2 space-y-1.5">
-            <Label>Comment</Label>
+            <Label>{tr("Comment")}</Label>
             <Input value={form.comment} onChange={(e) => setForm({ ...form, comment: e.target.value })} />
           </div>
           <div className="col-span-2 flex items-end gap-2">
-            <Button size="sm" disabled={addRuleInvalid} loading={addRule.isPending} onClick={() => addRule.mutate()}>
-              Add rule
-            </Button>
-            {addRuleInvalid && <p className="text-xs text-[var(--text-muted)]">Set at least a source, dest, or macro.</p>}
+            <Button size="sm" disabled={addRuleInvalid} loading={addRule.isPending} onClick={() => addRule.mutate()}>{tr("Add rule")}</Button>
+            {addRuleInvalid && <p className="text-xs text-[var(--text-muted)]">{tr("Set at least a source, dest, or macro.")}</p>}
           </div>
         </div>
       )}
       {rulesQuery.isError ? (
-        <ErrorState title="Couldn't load firewall rules" onRetry={() => void rulesQuery.refetch()} />
+        <ErrorState title={tr("Couldn't load firewall rules")} onRetry={() => void rulesQuery.refetch()} />
       ) : (
         <DataTable
           storageKey="firewallrules-1"
@@ -217,7 +215,7 @@ export function FirewallRulesPanel({ basePath, queryKey }: { basePath: string; q
           data={rulesQuery.data ?? []}
           loading={rulesQuery.isLoading}
           searchPlaceholder="Search rules..."
-          emptyMessage="No rules configured — add one to start filtering traffic."
+          emptyMessage={tr("No rules configured — add one to start filtering traffic.")}
           selection={!canManage ? undefined : {
             rowId: (r) => String(r.pos),
             selected,
@@ -229,8 +227,7 @@ export function FirewallRulesPanel({ basePath, queryKey }: { basePath: string; q
                 loading={bulkDelete.isPending}
                 onClick={() => bulkRemove(ids)}
               >
-                <Trash2 className="h-3.5 w-3.5" /> Delete selected
-              </Button>
+                <Trash2 className="h-3.5 w-3.5" />{tr(" Delete selected")}</Button>
             ),
           }}
         />

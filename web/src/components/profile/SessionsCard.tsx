@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { LogOut, Monitor, Trash2 } from "lucide-react"
 import { toast } from "sonner"
@@ -30,7 +31,7 @@ export function SessionsCard() {
     mutationFn: (id: string) => api.delete(`/profile/sessions/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["auth", "sessions"] })
-      toast.success("Session revoked")
+      toast.success(tr("Session revoked"))
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to revoke session"),
   })
@@ -46,8 +47,8 @@ export function SessionsCard() {
 
   async function handleRevoke(session: Session) {
     if (await confirm({
-      title: "Revoke this session?",
-      description: "That device will be signed out immediately.",
+      title: tr("Revoke this session?"),
+      description: tr("That device will be signed out immediately."),
     })) {
       revoke.mutate(session.id)
     }
@@ -55,8 +56,8 @@ export function SessionsCard() {
 
   async function handleRevokeOthers() {
     if (await confirm({
-      title: "Log out all other sessions?",
-      description: "Every other signed-in device will be signed out. This device stays signed in.",
+      title: tr("Log out all other sessions?"),
+      description: tr("Every other signed-in device will be signed out. This device stays signed in."),
     })) {
       revokeOthers.mutate()
     }
@@ -70,24 +71,22 @@ export function SessionsCard() {
       <CardHeader className="flex-row items-center justify-between space-y-0">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <Monitor className="h-4 w-4" /> Active sessions
-          </CardTitle>
-          <CardDescription>Devices currently signed in to your account.</CardDescription>
+            <Monitor className="h-4 w-4" />{tr(" Active sessions")}</CardTitle>
+          <CardDescription>{tr("Devices currently signed in to your account.")}</CardDescription>
         </div>
         <Button size="sm" variant="secondary" disabled={otherCount === 0 || revokeOthers.isPending} onClick={handleRevokeOthers}>
-          <LogOut className="h-3.5 w-3.5" /> Log out other sessions
-        </Button>
+          <LogOut className="h-3.5 w-3.5" />{tr(" Log out other sessions")}</Button>
       </CardHeader>
       <CardContent>
         {query.isError ? (
-          <ErrorState title="Couldn't load sessions" onRetry={query.refetch} />
+          <ErrorState title={tr("Couldn't load sessions")} onRetry={query.refetch} />
         ) : query.isLoading ? (
           <div className="space-y-2" aria-busy>
             <Skeleton className="h-11 w-full" />
             <Skeleton className="h-11 w-full" />
           </div>
         ) : sessions.length === 0 ? (
-          <p className="text-sm text-[var(--text-muted)]">No active sessions.</p>
+          <p className="text-sm text-[var(--text-muted)]">{tr("No active sessions.")}</p>
         ) : (
           <div className="space-y-2">
             {sessions.map((session) => (
@@ -95,11 +94,10 @@ export function SessionsCard() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="truncate text-sm font-medium">{session.userAgent || "Unknown device"}</span>
-                    {session.current && <Badge variant="ok">This device</Badge>}
+                    {session.current && <Badge variant="ok">{tr("This device")}</Badge>}
                     {session.ip && <code className="rounded-sm bg-[var(--bg-muted)] px-1.5 py-0.5 text-xs text-[var(--text-muted)]">{session.ip}</code>}
                   </div>
-                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                    Signed in {formatRelativeTime(session.createdAt)} · Last active {session.lastSeenAt ? formatRelativeTime(session.lastSeenAt) : "unknown"}
+                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">{tr("Signed in ")}{formatRelativeTime(session.createdAt)}{tr(" · Last active ")}{session.lastSeenAt ? formatRelativeTime(session.lastSeenAt) : "unknown"}
                   </p>
                 </div>
                 {/* No revoke control on the current session — the badge says
@@ -112,7 +110,7 @@ export function SessionsCard() {
                     disabled={revoke.isPending}
                     className="hover:bg-[color-mix(in_oklab,var(--status-error)_12%,transparent)] hover:text-[var(--status-error)]"
                     onClick={() => handleRevoke(session)}
-                    aria-label="Revoke session"
+                    aria-label={tr("Revoke session")}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>

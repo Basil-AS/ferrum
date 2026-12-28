@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { FileUp, X } from "lucide-react"
 import { type DragEvent, useId, useRef, useState } from "react"
 import { cn, formatBytes } from "@/lib/utils"
@@ -127,8 +128,8 @@ export function FileDropzone({ file, onChange, accept, hint, disabled, progress,
         >
           <FileUp className={cn("h-5 w-5 text-[var(--text-muted)] transition-colors", dragging && "text-brand-500")} aria-hidden />
           <span className="text-sm">
-            <span className="font-medium text-brand-600 dark:text-brand-400">Choose a file</span>
-            <span className="text-[var(--text-muted)]"> or drag it here</span>
+            <span className="font-medium text-brand-600 dark:text-brand-400">{tr("Choose a file")}</span>
+            <span className="text-[var(--text-muted)]">{tr(" or drag it here")}</span>
           </span>
           {hint && <span className="text-xs text-[var(--text-muted)]">{hint}</span>}
         </label>

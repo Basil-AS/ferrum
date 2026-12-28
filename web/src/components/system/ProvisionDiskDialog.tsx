@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Wrench } from "lucide-react"
 import { useState } from "react"
@@ -77,7 +78,7 @@ export function ProvisionDiskDialog({ connId, node, disk, onOpenChange }: Provis
     const ok = await confirm({
       title: `Erase ${disk.devpath}?`,
       description: `This will erase all data on ${disk.devpath} and provision it as ${TYPE_LABEL[type]} storage${addStorage ? ` named "${name}"` : ""}. This cannot be undone.`,
-      confirmLabel: "Erase & provision",
+      confirmLabel: tr("Erase & provision"),
     })
     if (ok) mutation.mutate()
   }
@@ -86,14 +87,13 @@ export function ProvisionDiskDialog({ connId, node, disk, onOpenChange }: Provis
     <Dialog open={disk !== null} onOpenChange={(o) => !o && close()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Provision {disk?.devpath}</DialogTitle>
+          <DialogTitle>{tr("Provision ")}{disk?.devpath}</DialogTitle>
           <DialogDescription>
-            {disk?.model || disk?.devpath} · {disk ? `${(disk.size / 1e9).toFixed(0)} GB` : ""} — currently unused.
-          </DialogDescription>
+            {disk?.model || disk?.devpath} · {disk ? `${(disk.size / 1e9).toFixed(0)} GB` : ""}{tr(" — currently unused.")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-1.5">
-          <Label>Storage type</Label>
+          <Label>{tr("Storage type")}</Label>
           <Select value={type} onValueChange={(v) => setType(v as ProvisionType)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -104,24 +104,22 @@ export function ProvisionDiskDialog({ connId, node, disk, onOpenChange }: Provis
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label>Name</Label>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. fast-nvme" />
+          <Label>{tr("Name")}</Label>
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={tr("e.g. fast-nvme")} />
         </div>
         <div className="flex items-center justify-between rounded-md border border-[var(--border)] px-3 py-2">
           <div>
-            <p className="text-sm font-medium">Register as storage</p>
-            <p className="text-xs text-[var(--text-muted)]">Make it immediately usable for VM disks/backups on this node.</p>
+            <p className="text-sm font-medium">{tr("Register as storage")}</p>
+            <p className="text-xs text-[var(--text-muted)]">{tr("Make it immediately usable for VM disks/backups on this node.")}</p>
           </div>
-          <Switch aria-label="Register as storage" checked={addStorage} onCheckedChange={setAddStorage} />
+          <Switch aria-label={tr("Register as storage")} checked={addStorage} onCheckedChange={setAddStorage} />
         </div>
 
         <FormError message={mutation.error instanceof ApiError ? mutation.error.message : mutation.error ? "Provisioning failed" : undefined} />
 
         <DialogFooter>
           <Button variant="destructive" disabled={!name} loading={mutation.isPending} onClick={() => provision()}>
-            {!mutation.isPending && <Wrench className="h-3.5 w-3.5" />}
-            Erase & provision
-          </Button>
+            {!mutation.isPending && <Wrench className="h-3.5 w-3.5" />}{tr("Erase & provision")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

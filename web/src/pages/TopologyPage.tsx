@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQuery } from "@tanstack/react-query"
 import {
   Background,
@@ -64,7 +65,7 @@ function loadPositions(): PositionMap {
 
 /** Tiny horizontal load bar used across all topology cards. */
 function LoadBar({ pct }: { pct: number }) {
-  return <Meter value={pct} size="xs" label="Load" className="min-w-10 flex-1" />
+  return <Meter value={pct} size="xs" label={tr("Load")} className="min-w-10 flex-1" />
 }
 
 function RootNameEditor({
@@ -89,13 +90,13 @@ function RootNameEditor({
           if (e.key === "Enter") onSave(draft.trim() || DEFAULT_ROOT_NAME)
           if (e.key === "Escape") onCancel()
         }}
-        aria-label="Root node name"
+        aria-label={tr("Root node name")}
       />
       <button
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => onSave(draft.trim() || DEFAULT_ROOT_NAME)}
         className="text-[var(--status-ok)]"
-        aria-label="Save name"
+        aria-label={tr("Save name")}
       >
         <Check className="h-3.5 w-3.5" />
       </button>
@@ -125,7 +126,7 @@ function RootNode({ data }: NodeProps<Node<{ label: string; connections: number;
         )}
       </div>
       <p className="font-mono text-[10px] text-[var(--text-muted)] tabular">
-        {data.connections} connection{data.connections === 1 ? "" : "s"} · {data.nodes} node{data.nodes === 1 ? "" : "s"} · {data.guests} guest{data.guests === 1 ? "" : "s"}
+        {data.connections}{tr(" connection")}{data.connections === 1 ? "" : "s"} · {data.nodes}{tr(" node")}{data.nodes === 1 ? "" : "s"} · {data.guests}{tr(" guest")}{data.guests === 1 ? "" : "s"}
       </p>
       <Handle type="source" position={Position.Right} className="!h-1.5 !w-1.5 !border-0 !bg-brand-400" />
     </div>
@@ -151,7 +152,7 @@ function ConnectionNode({ data }: NodeProps<Node<{ label: string; type?: string;
       <div className="flex items-center gap-2">
         <ServerCog className="h-4 w-4 shrink-0 text-brand-500" />
         <p className="truncate font-display text-sm font-semibold leading-tight">{data.label}</p>
-        <span className="ml-auto shrink-0" role="img" aria-label={data.online ? "Online" : "Offline"} data-tip={data.online ? "Online" : "Offline"}>
+        <span className="ml-auto shrink-0" role="img" aria-label={data.online ? tr("Online") : tr("Offline")} data-tip={data.online ? "Online" : "Offline"}>
           <StatusDot status={data.online ? "ok" : "error"} />
         </span>
       </div>
@@ -169,8 +170,7 @@ function ConnectionNode({ data }: NodeProps<Node<{ label: string; type?: string;
         )}
         {data.verifyTls === false && (
           <span className="flex shrink-0 items-center gap-1 text-[var(--status-warn)]" data-tip="TLS certificate verification is disabled for this connection">
-            <Lock className="h-3 w-3" /> no TLS verify
-          </span>
+            <Lock className="h-3 w-3" />{tr(" no TLS verify")}</span>
         )}
         {(data.nodes !== undefined || data.guests !== undefined) && (
           <span className="ml-auto shrink-0 tabular">
@@ -199,7 +199,7 @@ function PveNode({ data }: NodeProps<Node<{ label: string; status: string; cpu: 
       </div>
       <div className="mt-1.5 space-y-1">
         <div className="flex items-center gap-1.5 text-[9px] text-[var(--text-muted)]">
-          <span className="w-7 shrink-0">CPU</span>
+          <span className="w-7 shrink-0">{tr("CPU")}</span>
           <LoadBar pct={data.cpu * 100} />
           <span className="w-9 shrink-0 text-right tabular">{formatPercentFine(data.cpu * 100)}</span>
         </div>
@@ -210,7 +210,7 @@ function PveNode({ data }: NodeProps<Node<{ label: string; status: string; cpu: 
         </div>
         {data.maxdisk > 0 && (
           <div className="flex items-center gap-1.5 text-[9px] text-[var(--text-muted)]">
-            <span className="w-7 shrink-0">Disk</span>
+            <span className="w-7 shrink-0">{tr("Disk")}</span>
             <LoadBar pct={diskPct} />
             <span className="w-14 shrink-0 text-right tabular">{formatBytes(data.disk)}</span>
           </div>
@@ -241,7 +241,7 @@ function GuestNode({ data }: NodeProps<Node<{ label: string; vmid: number; statu
       </div>
       <div className="mt-1 space-y-0.5">
         <div className="flex items-center gap-1.5 text-[9px] text-[var(--text-muted)]">
-          <span className="w-6 shrink-0">CPU</span>
+          <span className="w-6 shrink-0">{tr("CPU")}</span>
           <LoadBar pct={data.cpu * 100} />
           <span className="w-9 shrink-0 text-right tabular">{formatPercentFine(data.cpu * 100)}</span>
         </div>
@@ -252,7 +252,7 @@ function GuestNode({ data }: NodeProps<Node<{ label: string; vmid: number; statu
         </div>
         {data.maxdisk > 0 && (
           <div className="flex items-center gap-1.5 text-[9px] text-[var(--text-muted)]">
-            <span className="w-6 shrink-0">Disk</span>
+            <span className="w-6 shrink-0">{tr("Disk")}</span>
             <LoadBar pct={diskPct} />
             <span className="w-9 shrink-0 text-right tabular">{formatBytes(data.disk)}</span>
           </div>
@@ -270,7 +270,7 @@ function OverflowGuestsNode({ data }: NodeProps<Node<{ count: number }>>) {
   return (
     <div className="nodrag flex w-44 cursor-pointer items-center gap-2 rounded-md border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-2 text-xs text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-muted)]">
       <MoreHorizontal className="h-3.5 w-3.5 shrink-0" />
-      <span>+{data.count} more guest{data.count === 1 ? "" : "s"} — view in Inventory</span>
+      <span>+{data.count}{tr(" more guest")}{data.count === 1 ? "" : "s"}{tr(" — view in Inventory")}</span>
       <Handle type="target" position={Position.Left} className="!h-1.5 !w-1.5 !border-0 !bg-[var(--border-strong)]" />
     </div>
   )
@@ -347,7 +347,7 @@ function ExportSvgButton() {
       a.download = `ferrum-topology-${new Date().toISOString().slice(0, 10)}.svg`
       a.click()
     } catch {
-      toast.error("Couldn't export the topology as SVG")
+      toast.error(tr("Couldn't export the topology as SVG"))
     } finally {
       setExporting(false)
     }
@@ -355,8 +355,7 @@ function ExportSvgButton() {
 
   return (
     <Button type="button" size="sm" variant="outline" onClick={() => void exportSvg()} loading={exporting}>
-      {!exporting && <Download className="h-3.5 w-3.5" />} Export SVG
-    </Button>
+      {!exporting && <Download className="h-3.5 w-3.5" />}{tr(" Export SVG")}</Button>
   )
 }
 
@@ -488,8 +487,8 @@ export function TopologyPage() {
   return (
     <div className="flex h-[calc(100vh-8rem)] flex-col gap-4">
       <PageHeader
-        title="Topology"
-        description="Drag cards to arrange your estate — the diagram flows from your Proxmox Servers hub through every cluster, host, VM, and container. Double-click the hub name to rename it."
+        title={tr("Topology")}
+        description={tr("Drag cards to arrange your estate — the diagram flows from your Proxmox Servers hub through every cluster, host, VM, and container. Double-click the hub name to rename it.")}
         icon={Waypoints}
       />
 
@@ -553,7 +552,7 @@ export function TopologyPage() {
           </Panel>
           {isError && (
             <Panel position="top-center">
-              <ErrorState title="Couldn't load your fleet topology" onRetry={refetch} />
+              <ErrorState title={tr("Couldn't load your fleet topology")} onRetry={refetch} />
             </Panel>
           )}
           {!isError && isLoading && !hasGraph && (
@@ -561,23 +560,17 @@ export function TopologyPage() {
               position="top-center"
               className="!m-2 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-muted)] shadow-xs"
               aria-busy
-            >
-              Mapping your fleet…
-            </Panel>
+            >{tr("Mapping your fleet…")}</Panel>
           )}
           {!isError && !isLoading && !hasGraph && (
             <Panel
               position="top-center"
               className="!m-2 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-muted)] shadow-xs"
-            >
-              No connections configured yet — add one under Connections.
-            </Panel>
+            >{tr("No connections configured yet — add one under Connections.")}</Panel>
           )}
           {hasGraph && (
             <Panel position="top-left" className="!m-2 hidden items-center gap-2 rounded-md lg:flex border border-[var(--border)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-[11px] text-[var(--text-muted)] shadow-xs">
-              <Boxes className="h-3.5 w-3.5" />
-              Drag any card to rearrange · positions are remembered
-            </Panel>
+              <Boxes className="h-3.5 w-3.5" />{tr("Drag any card to rearrange · positions are remembered")}</Panel>
           )}
         </ReactFlow>
       </div>

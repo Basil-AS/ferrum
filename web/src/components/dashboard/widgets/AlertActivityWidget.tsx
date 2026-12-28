@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQuery } from "@tanstack/react-query"
 import { DonutChart, DonutLegend } from "@/components/charts/DonutChart"
 import { StatusDot } from "@/components/ui/status-dot"
@@ -39,8 +40,8 @@ export function AlertActivityWidget({ settings }: { settings: WidgetSettings }) 
   if (total === 0) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-1 text-center">
-        <p className="font-display text-2xl font-semibold text-[var(--status-ok)]">All clear</p>
-        <p className="text-xs text-[var(--text-muted)]">No active alerts across your fleet.</p>
+        <p className="font-display text-2xl font-semibold text-[var(--status-ok)]">{tr("All clear")}</p>
+        <p className="text-xs text-[var(--text-muted)]">{tr("No active alerts across your fleet.")}</p>
       </div>
     )
   }

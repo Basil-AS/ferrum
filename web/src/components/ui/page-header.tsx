@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import type { LucideIcon } from "lucide-react"
 import { RefreshCw } from "lucide-react"
 import type { ReactNode } from "react"
@@ -52,14 +53,14 @@ export function PageHeader({ title, description, actions, icon: Icon, back, onRe
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {onRefresh && (
-          <Hint label="Refresh now">
+          <Hint label={tr("Refresh now")}>
             <Button
               size="icon-sm"
               variant="ghost"
               onClick={onRefresh}
               disabled={refreshing}
               aria-busy={refreshing || undefined}
-              aria-label="Refresh now"
+              aria-label={tr("Refresh now")}
             >
               <RefreshCw className={cn("h-4 w-4", refreshing && "animate-spin")} />
             </Button>

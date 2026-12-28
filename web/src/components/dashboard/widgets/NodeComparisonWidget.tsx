@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { RankedBarChart } from "@/components/charts/RankedBarChart"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
 import { useScopedInventory } from "@/lib/fleet"
@@ -24,7 +25,7 @@ export function NodeComparisonWidget({ settings }: { settings: WidgetSettings })
   const nodes = allNodes.slice(0, 10)
 
   if (nodes.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No nodes reporting yet.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No nodes reporting yet.")}</p>
   }
 
   return (

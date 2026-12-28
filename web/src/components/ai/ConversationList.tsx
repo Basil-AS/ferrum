@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -10,14 +11,11 @@ import { cn, formatRelativeTime } from "@/lib/utils"
 export function SelectionBar({ count, total, onSelectAll, onDelete }: { count: number; total: number; onSelectAll: () => void; onDelete: () => void }) {
   return (
     <div className="flex items-center justify-between gap-2 px-1 text-xs text-[var(--text-muted)]">
-      <span>{count} selected</span>
+      <span>{count}{tr(" selected")}</span>
       <div className="flex items-center gap-1">
-        <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" disabled={count === total} onClick={onSelectAll}>
-          Select all
-        </Button>
+        <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" disabled={count === total} onClick={onSelectAll}>{tr("Select all")}</Button>
         <Button size="sm" variant="destructive" className="h-6 px-2 text-xs" disabled={count === 0} onClick={onDelete}>
-          <Trash2 className="h-3 w-3" /> Delete
-        </Button>
+          <Trash2 className="h-3 w-3" />{tr(" Delete")}</Button>
       </div>
     </div>
   )
@@ -43,7 +41,7 @@ export function ConversationList({
   onToggleSelect?: (id: string) => void
 }) {
   if (conversations.length === 0) {
-    return <p className="px-2 py-4 text-center text-xs text-[var(--text-muted)]">No conversations yet</p>
+    return <p className="px-2 py-4 text-center text-xs text-[var(--text-muted)]">{tr("No conversations yet")}</p>
   }
   return (
     <>

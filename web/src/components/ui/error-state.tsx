@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { AlertTriangle, RotateCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -28,8 +29,7 @@ export function ErrorState({ title = "Couldn't load this content", message, onRe
       {message && <p className="mt-1 max-w-sm text-xs leading-relaxed text-[var(--text-muted)]">{message}</p>}
       {onRetry && (
         <Button variant="secondary" size="sm" className="mt-4" onClick={onRetry}>
-          <RotateCw className="h-3.5 w-3.5" /> Try again
-        </Button>
+          <RotateCw className="h-3.5 w-3.5" />{tr(" Try again")}</Button>
       )}
     </div>
   )

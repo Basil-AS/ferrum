@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQueries } from "@tanstack/react-query"
 import { Loader2 } from "lucide-react"
 import { api, type PBSDatastore } from "@/lib/api"
@@ -32,7 +33,7 @@ export function PbsDatastoresWidget({ settings }: { settings: WidgetSettings }) 
 
   if (connError) return <WidgetError />
   if (targets.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No PBS servers configured.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No PBS servers configured.")}</p>
   }
   if (storeQueries.some((q) => q.isLoading)) return <Loader2 className="h-4 w-4 animate-spin text-[var(--text-muted)]" />
   if (storeQueries.every((q) => q.isError)) return <WidgetError />
@@ -40,7 +41,7 @@ export function PbsDatastoresWidget({ settings }: { settings: WidgetSettings }) 
   const stores: FleetDatastore[] = targets.flatMap((c, i) => (storeQueries[i].data ?? []).map((d) => ({ ...d, connName: c.name })))
 
   if (stores.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No datastores reporting yet.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No datastores reporting yet.")}</p>
   }
 
   return (

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import "katex/dist/katex.min.css"
 import { Check, Copy } from "lucide-react"
 import ReactMarkdown from "react-markdown"
@@ -82,9 +83,9 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
   const [copied, flashCopied] = useCopiedFlag()
   function copy() {
     void copyText(code).then((ok) => {
-      if (!ok) return toast.error("Could not copy to clipboard")
+      if (!ok) return toast.error(tr("Could not copy to clipboard"))
       flashCopied()
-      toast.success("Copied to clipboard")
+      toast.success(tr("Copied to clipboard"))
     })
   }
   return (
@@ -92,7 +93,7 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
       <div className="flex items-center justify-between bg-[var(--bg-muted)] px-3 py-1.5 text-xs text-[var(--text-muted)]">
         <span className="font-mono">{lang || "text"}</span>
         <button type="button" onClick={copy} className="inline-flex items-center gap-1 hover:text-[var(--text)]">
-          {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />} {copied ? "Copied" : "Copy"}
+          {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />} {copied ? "Copied" : tr("Copy")}
         </button>
       </div>
       <pre className="overflow-x-auto bg-[var(--bg-surface)] px-3 py-2.5 text-xs leading-relaxed">

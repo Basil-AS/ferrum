@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { AlertTriangle, BellOff, ChartPie, ChevronDown, Pencil, Plus, ShieldAlert, Trash2, WifiOff } from "lucide-react"
@@ -141,7 +142,7 @@ export function AlertsPage() {
     },
     onSettled: () => setUnsilencingId(null),
     onSuccess: () => {
-      toast.success("Alert re-enabled — it will fire again while its threshold is breached")
+      toast.success(tr("Alert re-enabled — it will fire again while its threshold is breached"))
       queryClient.invalidateQueries({ queryKey: ["alerts"] })
       queryClient.invalidateQueries({ queryKey: ["alerts-summary"] })
     },
@@ -159,7 +160,7 @@ export function AlertsPage() {
         severity: form.severity,
       }),
     onSuccess: () => {
-      toast.success("Alert rule created")
+      toast.success(tr("Alert rule created"))
       queryClient.invalidateQueries({ queryKey: ["alert-rules"] })
       setForm(EMPTY_RULE_FORM)
       setShowForm(false)
@@ -178,7 +179,7 @@ export function AlertsPage() {
         severity: form.severity,
       }),
     onSuccess: () => {
-      toast.success("Alert rule updated")
+      toast.success(tr("Alert rule updated"))
       queryClient.invalidateQueries({ queryKey: ["alert-rules"] })
       setForm(EMPTY_RULE_FORM)
       setShowForm(false)
@@ -189,7 +190,7 @@ export function AlertsPage() {
   const deleteRuleMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/alert-rules/${id}`),
     onSuccess: () => {
-      toast.success("Rule deleted")
+      toast.success(tr("Rule deleted"))
       queryClient.invalidateQueries({ queryKey: ["alert-rules"] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to delete rule"),
@@ -198,8 +199,8 @@ export function AlertsPage() {
   async function removeRule(rule: AlertRule) {
     const ok = await confirm({
       title: `Delete rule "${rule.name}"?`,
-      description: "Ferrum stops evaluating this threshold. Existing alerts stay until they resolve or are silenced.",
-      confirmLabel: "Delete rule",
+      description: tr("Ferrum stops evaluating this threshold. Existing alerts stay until they resolve or are silenced."),
+      confirmLabel: tr("Delete rule"),
     })
     if (ok) deleteRuleMutation.mutate(rule.id)
   }
@@ -284,19 +285,18 @@ export function AlertsPage() {
                 disabled={silencingId !== null && silencingId !== c.row.original.id}
                 aria-label={`Silence alert for ${c.row.original.resourceName}`}
               >
-                {silencingId !== c.row.original.id && <BellOff className="h-3.5 w-3.5" />} Silence
-                <ChevronDown className="h-3 w-3 opacity-60" aria-hidden />
+                {silencingId !== c.row.original.id && <BellOff className="h-3.5 w-3.5" />}{tr(" Silence")}<ChevronDown className="h-3 w-3 opacity-60" aria-hidden />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Silence for</DropdownMenuLabel>
+              <DropdownMenuLabel>{tr("Silence for")}</DropdownMenuLabel>
               {SILENCE_CHOICES.map((choice) => (
                 <DropdownMenuItem key={choice.minutes} onSelect={() => silenceMutation.mutate({ id: c.row.original.id, minutes: choice.minutes })}>
                   {choice.label}
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => silenceMutation.mutate({ id: c.row.original.id, minutes: 0 })}>Until it resolves</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => silenceMutation.mutate({ id: c.row.original.id, minutes: 0 })}>{tr("Until it resolves")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         ),
@@ -322,7 +322,7 @@ export function AlertsPage() {
         cell: (c) => {
           const until = c.getValue<string | undefined>()
           const left = until ? formatTimeLeft(until) : ""
-          if (!until) return <span className="text-xs text-[var(--text-muted)]">When un-silenced or resolved</span>
+          if (!until) return <span className="text-xs text-[var(--text-muted)]">{tr("When un-silenced or resolved")}</span>
           return (
             <span className="text-xs tabular" data-tip={new Date(until).toLocaleString()}>
               {left ? `in ${left}` : "any moment"}
@@ -342,9 +342,7 @@ export function AlertsPage() {
             loading={unsilencingId === c.row.original.id}
             disabled={unsilencingId !== null && unsilencingId !== c.row.original.id}
             onClick={() => unsilenceMutation.mutate(c.row.original.id)}
-          >
-            Un-silence
-          </Button>
+          >{tr("Un-silence")}</Button>
         ),
       },
     ],
@@ -387,12 +385,12 @@ export function AlertsPage() {
         header: "",
         cell: (c) => (
           <div className="flex items-center gap-0.5">
-            <Hint label="Edit rule">
+            <Hint label={tr("Edit rule")}>
               <Button adminOnly size="icon" variant="ghost" aria-label={`Edit rule ${c.row.original.name}`} onClick={() => editRule(c.row.original)}>
                 <Pencil className="h-4 w-4" />
               </Button>
             </Hint>
-            <Hint label="Delete rule">
+            <Hint label={tr("Delete rule")}>
               <Button
                 adminOnly
                 size="icon"
@@ -414,8 +412,8 @@ export function AlertsPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Alerts"
-        description="Your own rules, plus built-in checks for unreachable hosts, offline nodes, failed backups and expiring certificates."
+        title={tr("Alerts")}
+        description={tr("Your own rules, plus built-in checks for unreachable hosts, offline nodes, failed backups and expiring certificates.")}
         icon={AlertTriangle}
         onRefresh={() => {
           void queryClient.invalidateQueries({ queryKey: ["alerts"] })
@@ -426,8 +424,7 @@ export function AlertsPage() {
         refreshing={activeAlertsQuery.isRefetching || summaryQuery.isRefetching}
         actions={
           <Button adminOnly onClick={() => { setForm(EMPTY_RULE_FORM); setShowForm((s) => !s) }}>
-            <Plus className="h-4 w-4" /> New rule
-          </Button>
+            <Plus className="h-4 w-4" />{tr(" New rule")}</Button>
         }
       />
 
@@ -435,22 +432,18 @@ export function AlertsPage() {
         <Card className="border-[var(--status-error)]/40 bg-[color-mix(in_oklab,var(--status-error)_6%,transparent)]">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-[var(--status-error)]">
-              <WifiOff className="h-4 w-4" /> {downConnections.length} connection{downConnections.length === 1 ? "" : "s"} unreachable
-            </CardTitle>
+              <WifiOff className="h-4 w-4" /> {downConnections.length}{tr(" connection")}{downConnections.length === 1 ? "" : "s"}{tr(" unreachable")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            <p className="text-xs text-[var(--text-muted)]">
-              Ferrum can't reach these Proxmox hosts at all — a notification was already sent to every configured channel.
-              This is tracked independently of threshold rules below, since there's no metric to evaluate when a host is fully offline.
-            </p>
+            <p className="text-xs text-[var(--text-muted)]">{tr("Ferrum can't reach these Proxmox hosts at all — a notification was already sent to every configured channel. This is tracked independently of threshold rules below, since there's no metric to evaluate when a host is fully offline.")}</p>
             {downConnections.map((h) => (
               <div key={h.connectionId} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--status-error)]/30 bg-[var(--bg-surface)] px-3 py-2 text-sm">
                 <div className="flex min-w-0 items-center gap-2">
-                  <Badge variant="error">down</Badge>
+                  <Badge variant="error">{tr("down")}</Badge>
                   <span className="font-medium">{h.connectionName}</span>
                   {h.lastError && <span className="min-w-0 text-xs text-[var(--text-muted)]" data-tip={h.lastError}>{h.message ?? h.lastError}</span>}
                 </div>
-                <span className="shrink-0 text-xs text-[var(--text-muted)] tabular">unreachable for {ageFrom(h.since)}</span>
+                <span className="shrink-0 text-xs text-[var(--text-muted)] tabular">{tr("unreachable for ")}{ageFrom(h.since)}</span>
               </div>
             ))}
           </CardContent>
@@ -461,12 +454,11 @@ export function AlertsPage() {
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <ChartPie className="h-4 w-4" /> Alert summary
-            </CardTitle>
+              <ChartPie className="h-4 w-4" />{tr(" Alert summary")}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col items-center gap-2">
             {summaryQuery.isError ? (
-              <ErrorState title="Couldn't load summary" onRetry={summaryQuery.refetch} />
+              <ErrorState title={tr("Couldn't load summary")} onRetry={summaryQuery.refetch} />
             ) : summaryQuery.isLoading ? (
               <div className="py-4" aria-busy>
                 <div className="mx-auto h-[150px] w-[150px] animate-pulse rounded-full bg-[var(--bg-muted)]" />
@@ -475,8 +467,8 @@ export function AlertsPage() {
               <>
                 <DonutChart data={donutData} centerValue={String(totalActive)} centerLabel="active" height={150} />
                 <div className="flex gap-4 text-xs">
-                  <span className="flex items-center gap-1.5"><StatusDot status="error" /> Critical: <span className="tabular">{summaryQuery.data?.critical ?? 0}</span></span>
-                  <span className="flex items-center gap-1.5"><StatusDot status="warn" /> Warning: <span className="tabular">{summaryQuery.data?.warning ?? 0}</span></span>
+                  <span className="flex items-center gap-1.5"><StatusDot status="error" />{tr(" Critical: ")}<span className="tabular">{summaryQuery.data?.critical ?? 0}</span></span>
+                  <span className="flex items-center gap-1.5"><StatusDot status="warn" />{tr(" Warning: ")}<span className="tabular">{summaryQuery.data?.warning ?? 0}</span></span>
                 </div>
               </>
             )}
@@ -486,12 +478,11 @@ export function AlertsPage() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <ShieldAlert className="h-4 w-4" /> Active alerts
-            </CardTitle>
+              <ShieldAlert className="h-4 w-4" />{tr(" Active alerts")}</CardTitle>
           </CardHeader>
           <CardContent>
             {activeAlertsQuery.isError ? (
-              <ErrorState title="Couldn't load active alerts" onRetry={activeAlertsQuery.refetch} />
+              <ErrorState title={tr("Couldn't load active alerts")} onRetry={activeAlertsQuery.refetch} />
             ) : (
               <DataTable
                 storageKey="alerts-1"
@@ -514,14 +505,13 @@ export function AlertsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <BellOff className="h-4 w-4" /> Silenced alerts
-              <Badge variant="outline">{silencedAlertsQuery.data?.length ?? 0}</Badge>
+              <BellOff className="h-4 w-4" />{tr(" Silenced alerts")}<Badge variant="outline">{silencedAlertsQuery.data?.length ?? 0}</Badge>
             </CardTitle>
-            <p className="text-xs text-[var(--text-muted)]">Muted on purpose. A timed silence ends by itself; any silence ends early if you un-silence it or the condition clears.</p>
+            <p className="text-xs text-[var(--text-muted)]">{tr("Muted on purpose. A timed silence ends by itself; any silence ends early if you un-silence it or the condition clears.")}</p>
           </CardHeader>
           <CardContent>
             {silencedAlertsQuery.isError ? (
-              <ErrorState title="Couldn't load silenced alerts" onRetry={silencedAlertsQuery.refetch} />
+              <ErrorState title={tr("Couldn't load silenced alerts")} onRetry={silencedAlertsQuery.refetch} />
             ) : (
               <DataTable
                 storageKey="alerts-2"
@@ -529,7 +519,7 @@ export function AlertsPage() {
                 data={silencedAlertsQuery.data ?? []}
                 loading={silencedAlertsQuery.isLoading}
                 searchPlaceholder="Search silenced alerts..."
-                emptyMessage="Nothing is silenced."
+                emptyMessage={tr("Nothing is silenced.")}
                 pageSize={5}
               />
             )}
@@ -545,11 +535,11 @@ export function AlertsPage() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-1.5">
-                <Label>Name</Label>
-                <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Storage node CPU" />
+                <Label>{tr("Name")}</Label>
+                <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={tr("e.g. Storage node CPU")} />
               </div>
               <div className="space-y-1.5">
-                <Label>Metric</Label>
+                <Label>{tr("Metric")}</Label>
                 <Select value={form.metric} onValueChange={(v) => setForm({ ...form, metric: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -561,12 +551,12 @@ export function AlertsPage() {
               </div>
               {needsThreshold && (
                 <div className="space-y-1.5">
-                  <Label>Threshold (%)</Label>
+                  <Label>{tr("Threshold (%)")}</Label>
                   <Input type="number" min={1} max={100} value={form.threshold} onChange={(e) => setForm({ ...form, threshold: e.target.value })} />
                 </div>
               )}
               <div className="space-y-1.5">
-                <Label>Fires</Label>
+                <Label>{tr("Fires")}</Label>
                 <Select value={String(form.durationMinutes)} onValueChange={(v) => setForm({ ...form, durationMinutes: Number(v) })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -580,24 +570,24 @@ export function AlertsPage() {
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>Severity</Label>
+                <Label>{tr("Severity")}</Label>
                 <Select value={form.severity} onValueChange={(v) => setForm({ ...form, severity: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="warning">Warning</SelectItem>
-                    <SelectItem value="critical">Critical</SelectItem>
+                    <SelectItem value="warning">{tr("Warning")}</SelectItem>
+                    <SelectItem value="critical">{tr("Critical")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5 sm:col-span-2">
-                <Label>Applies to</Label>
+                <Label>{tr("Applies to")}</Label>
                 {/* "all" is a sentinel for the empty connectionId: a Select can't
                     choose "no value", so without an explicit option a rule
                     scoped to one connection could never be widened again. */}
                 <Select value={form.connectionId || "all"} onValueChange={(v) => setForm({ ...form, connectionId: v === "all" ? "" : v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All connections</SelectItem>
+                    <SelectItem value="all">{tr("All connections")}</SelectItem>
                     {inventory?.map((c) => (
                       <SelectItem key={c.connectionId} value={c.connectionId}>{c.name}</SelectItem>
                     ))}
@@ -611,19 +601,15 @@ export function AlertsPage() {
                 : "Fires for guests that were running and then stopped. Guests that were already off stay quiet."}
             </p>
             {thresholdInvalid && form.threshold.trim() !== "" && (
-              <p className="text-xs text-[var(--status-error)]">Threshold must be a number between 1 and 100.</p>
+              <p className="text-xs text-[var(--status-error)]">{tr("Threshold must be a number between 1 and 100.")}</p>
             )}
             <div className="flex gap-2">
               {form.id ? (
-                <Button disabled={ruleFormInvalid} loading={updateRuleMutation.isPending} onClick={() => updateRuleMutation.mutate()}>
-                  Save changes
-                </Button>
+                <Button disabled={ruleFormInvalid} loading={updateRuleMutation.isPending} onClick={() => updateRuleMutation.mutate()}>{tr("Save changes")}</Button>
               ) : (
-                <Button disabled={ruleFormInvalid} loading={createRuleMutation.isPending} onClick={() => createRuleMutation.mutate()}>
-                  Create rule
-                </Button>
+                <Button disabled={ruleFormInvalid} loading={createRuleMutation.isPending} onClick={() => createRuleMutation.mutate()}>{tr("Create rule")}</Button>
               )}
-              <Button variant="ghost" onClick={() => { setShowForm(false); setForm(EMPTY_RULE_FORM) }}>Cancel</Button>
+              <Button variant="ghost" onClick={() => { setShowForm(false); setForm(EMPTY_RULE_FORM) }}>{tr("Cancel")}</Button>
             </div>
           </CardContent>
         </Card>
@@ -631,11 +617,11 @@ export function AlertsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Alert rules</CardTitle>
+          <CardTitle>{tr("Alert rules")}</CardTitle>
         </CardHeader>
         <CardContent>
           {rulesQuery.isError ? (
-            <ErrorState title="Couldn't load alert rules" onRetry={rulesQuery.refetch} />
+            <ErrorState title={tr("Couldn't load alert rules")} onRetry={rulesQuery.refetch} />
           ) : (
             <DataTable
               storageKey="alerts-3"
@@ -643,7 +629,7 @@ export function AlertsPage() {
               data={rulesQuery.data ?? []}
               loading={rulesQuery.isLoading}
               searchPlaceholder="Search rules..."
-              emptyMessage="No alert rules configured — create one to start monitoring."
+              emptyMessage={tr("No alert rules configured — create one to start monitoring.")}
             />
           )}
         </CardContent>

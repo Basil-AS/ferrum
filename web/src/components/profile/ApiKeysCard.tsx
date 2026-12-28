@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Check, Copy, KeyRound, Plug, Plus, Terminal, Trash2 } from "lucide-react"
 import { useState } from "react"
@@ -77,7 +78,7 @@ export function ApiKeysCard() {
     mutationFn: (id: string) => api.delete(`/auth/apikeys/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["auth", "apikeys"] })
-      toast.success("API key revoked")
+      toast.success(tr("API key revoked"))
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to revoke key"),
   })
@@ -92,9 +93,9 @@ export function ApiKeysCard() {
   function copyKey() {
     if (!created) return
     void copyText(created.key).then((ok) => {
-      if (!ok) return toast.error("Could not copy — select the key and copy it manually")
+      if (!ok) return toast.error(tr("Could not copy — select the key and copy it manually"))
       flashCopied()
-      toast.success("Copied to clipboard")
+      toast.success(tr("Copied to clipboard"))
     })
   }
 
@@ -105,24 +106,22 @@ export function ApiKeysCard() {
       <CardHeader className="flex-row items-center justify-between space-y-0">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4" /> API keys
-          </CardTitle>
-          <CardDescription>For scripts, 3rd-party apps, and the MCP integration below.</CardDescription>
+            <KeyRound className="h-4 w-4" />{tr(" API keys")}</CardTitle>
+          <CardDescription>{tr("For scripts, 3rd-party apps, and the MCP integration below.")}</CardDescription>
         </div>
         <Button size="sm" onClick={() => setCreateOpen(true)}>
-          <Plus className="h-3.5 w-3.5" /> New key
-        </Button>
+          <Plus className="h-3.5 w-3.5" />{tr(" New key")}</Button>
       </CardHeader>
       <CardContent>
         {query.isError ? (
-          <ErrorState title="Couldn't load API keys" onRetry={query.refetch} />
+          <ErrorState title={tr("Couldn't load API keys")} onRetry={query.refetch} />
         ) : query.isLoading ? (
           <div className="space-y-2" aria-busy>
             <Skeleton className="h-11 w-full" />
             <Skeleton className="h-11 w-full" />
           </div>
         ) : keys.length === 0 ? (
-          <p className="text-sm text-[var(--text-muted)]">No API keys yet. Create one to call the REST API or connect an MCP client.</p>
+          <p className="text-sm text-[var(--text-muted)]">{tr("No API keys yet. Create one to call the REST API or connect an MCP client.")}</p>
         ) : (
           <div className="space-y-2">
             {keys.map((key) => (
@@ -132,10 +131,9 @@ export function ApiKeysCard() {
                     <span className="truncate text-sm font-medium">{key.name}</span>
                     <code className="rounded-sm bg-[var(--bg-muted)] px-1.5 py-0.5 text-xs text-[var(--text-muted)]">{key.keyPrefix}…</code>
                     <Badge variant={key.scope === "mcp" ? "brand" : "outline"}>{key.scope === "mcp" ? "MCP" : "API"}</Badge>
-                    {key.expiresAt && <Badge variant="default">Expires {formatRelativeTime(key.expiresAt)}</Badge>}
+                    {key.expiresAt && <Badge variant="default">{tr("Expires ")}{formatRelativeTime(key.expiresAt)}</Badge>}
                   </div>
-                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                    Created {formatRelativeTime(key.createdAt)} · Last used {key.lastUsedAt ? formatRelativeTime(key.lastUsedAt) : "never"}
+                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">{tr("Created ")}{formatRelativeTime(key.createdAt)}{tr(" · Last used ")}{key.lastUsedAt ? formatRelativeTime(key.lastUsedAt) : "never"}
                   </p>
                 </div>
                 <Button
@@ -157,45 +155,39 @@ export function ApiKeysCard() {
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>New API key</DialogTitle>
+            <DialogTitle>{tr("New API key")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="key-name">Name</Label>
-              <Input id="key-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Home Assistant, Claude MCP" autoFocus />
+              <Label htmlFor="key-name">{tr("Name")}</Label>
+              <Input id="key-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={tr("e.g. Home Assistant, Claude MCP")} autoFocus />
             </div>
             <div className="space-y-1.5">
-              <Label>Purpose</Label>
+              <Label>{tr("Purpose")}</Label>
               <Select value={scope} onValueChange={(v) => setScope(v as "api" | "mcp")}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="api" disabled={!apiEnabled}>
-                    General API — scripts, 3rd-party apps{!apiEnabled && " (disabled by admin)"}
+                  <SelectItem value="api" disabled={!apiEnabled}>{tr("General API — scripts, 3rd-party apps")}{!apiEnabled && " (disabled by admin)"}
                   </SelectItem>
                   <SelectItem value="mcp" disabled={!mcpEnabled}>
                     <span className="flex items-center gap-1.5">
-                      <Plug className="h-3.5 w-3.5" /> MCP — Claude &amp; other agents
-                      {!mcpEnabled && " (disabled by admin)"}
+                      <Plug className="h-3.5 w-3.5" />{tr(" MCP — Claude & other agents")}{!mcpEnabled && " (disabled by admin)"}
                     </span>
                   </SelectItem>
                 </SelectContent>
               </Select>
               {scope === "mcp" && (
-                <p className="text-xs text-[var(--text-muted)]">This key will work ONLY against the MCP endpoint, not the general API.</p>
+                <p className="text-xs text-[var(--text-muted)]">{tr("This key will work ONLY against the MCP endpoint, not the general API.")}</p>
               )}
               {!mcpEnabled && (
-                <p className="text-xs text-[var(--status-warn)]">
-                  MCP is currently disabled for this Ferrum instance — ask an admin to enable it under Settings &gt; API &amp; MCP.
-                </p>
+                <p className="text-xs text-[var(--status-warn)]">{tr("MCP is currently disabled for this Ferrum instance — ask an admin to enable it under Settings > API & MCP.")}</p>
               )}
               {!apiEnabled && (
-                <p className="text-xs text-[var(--status-warn)]">
-                  The REST API is currently disabled for this Ferrum instance — ask an admin to enable it under Settings &gt; API &amp; MCP.
-                </p>
+                <p className="text-xs text-[var(--status-warn)]">{tr("The REST API is currently disabled for this Ferrum instance — ask an admin to enable it under Settings > API & MCP.")}</p>
               )}
             </div>
             <div className="space-y-1.5">
-              <Label>Expiration</Label>
+              <Label>{tr("Expiration")}</Label>
               <Select value={expiresInDays} onValueChange={setExpiresInDays}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -214,14 +206,12 @@ export function ApiKeysCard() {
             />
           </div>
           <DialogFooter>
-            <Button variant="secondary" onClick={() => setCreateOpen(false)}>Cancel</Button>
+            <Button variant="secondary" onClick={() => setCreateOpen(false)}>{tr("Cancel")}</Button>
             <Button
               loading={create.isPending}
               disabled={!name.trim() || (scope === "mcp" && !mcpEnabled) || (scope === "api" && !apiEnabled)}
               onClick={() => create.mutate()}
-            >
-              Create key
-            </Button>
+            >{tr("Create key")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -230,22 +220,20 @@ export function ApiKeysCard() {
       <Dialog open={!!created} onOpenChange={(open) => !open && setCreated(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Your new API key</DialogTitle>
+            <DialogTitle>{tr("Your new API key")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <div className="flex items-center gap-2 rounded-md border border-[var(--status-warn)] bg-[color-mix(in_oklab,var(--status-warn)_10%,transparent)] px-3 py-2 text-sm">
-              <Terminal className="h-4 w-4 shrink-0 text-[var(--status-warn)]" />
-              Copy this now — it won't be shown again. Anyone with this key can act as you.
-            </div>
+              <Terminal className="h-4 w-4 shrink-0 text-[var(--status-warn)]" />{tr("Copy this now — it won't be shown again. Anyone with this key can act as you.")}</div>
             <div className="flex items-center gap-2">
               <code className="flex-1 overflow-x-auto rounded-md bg-[var(--bg-muted)] px-3 py-2 text-sm">{created?.key}</code>
-              <Button size="icon-sm" variant="secondary" onClick={copyKey} aria-label="Copy key">
+              <Button size="icon-sm" variant="secondary" onClick={copyKey} aria-label={tr("Copy key")}>
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               </Button>
             </div>
           </div>
           <DialogFooter>
-            <Button onClick={() => setCreated(null)}>Done</Button>
+            <Button onClick={() => setCreated(null)}>{tr("Done")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { CheckCircle2, Layers, XCircle } from "lucide-react"
@@ -292,13 +293,13 @@ export function BulkOperationsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         icon={Layers}
-        title="Bulk Operations"
-        description="Run one action across guests spanning any mix of connections and clusters at once — power actions, snapshots, tags, or deletion — with per-guest results."
+        title={tr("Bulk Operations")}
+        description={tr("Run one action across guests spanning any mix of connections and clusters at once — power actions, snapshots, tags, or deletion — with per-guest results.")}
       />
 
       {isError && (
         <ErrorState
-          title="Couldn't load your fleet inventory"
+          title={tr("Couldn't load your fleet inventory")}
           message="Guests and nodes could not be fetched, so there is nothing to select yet. Check your connections and try again."
           onRetry={() => refetch()}
         />
@@ -312,9 +313,9 @@ export function BulkOperationsPage() {
 
       {resultSummary && (
         <p className="text-sm text-[var(--text-muted)]" role="status" aria-live="polite">
-          <span className="font-medium text-[var(--status-ok)]">{resultSummary.ok} succeeded</span>
+          <span className="font-medium text-[var(--status-ok)]">{resultSummary.ok}{tr(" succeeded")}</span>
           {" · "}
-          <span className={cn("font-medium", resultSummary.failed > 0 && "text-[var(--status-error)]")}>{resultSummary.failed} failed</span>
+          <span className={cn("font-medium", resultSummary.failed > 0 && "text-[var(--status-error)]")}>{resultSummary.failed}{tr(" failed")}</span>
           {" — per-guest results below"}
         </p>
       )}
@@ -328,16 +329,15 @@ export function BulkOperationsPage() {
             loading={isLoading}
             pageSize={15}
             searchPlaceholder="Filter by name, VMID, node, tag…"
-            emptyMessage="No guests match — adjust the filter, or add a connection first."
+            emptyMessage={tr("No guests match — adjust the filter, or add a connection first.")}
             selection={{ rowId: key, selected, onSelectedChange: setSelected }}
             toolbar={
               <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
                 <span className="text-xs text-[var(--text-muted)]" aria-live="polite">
-                  {selectedRows.length} of {rows.length} guest{rows.length === 1 ? "" : "s"} selected
-                </span>
+                  {selectedRows.length}{tr(" of ")}{rows.length}{tr(" guest")}{rows.length === 1 ? "" : "s"}{tr(" selected")}</span>
 
                 <Select value={action} onValueChange={(v) => setAction(v as BulkAction)}>
-                  <SelectTrigger className="w-40" aria-label="Bulk action">
+                  <SelectTrigger className="w-40" aria-label={tr("Bulk action")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -353,7 +353,7 @@ export function BulkOperationsPage() {
                   <Input
                     value={snapshotName}
                     onChange={(e) => setSnapshotName(e.target.value)}
-                    placeholder="Snapshot name"
+                    placeholder={tr("Snapshot name")}
                     className="w-40"
                   />
                 )}
@@ -361,15 +361,13 @@ export function BulkOperationsPage() {
                   <Input
                     value={tagValue}
                     onChange={(e) => setTagValue(e.target.value)}
-                    placeholder="tags (comma/semicolon)"
+                    placeholder={tr("tags (comma/semicolon)")}
                     className="w-48"
                   />
                 )}
                 {action === "delete" && (
                   <label className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                    <Checkbox checked={purgeJobs} onCheckedChange={(v) => setPurgeJobs(v === true)} />
-                    Purge backup jobs
-                  </label>
+                    <Checkbox checked={purgeJobs} onCheckedChange={(v) => setPurgeJobs(v === true)} />{tr("Purge backup jobs")}</label>
                 )}
 
                 <Button
@@ -377,8 +375,7 @@ export function BulkOperationsPage() {
                   disabled={!canRun}
                   loading={runMutation.isPending}
                   onClick={() => void run()}
-                >
-                  Run on {selectedRows.length} guest{selectedRows.length === 1 ? "" : "s"}
+                >{tr("Run on ")}{selectedRows.length}{tr(" guest")}{selectedRows.length === 1 ? "" : "s"}
                 </Button>
               </div>
             }

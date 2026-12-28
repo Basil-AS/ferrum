@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 import { TrendingUp } from "lucide-react"
@@ -47,8 +48,8 @@ export function CapacityForecastWidget({ settings }: { settings: WidgetSettings 
   if (rows.length === 0) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-1 text-center">
-        <p className="font-display text-2xl font-semibold text-[var(--status-ok)]">On track</p>
-        <p className="text-xs text-[var(--text-muted)]">No node is trending toward capacity within {horizonDays} days.</p>
+        <p className="font-display text-2xl font-semibold text-[var(--status-ok)]">{tr("On track")}</p>
+        <p className="text-xs text-[var(--text-muted)]">{tr("No node is trending toward capacity within ")}{horizonDays}{tr(" days.")}</p>
       </div>
     )
   }
@@ -66,7 +67,7 @@ export function CapacityForecastWidget({ settings }: { settings: WidgetSettings 
           </span>
           <span className="shrink-0 text-right text-xs tabular">
             <span className="block font-medium">{w.daysToWarning !== undefined ? `${Math.round(w.daysToWarning)}d to 90%` : "—"}</span>
-            <span className={cn("block text-[10px]", confidenceTone[w.confidence])}>{w.currentPct.toFixed(0)}% now · {w.confidence} confidence</span>
+            <span className={cn("block text-[10px]", confidenceTone[w.confidence])}>{w.currentPct.toFixed(0)}{tr("% now · ")}{w.confidence}{tr(" confidence")}</span>
           </span>
         </div>
       ))}

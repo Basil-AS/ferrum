@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Meter } from "@/components/ui/meter"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
 import { useScopedInventory } from "@/lib/fleet"
@@ -15,7 +16,7 @@ export function StorageUsageWidget({ settings }: { settings: WidgetSettings }) {
   const pools = eligible.slice(0, 8)
 
   if (pools.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No storage pools found.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No storage pools found.")}</p>
   }
 
   return (

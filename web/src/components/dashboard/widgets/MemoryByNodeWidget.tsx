@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQuery } from "@tanstack/react-query"
 import { Meter } from "@/components/ui/meter"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
@@ -30,7 +31,7 @@ export function MemoryByNodeWidget({ settings }: { settings: WidgetSettings }) {
     .sort((a, b) => b.pct - a.pct)
 
   if (nodes.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No nodes reporting yet.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No nodes reporting yet.")}</p>
   }
 
   return (
@@ -44,7 +45,7 @@ export function MemoryByNodeWidget({ settings }: { settings: WidgetSettings }) {
           </span>
         </div>
       ))}
-      <p className="pt-1 text-center text-[10px] text-[var(--text-faint)]">Worst first · bars show used memory of total</p>
+      <p className="pt-1 text-center text-[10px] text-[var(--text-faint)]">{tr("Worst first · bars show used memory of total")}</p>
     </div>
   )
 }

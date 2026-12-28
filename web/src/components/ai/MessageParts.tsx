@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { AlertTriangle, BrainCircuit, Check, CheckCircle2, ChevronDown, Copy, Loader2, Wrench } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { toolLabel } from "@/components/ai/chatStream"
@@ -34,7 +35,7 @@ export function ToolCallPill({ name, status, args, result }: { name: string; sta
       <div className="space-y-2 border-t border-[var(--border)] px-2.5 py-2">
         {args !== undefined && (
           <div>
-            <div className="mb-0.5 font-medium text-[var(--text-muted)]">Arguments</div>
+            <div className="mb-0.5 font-medium text-[var(--text-muted)]">{tr("Arguments")}</div>
             <pre className="max-h-40 overflow-auto rounded-md bg-[var(--bg-muted)] p-1.5 font-mono text-[11px] whitespace-pre-wrap break-all">
               {JSON.stringify(args, null, 2)}
             </pre>
@@ -42,7 +43,7 @@ export function ToolCallPill({ name, status, args, result }: { name: string; sta
         )}
         {result && (
           <div>
-            <div className="mb-0.5 font-medium text-[var(--text-muted)]">Result</div>
+            <div className="mb-0.5 font-medium text-[var(--text-muted)]">{tr("Result")}</div>
             <pre className="max-h-40 overflow-auto rounded-md bg-[var(--bg-muted)] p-1.5 font-mono text-[11px] whitespace-pre-wrap break-all">{result}</pre>
           </div>
         )}
@@ -88,7 +89,7 @@ export function ThinkingBlock({ text, active }: { text: string; active: boolean 
 
 export function ThinkingDots() {
   return (
-    <span className="flex items-center gap-1 py-0.5" role="status" aria-label="Thinking">
+    <span className="flex items-center gap-1 py-0.5" role="status" aria-label={tr("Thinking")}>
       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--text-muted)] [animation-delay:-0.3s]" />
       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--text-muted)] [animation-delay:-0.15s]" />
       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--text-muted)]" />
@@ -108,7 +109,7 @@ export function CopyMessageButton({ content, onCopy }: { content: string; onCopy
         flashCopied()
       }}
     >
-      {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />} {copied ? "Copied" : "Copy"}
+      {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />} {copied ? "Copied" : tr("Copy")}
     </Button>
   )
 }

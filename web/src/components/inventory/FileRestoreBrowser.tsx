@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQuery } from "@tanstack/react-query"
 import { Download, File, Folder, FolderOpen } from "lucide-react"
 import { useState } from "react"
@@ -55,7 +56,7 @@ export function FileRestoreBrowser({ connId, node, storage, volume, open, onOpen
     <Dialog open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) goTo("/") }}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Browse backup files</DialogTitle>
+          <DialogTitle>{tr("Browse backup files")}</DialogTitle>
           <DialogDescription className="truncate font-mono text-xs">{volume}</DialogDescription>
         </DialogHeader>
 
@@ -72,13 +73,11 @@ export function FileRestoreBrowser({ connId, node, storage, volume, open, onOpen
         {listQuery.isLoading ? (
           <Skeleton className="h-24" />
         ) : listQuery.isError ? (
-          <p className="text-sm text-[var(--text-muted)]">
-            File-level browsing isn't available for this storage — it's only supported for Proxmox Backup Server (PBS) archives.
-          </p>
+          <p className="text-sm text-[var(--text-muted)]">{tr("File-level browsing isn't available for this storage — it's only supported for Proxmox Backup Server (PBS) archives.")}</p>
         ) : (
           <>
             {(listQuery.data?.length ?? 0) > 8 && (
-              <ListSearch value={nameFilter} onChange={setNameFilter} placeholder="Filter files..." />
+              <ListSearch value={nameFilter} onChange={setNameFilter} placeholder={tr("Filter files...")} />
             )}
             <div className="max-h-80 space-y-0.5 overflow-y-auto">
               {entries.map((entry) => (
@@ -102,9 +101,9 @@ export function FileRestoreBrowser({ connId, node, storage, volume, open, onOpen
                 </a>
               </div>
               ))}
-              {(listQuery.data ?? []).length === 0 && <p className="text-sm text-[var(--text-muted)]">Empty directory.</p>}
+              {(listQuery.data ?? []).length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("Empty directory.")}</p>}
               {(listQuery.data?.length ?? 0) > 0 && entries.length === 0 && (
-                <p className="text-sm text-[var(--text-muted)]">No files match "{nameFilter}".</p>
+                <p className="text-sm text-[var(--text-muted)]">{tr("No files match \"")}{nameFilter}".</p>
               )}
             </div>
           </>

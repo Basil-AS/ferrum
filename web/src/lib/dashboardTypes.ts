@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 export type WidgetType =
   | "fleet-overview"
   | "cluster-comparison"
@@ -92,7 +93,7 @@ export interface SettingField {
 /** Shared per-widget connection scope: "all" (fleet-wide) or one connection. */
 export const CONNECTION_FIELD: SettingField = {
   key: "connection",
-  label: "Scope",
+  label: tr("Scope"),
   options: [],
   dynamic: "connections",
 }
@@ -104,71 +105,71 @@ export const WIDGET_CATALOG: {
   defaultSettings?: WidgetSettings
   settingsFields?: SettingField[]
 }[] = [
-  { type: "services", label: "Services / Сервисы", defaultSize: { w: 6, h: 8 } },
-  { type: "fleet-overview", label: "Fleet KPI Matrix", defaultSize: { w: 12, h: 8 } },
+  { type: "services", label: tr("Services / Сервисы"), defaultSize: { w: 6, h: 8 } },
+  { type: "fleet-overview", label: tr("Fleet KPI Matrix"), defaultSize: { w: 12, h: 8 } },
   {
     type: "cluster-comparison",
-    label: "Cluster Comparison",
+    label: tr("Cluster Comparison"),
     defaultSize: { w: 12, h: 10 },
     defaultSettings: { sort: "cpu" },
     settingsFields: [
       CONNECTION_FIELD,
       {
         key: "sort",
-        label: "Sort by",
+        label: tr("Sort by"),
         options: [
-          { value: "cpu", label: "CPU %" },
-          { value: "memory", label: "Memory %" },
-          { value: "storage", label: "Storage %" },
-          { value: "vms", label: "Guest count" },
-          { value: "name", label: "Name" },
+          { value: "cpu", label: tr("CPU %") },
+          { value: "memory", label: tr("Memory %") },
+          { value: "storage", label: tr("Storage %") },
+          { value: "vms", label: tr("Guest count") },
+          { value: "name", label: tr("Name") },
         ],
       },
     ],
   },
-  { type: "fleet-summary", label: "Fleet Summary", defaultSize: { w: 12, h: 4 }, settingsFields: [CONNECTION_FIELD] },
-  { type: "connection-status", label: "Connection Status", defaultSize: { w: 6, h: 8 } },
+  { type: "fleet-summary", label: tr("Fleet Summary"), defaultSize: { w: 12, h: 4 }, settingsFields: [CONNECTION_FIELD] },
+  { type: "connection-status", label: tr("Connection Status"), defaultSize: { w: 6, h: 8 } },
   {
     type: "cpu-by-node",
-    label: "CPU by Node",
+    label: tr("CPU by Node"),
     defaultSize: { w: 6, h: 8 },
     defaultSettings: { connection: "all", sort: "usage" },
     settingsFields: [CONNECTION_FIELD],
   },
   {
     type: "memory-by-node",
-    label: "Memory by Node",
+    label: tr("Memory by Node"),
     defaultSize: { w: 6, h: 8 },
     defaultSettings: { connection: "all" },
     settingsFields: [CONNECTION_FIELD],
   },
   {
     type: "capacity-planning",
-    label: "Capacity & Overcommit",
+    label: tr("Capacity & Overcommit"),
     defaultSize: { w: 6, h: 10 },
     defaultSettings: { connection: "all" },
     settingsFields: [CONNECTION_FIELD],
   },
   {
     type: "node-scatter",
-    label: "Node Density (CPU × Memory)",
+    label: tr("Node Density (CPU × Memory)"),
     defaultSize: { w: 6, h: 10 },
     defaultSettings: { connection: "all" },
     settingsFields: [CONNECTION_FIELD],
   },
   {
     type: "top-consumers",
-    label: "Top Resource Consumers",
+    label: tr("Top Resource Consumers"),
     defaultSize: { w: 6, h: 8 },
     defaultSettings: { metric: "cpu" },
     settingsFields: [
       CONNECTION_FIELD,
       {
         key: "metric",
-        label: "Rank by",
+        label: tr("Rank by"),
         options: [
-          { value: "cpu", label: "CPU %" },
-          { value: "mem", label: "Memory %" },
+          { value: "cpu", label: tr("CPU %") },
+          { value: "mem", label: tr("Memory %") },
         ],
       },
     ],
@@ -182,7 +183,7 @@ export const WIDGET_CATALOG: {
       CONNECTION_FIELD,
       {
         key: "limit",
-        label: "Rows",
+        label: tr("Rows"),
         options: [
           { value: "5", label: "5" },
           { value: "8", label: "8" },
@@ -191,66 +192,66 @@ export const WIDGET_CATALOG: {
       },
     ],
   },
-  { type: "storage-usage", label: "Storage Usage", defaultSize: { w: 6, h: 8 }, settingsFields: [CONNECTION_FIELD] },
-  { type: "storage-treemap", label: "Storage Treemap", defaultSize: { w: 6, h: 8 }, settingsFields: [CONNECTION_FIELD] },
-  { type: "guest-status", label: "Guest Status Distribution", defaultSize: { w: 4, h: 8 }, settingsFields: [CONNECTION_FIELD] },
+  { type: "storage-usage", label: tr("Storage Usage"), defaultSize: { w: 6, h: 8 }, settingsFields: [CONNECTION_FIELD] },
+  { type: "storage-treemap", label: tr("Storage Treemap"), defaultSize: { w: 6, h: 8 }, settingsFields: [CONNECTION_FIELD] },
+  { type: "guest-status", label: tr("Guest Status Distribution"), defaultSize: { w: 4, h: 8 }, settingsFields: [CONNECTION_FIELD] },
   {
     type: "guest-histogram",
-    label: "Utilization Distribution",
+    label: tr("Utilization Distribution"),
     defaultSize: { w: 6, h: 8 },
     defaultSettings: { metric: "cpu" },
     settingsFields: [
       CONNECTION_FIELD,
       {
         key: "metric",
-        label: "Distribute by",
+        label: tr("Distribute by"),
         options: [
-          { value: "cpu", label: "CPU %" },
-          { value: "mem", label: "Memory %" },
+          { value: "cpu", label: tr("CPU %") },
+          { value: "mem", label: tr("Memory %") },
         ],
       },
     ],
   },
   {
     type: "utilization-heatmap",
-    label: "Utilization Heatmap",
+    label: tr("Utilization Heatmap"),
     defaultSize: { w: 12, h: 10 },
     defaultSettings: { timeframe: "day", metric: "cpu" },
     settingsFields: [
       CONNECTION_FIELD,
       {
         key: "timeframe",
-        label: "Range",
+        label: tr("Range"),
         options: [
-          { value: "hour", label: "Last hour" },
-          { value: "day", label: "Last day" },
-          { value: "week", label: "Last week" },
+          { value: "hour", label: tr("Last hour") },
+          { value: "day", label: tr("Last day") },
+          { value: "week", label: tr("Last week") },
         ],
       },
       {
         key: "metric",
-        label: "Metric",
+        label: tr("Metric"),
         options: [
-          { value: "cpu", label: "CPU %" },
-          { value: "mem", label: "Memory %" },
+          { value: "cpu", label: tr("CPU %") },
+          { value: "mem", label: tr("Memory %") },
         ],
       },
     ],
   },
   {
     type: "fleet-trend",
-    label: "Fleet Trend (CPU / Memory / Network)",
+    label: tr("Fleet Trend (CPU / Memory / Network)"),
     defaultSize: { w: 12, h: 10 },
     defaultSettings: { timeframe: "hour" },
     settingsFields: [
       CONNECTION_FIELD,
       {
         key: "timeframe",
-        label: "Range",
+        label: tr("Range"),
         options: [
-          { value: "hour", label: "Last hour" },
-          { value: "day", label: "Last day" },
-          { value: "week", label: "Last week" },
+          { value: "hour", label: tr("Last hour") },
+          { value: "day", label: tr("Last day") },
+          { value: "week", label: tr("Last week") },
         ],
       },
     ],
@@ -266,8 +267,8 @@ export const WIDGET_CATALOG: {
         key: "metric",
         label: "Compare by",
         options: [
-          { value: "cpu", label: "CPU %" },
-          { value: "mem", label: "Memory %" },
+          { value: "cpu", label: tr("CPU %") },
+          { value: "mem", label: tr("Memory %") },
           { value: "disk", label: "Disk %" },
         ],
       },
@@ -282,7 +283,7 @@ export const WIDGET_CATALOG: {
       CONNECTION_FIELD,
       {
         key: "sort",
-        label: "Sort by",
+        label: tr("Sort by"),
         options: [
           { value: "qemu", label: "VM count" },
           { value: "total", label: "Total guests" },
@@ -301,10 +302,10 @@ export const WIDGET_CATALOG: {
       CONNECTION_FIELD,
       {
         key: "scope",
-        label: "Show",
+        label: tr("Show"),
         options: [
-          { value: "guest", label: "Guests" },
-          { value: "node", label: "Nodes" },
+          { value: "guest", label: tr("Guests") },
+          { value: "node", label: tr("Nodes") },
         ],
       },
     ],
@@ -334,7 +335,7 @@ export const WIDGET_CATALOG: {
   { type: "cluster-activity", label: "Cluster Activity Log", defaultSize: { w: 6, h: 8 }, settingsFields: [CONNECTION_FIELD] },
   { type: "node-versions", label: "Node Versions & Drift", defaultSize: { w: 6, h: 8 }, settingsFields: [CONNECTION_FIELD] },
   { type: "server-roster", label: "Server Roster", defaultSize: { w: 6, h: 10 } },
-  { type: "pool-usage", label: "Resource Pools", defaultSize: { w: 6, h: 8 }, settingsFields: [CONNECTION_FIELD] },
+  { type: "pool-usage", label: tr("Resource Pools"), defaultSize: { w: 6, h: 8 }, settingsFields: [CONNECTION_FIELD] },
   { type: "pbs-datastores", label: "PBS Datastores", defaultSize: { w: 6, h: 8 }, settingsFields: [CONNECTION_FIELD] },
   { type: "replication-status", label: "Replication Health", defaultSize: { w: 6, h: 8 }, settingsFields: [CONNECTION_FIELD] },
 ]

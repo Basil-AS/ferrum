@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQueries } from "@tanstack/react-query"
 import { Loader2 } from "lucide-react"
 import { useMemo } from "react"
@@ -41,7 +42,7 @@ export function FleetTrendWidget({ settings }: { settings: WidgetSettings }) {
 
   if (inventoryLoading) return <Loader2 className="h-4 w-4 animate-spin text-[var(--text-muted)]" />
   if (inventoryError) return <WidgetError />
-  if (nodePairs.length === 0) return <p className="text-sm text-[var(--text-muted)]">No nodes reporting yet.</p>
+  if (nodePairs.length === 0) return <p className="text-sm text-[var(--text-muted)]">{tr("No nodes reporting yet.")}</p>
   if (loading) return <Loader2 className="h-4 w-4 animate-spin text-[var(--text-muted)]" />
   if (rrdQueries.every((q) => q.isError)) return <WidgetError />
 
@@ -77,7 +78,7 @@ export function FleetTrendWidget({ settings }: { settings: WidgetSettings }) {
     }))
 
   if (data.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No historical data available yet.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No historical data available yet.")}</p>
   }
 
   const latest = data[data.length - 1]
@@ -89,28 +90,25 @@ export function FleetTrendWidget({ settings }: { settings: WidgetSettings }) {
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">
       <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-[var(--text-muted)]">
-        <span>
-          Fleet CPU (avg across {nodePairs.length} nodes):{" "}
+        <span>{tr("Fleet CPU (avg across ")}{nodePairs.length}{tr(" nodes):")}{" "}
           <span className="font-medium text-[var(--text)]">{latestCpu !== undefined ? `${latestCpu.toFixed(1)}%` : "-"}</span>
         </span>
-        <span>
-          Fleet memory in use: <span className="font-medium text-[var(--text)]">{formatBytes(latestMem ?? 0)}</span>
+        <span>{tr("Fleet memory in use: ")}<span className="font-medium text-[var(--text)]">{formatBytes(latestMem ?? 0)}</span>
         </span>
-        <span>
-          Fleet network: <span className="font-medium text-[var(--text)]">{formatBytes(latestNetin ?? 0)}/s in · {formatBytes(latestNetout ?? 0)}/s out</span>
+        <span>{tr("Fleet network: ")}<span className="font-medium text-[var(--text)]">{formatBytes(latestNetin ?? 0)}{tr("/s in · ")}{formatBytes(latestNetout ?? 0)}{tr("/s out")}</span>
         </span>
       </div>
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col">
-          <p className="mb-1 text-[10px] font-medium text-[var(--text-muted)]">CPU (average)</p>
+          <p className="mb-1 text-[10px] font-medium text-[var(--text-muted)]">{tr("CPU (average)")}</p>
           <ResourceAreaChart data={data} series={NODE_SERIES.cpu()} yDomain={[0, 100]} yTickFormatter={FORMATTERS.pct} syncId="fleet-trend" height="100%" />
         </div>
         <div className="flex min-w-0 flex-col">
-          <p className="mb-1 text-[10px] font-medium text-[var(--text-muted)]">Memory (total in use)</p>
+          <p className="mb-1 text-[10px] font-medium text-[var(--text-muted)]">{tr("Memory (total in use)")}</p>
           <ResourceAreaChart data={data} series={[{ key: "mem", label: "Memory used", color: "var(--chart-2)" }]} valueKind="bytes" syncId="fleet-trend" height="100%" />
         </div>
         <div className="flex min-w-0 flex-col">
-          <p className="mb-1 text-[10px] font-medium text-[var(--text-muted)]">Network throughput (total)</p>
+          <p className="mb-1 text-[10px] font-medium text-[var(--text-muted)]">{tr("Network throughput (total)")}</p>
           <ResourceAreaChart data={data} series={NODE_SERIES.network()} valueKind="rate" syncId="fleet-trend" height="100%" showLegend />
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { utilizationTone } from "@/lib/fleet"
 
@@ -116,7 +117,7 @@ export function SplitMeter({
               {total > 0 && <span className="text-[var(--text-faint)] tabular">{Math.round((s.value / total) * 100)}%</span>}
             </span>
           ))}
-        {total === 0 && <span>Nothing to show yet.</span>}
+        {total === 0 && <span>{tr("Nothing to show yet.")}</span>}
       </div>
     </div>
   )

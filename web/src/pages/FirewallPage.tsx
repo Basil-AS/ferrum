@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Plus, Shield, Trash2 } from "lucide-react"
 import { useState } from "react"
@@ -50,9 +51,9 @@ function ClusterFirewallSwitch({ connId }: { connId: string }) {
   async function handleToggle(enable: boolean) {
     if (!enable) {
       const ok = await confirm({
-        title: "Disable the cluster firewall?",
-        description: "Cluster-wide rules stop being enforced on every node until it's turned back on.",
-        confirmLabel: "Disable",
+        title: tr("Disable the cluster firewall?"),
+        description: tr("Cluster-wide rules stop being enforced on every node until it's turned back on."),
+        confirmLabel: tr("Disable"),
       })
       if (!ok) return
     }
@@ -60,14 +61,13 @@ function ClusterFirewallSwitch({ connId }: { connId: string }) {
   }
 
   if (optionsQuery.isError) {
-    return <p className="text-xs text-[var(--text-muted)]">Couldn't load firewall status.</p>
+    return <p className="text-xs text-[var(--text-muted)]">{tr("Couldn't load firewall status.")}</p>
   }
   const enabled = optionsQuery.data?.enable === 1
 
   return (
     <label className="flex items-center gap-2 text-sm">
-      <Switch checked={enabled} onCheckedChange={(v) => void handleToggle(v)} disabled={toggle.isPending || !canManage} />
-      Cluster firewall {enabled ? "enabled" : "disabled"}
+      <Switch checked={enabled} onCheckedChange={(v) => void handleToggle(v)} disabled={toggle.isPending || !canManage} />{tr("Cluster firewall ")}{enabled ? "enabled" : tr("disabled")}
     </label>
   )
 }
@@ -88,7 +88,7 @@ function AliasesAndIPSets({ connId }: { connId: string }) {
   const addAlias = useMutation({
     mutationFn: () => api.post(`${base}/aliases`, aliasForm),
     onSuccess: () => {
-      toast.success("Alias added")
+      toast.success(tr("Alias added"))
       queryClient.invalidateQueries({ queryKey: ["fw-aliases", connId] })
       setAliasForm({ name: "", cidr: "", comment: "" })
       setShowAliasForm(false)
@@ -98,7 +98,7 @@ function AliasesAndIPSets({ connId }: { connId: string }) {
   const deleteAlias = useMutation({
     mutationFn: (aliasName: string) => api.delete(`${base}/aliases/${encodeURIComponent(aliasName)}`),
     onSuccess: () => {
-      toast.success("Alias deleted")
+      toast.success(tr("Alias deleted"))
       queryClient.invalidateQueries({ queryKey: ["fw-aliases", connId] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to delete alias"),
@@ -109,7 +109,7 @@ function AliasesAndIPSets({ connId }: { connId: string }) {
   const addIPSet = useMutation({
     mutationFn: () => api.post(`${base}/ipsets`, ipsetForm),
     onSuccess: () => {
-      toast.success("IP set created")
+      toast.success(tr("IP set created"))
       queryClient.invalidateQueries({ queryKey: ["fw-ipsets", connId] })
       setIpsetForm({ name: "", comment: "" })
       setShowIPSetForm(false)
@@ -119,7 +119,7 @@ function AliasesAndIPSets({ connId }: { connId: string }) {
   const deleteIPSet = useMutation({
     mutationFn: (setName: string) => api.delete(`${base}/ipsets/${encodeURIComponent(setName)}`),
     onSuccess: () => {
-      toast.success("IP set deleted")
+      toast.success(tr("IP set deleted"))
       queryClient.invalidateQueries({ queryKey: ["fw-ipsets", connId] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to delete IP set"),
@@ -128,8 +128,8 @@ function AliasesAndIPSets({ connId }: { connId: string }) {
   async function removeAlias(name: string) {
     const ok = await confirm({
       title: `Delete alias "${name}"?`,
-      description: "Rules that reference this alias will fail to resolve until you replace it.",
-      confirmLabel: "Delete alias",
+      description: tr("Rules that reference this alias will fail to resolve until you replace it."),
+      confirmLabel: tr("Delete alias"),
     })
     if (ok) deleteAlias.mutate(name)
   }
@@ -137,8 +137,8 @@ function AliasesAndIPSets({ connId }: { connId: string }) {
   async function removeIPSet(name: string) {
     const ok = await confirm({
       title: `Delete IP set "${name}"?`,
-      description: "Rules that reference this set will fail to resolve until you replace it. Its member addresses are deleted with it.",
-      confirmLabel: "Delete IP set",
+      description: tr("Rules that reference this set will fail to resolve until you replace it. Its member addresses are deleted with it."),
+      confirmLabel: tr("Delete IP set"),
     })
     if (ok) deleteIPSet.mutate(name)
   }
@@ -146,42 +146,39 @@ function AliasesAndIPSets({ connId }: { connId: string }) {
   return (
     <Tabs defaultValue="aliases">
       <TabsList>
-        <TabsTrigger value="aliases">Aliases</TabsTrigger>
-        <TabsTrigger value="ipsets">IP Sets</TabsTrigger>
+        <TabsTrigger value="aliases">{tr("Aliases")}</TabsTrigger>
+        <TabsTrigger value="ipsets">{tr("IP Sets")}</TabsTrigger>
       </TabsList>
 
       <TabsContent value="aliases" className="space-y-3">
         <Button needs="manager" size="sm" variant="secondary" onClick={() => setShowAliasForm((s) => !s)}>
-          <Plus className="h-3.5 w-3.5" /> Add alias
-        </Button>
+          <Plus className="h-3.5 w-3.5" />{tr(" Add alias")}</Button>
         {showAliasForm && (
           <div className="grid grid-cols-1 gap-3 rounded-md border border-[var(--border)] p-3 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label htmlFor="alias-name">Name</Label>
+              <Label htmlFor="alias-name">{tr("Name")}</Label>
               <Input id="alias-name" placeholder="internal-net" value={aliasForm.name} onChange={(e) => setAliasForm({ ...aliasForm, name: e.target.value })} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="alias-cidr">CIDR or IP</Label>
+              <Label htmlFor="alias-cidr">{tr("CIDR or IP")}</Label>
               <Input id="alias-cidr" placeholder="10.0.0.0/24" value={aliasForm.cidr} onChange={(e) => setAliasForm({ ...aliasForm, cidr: e.target.value })} />
-              {cidrInvalid && <p className="text-xs text-[var(--status-error)]">Enter an IPv4 address, optionally with a /0–/32 prefix.</p>}
+              {cidrInvalid && <p className="text-xs text-[var(--status-error)]">{tr("Enter an IPv4 address, optionally with a /0–/32 prefix.")}</p>}
             </div>
             <div className="flex items-end">
-              <Button size="sm" disabled={!aliasForm.name || !aliasForm.cidr || cidrInvalid || addAlias.isPending} loading={addAlias.isPending} onClick={() => addAlias.mutate()}>
-                Add alias
-              </Button>
+              <Button size="sm" disabled={!aliasForm.name || !aliasForm.cidr || cidrInvalid || addAlias.isPending} loading={addAlias.isPending} onClick={() => addAlias.mutate()}>{tr("Add alias")}</Button>
             </div>
           </div>
         )}
         <div className="space-y-1.5">
           {aliasesQuery.isLoading && <Skeleton className="h-9" />}
-          {aliasesQuery.isError && <ErrorState title="Couldn't load aliases" onRetry={() => void aliasesQuery.refetch()} className="py-6" />}
+          {aliasesQuery.isError && <ErrorState title={tr("Couldn't load aliases")} onRetry={() => void aliasesQuery.refetch()} className="py-6" />}
           {aliasesQuery.data?.map((a) => (
             <div key={a.name} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border)] px-3 py-2 text-sm">
               <span className="min-w-0 break-all">
                 <span className="font-medium">{a.name}</span>{" "}
                 <span className="font-mono text-xs text-[var(--text-muted)]">{a.cidr}</span>
               </span>
-              <Hint label="Delete alias">
+              <Hint label={tr("Delete alias")}>
                 <Button needs="manager"
                   size="icon"
                   variant="ghost-danger"
@@ -194,41 +191,38 @@ function AliasesAndIPSets({ connId }: { connId: string }) {
               </Hint>
             </div>
           ))}
-          {aliasesQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">No aliases defined.</p>}
+          {aliasesQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No aliases defined.")}</p>}
         </div>
       </TabsContent>
 
       <TabsContent value="ipsets" className="space-y-3">
         <Button needs="manager" size="sm" variant="secondary" onClick={() => setShowIPSetForm((s) => !s)}>
-          <Plus className="h-3.5 w-3.5" /> Create IP set
-        </Button>
+          <Plus className="h-3.5 w-3.5" />{tr(" Create IP set")}</Button>
         {showIPSetForm && (
           <div className="grid grid-cols-1 gap-3 rounded-md border border-[var(--border)] p-3 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label htmlFor="ipset-name">Name</Label>
+              <Label htmlFor="ipset-name">{tr("Name")}</Label>
               <Input id="ipset-name" placeholder="admin-workstations" value={ipsetForm.name} onChange={(e) => setIpsetForm({ ...ipsetForm, name: e.target.value })} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="ipset-comment">Comment (optional)</Label>
+              <Label htmlFor="ipset-comment">{tr("Comment (optional)")}</Label>
               <Input id="ipset-comment" value={ipsetForm.comment} onChange={(e) => setIpsetForm({ ...ipsetForm, comment: e.target.value })} />
             </div>
             <div className="flex items-end">
-              <Button size="sm" disabled={!ipsetForm.name || addIPSet.isPending} loading={addIPSet.isPending} onClick={() => addIPSet.mutate()}>
-                Create IP set
-              </Button>
+              <Button size="sm" disabled={!ipsetForm.name || addIPSet.isPending} loading={addIPSet.isPending} onClick={() => addIPSet.mutate()}>{tr("Create IP set")}</Button>
             </div>
           </div>
         )}
         <div className="space-y-1.5">
           {ipsetsQuery.isLoading && <Skeleton className="h-9" />}
-          {ipsetsQuery.isError && <ErrorState title="Couldn't load IP sets" onRetry={() => void ipsetsQuery.refetch()} className="py-6" />}
+          {ipsetsQuery.isError && <ErrorState title={tr("Couldn't load IP sets")} onRetry={() => void ipsetsQuery.refetch()} className="py-6" />}
           {ipsetsQuery.data?.map((s) => (
             <div key={s.name} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border)] px-3 py-2 text-sm">
               <span className="min-w-0 break-words">
                 <span className="font-medium">{s.name}</span>{" "}
                 {s.comment && <span className="text-xs text-[var(--text-muted)]">{s.comment}</span>}
               </span>
-              <Hint label="Delete IP set">
+              <Hint label={tr("Delete IP set")}>
                 <Button needs="manager"
                   size="icon"
                   variant="ghost-danger"
@@ -241,7 +235,7 @@ function AliasesAndIPSets({ connId }: { connId: string }) {
               </Hint>
             </div>
           ))}
-          {ipsetsQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">No IP sets defined.</p>}
+          {ipsetsQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No IP sets defined.")}</p>}
         </div>
       </TabsContent>
     </Tabs>
@@ -263,15 +257,15 @@ function ConnectionFirewall({ connId, name, nodes }: { connId: string; name: str
       <CardContent className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <Select value={scope} onValueChange={(v) => setScope(v as "cluster" | "node")}>
-            <SelectTrigger className="w-40" aria-label="Firewall scope"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-40" aria-label={tr("Firewall scope")}><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="cluster">Cluster-wide</SelectItem>
-              <SelectItem value="node">Per-node</SelectItem>
+              <SelectItem value="cluster">{tr("Cluster-wide")}</SelectItem>
+              <SelectItem value="node">{tr("Per-node")}</SelectItem>
             </SelectContent>
           </Select>
           {scope === "node" && nodes.length > 0 && (
             <Select value={node} onValueChange={setNode}>
-              <SelectTrigger className="w-40" aria-label="Node"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-40" aria-label={tr("Node")}><SelectValue /></SelectTrigger>
               <SelectContent>
                 {nodes.map((n) => (
                   <SelectItem key={n.node} value={n.node}>{n.node}</SelectItem>
@@ -289,7 +283,7 @@ function ConnectionFirewall({ connId, name, nodes }: { connId: string; name: str
         ) : node ? (
           <FirewallRulesPanel basePath={`/connections/${connId}/nodes/${node}/firewall`} queryKey={["fw-rules", connId, "node", node]} />
         ) : (
-          <p className="text-sm text-[var(--text-muted)]">No nodes reported for this connection.</p>
+          <p className="text-sm text-[var(--text-muted)]">{tr("No nodes reported for this connection.")}</p>
         )}
       </CardContent>
     </Card>
@@ -309,15 +303,15 @@ export function FirewallPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Firewall"
-        description="Cluster and per-node firewall rules, aliases, and IP sets. Manage a guest's own rules from its detail dialog in Inventory."
+        title={tr("Firewall")}
+        description={tr("Cluster and per-node firewall rules, aliases, and IP sets. Manage a guest's own rules from its detail dialog in Inventory.")}
         icon={Shield}
         onRefresh={() => void queryClient.invalidateQueries()}
         refreshing={isRefetching}
       />
 
       {isError ? (
-        <ErrorState title="Couldn't load connections" onRetry={refetch} />
+        <ErrorState title={tr("Couldn't load connections")} onRetry={refetch} />
       ) : isLoading ? (
         <div className="space-y-3" aria-busy>
           <Skeleton className="h-40" />
@@ -326,8 +320,8 @@ export function FirewallPage() {
       ) : connections.length === 0 ? (
         <EmptyState
           icon={Shield}
-          title="No connections configured yet"
-          description="Firewall management works per Proxmox connection — add one first."
+          title={tr("No connections configured yet")}
+          description={tr("Firewall management works per Proxmox connection — add one first.")}
         />
       ) : (
         connections.map((c) => (

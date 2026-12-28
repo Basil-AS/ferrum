@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useId, useState } from "react"
 import { cn } from "@/lib/utils"
 
@@ -19,7 +20,7 @@ export function ConnectionProblem({ message, detail, className }: { message: str
             aria-controls={id}
             onClick={() => setOpen((o) => !o)}
           >
-            {open ? "Hide technical details" : "Technical details"}
+            {open ? "Hide technical details" : tr("Technical details")}
           </button>
         )}
       </p>

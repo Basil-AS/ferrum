@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -42,12 +43,12 @@ export function DigestSettingsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Fleet health digest</CardTitle>
-        <CardDescription>A periodic email summary of uptime, active alerts, and capacity trend across every connection.</CardDescription>
+        <CardTitle>{tr("Fleet health digest")}</CardTitle>
+        <CardDescription>{tr("A periodic email summary of uptime, active alerts, and capacity trend across every connection.")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {query.isError ? (
-          <ErrorState title="Couldn't load digest settings" onRetry={query.refetch} />
+          <ErrorState title={tr("Couldn't load digest settings")} onRetry={query.refetch} />
         ) : query.isLoading ? (
           <div className="space-y-3" aria-busy>
             <Skeleton className="h-9 w-full" />
@@ -89,7 +90,7 @@ function DigestForm({ initial }: { initial: DigestSettings }) {
     mutationFn: () =>
       api.put<DigestSettings>("/admin/settings/digest", digestPayload(enabled, intervalHours, recipients)),
     onSuccess: (data) => {
-      toast.success("Digest settings saved")
+      toast.success(tr("Digest settings saved"))
       queryClient.setQueryData(["admin", "settings", "digest"], data)
     },
     // Failure surfaces inline via <FormError> below, not a toast.
@@ -97,7 +98,7 @@ function DigestForm({ initial }: { initial: DigestSettings }) {
 
   const sendNow = useMutation({
     mutationFn: () => api.post("/admin/settings/digest/send-now", {}),
-    onSuccess: () => toast.success("Digest sent"),
+    onSuccess: () => toast.success(tr("Digest sent")),
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to send digest"),
   })
 
@@ -105,16 +106,16 @@ function DigestForm({ initial }: { initial: DigestSettings }) {
     <>
       <div className="flex items-center justify-between rounded-md border border-[var(--border)] px-3 py-2.5">
         <div>
-          <p className="text-sm font-medium">Send digest</p>
+          <p className="text-sm font-medium">{tr("Send digest")}</p>
           <p className="text-xs text-[var(--text-muted)]">
             {initial.lastSentAt ? `Last sent ${new Date(initial.lastSentAt).toLocaleString()}` : "Never sent yet."}
           </p>
         </div>
-        <Switch aria-label="Send digest" checked={enabled} onCheckedChange={setEnabled} />
+        <Switch aria-label={tr("Send digest")} checked={enabled} onCheckedChange={setEnabled} />
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label>Frequency</Label>
+          <Label>{tr("Frequency")}</Label>
           <Select value={intervalHours} onValueChange={setIntervalHours}>
             <SelectTrigger>
               <SelectValue />
@@ -129,7 +130,7 @@ function DigestForm({ initial }: { initial: DigestSettings }) {
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label>Recipients (comma-separated)</Label>
+          <Label>{tr("Recipients (comma-separated)")}</Label>
           <Textarea rows={1} value={recipients} onChange={(e) => setRecipients(e.target.value)} placeholder="ops@example.com, oncall@example.com" />
         </div>
       </div>
@@ -137,13 +138,9 @@ function DigestForm({ initial }: { initial: DigestSettings }) {
         message={save.error instanceof ApiError ? save.error.message : save.error ? "Couldn't save digest settings — try again." : null}
       />
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate()}>
-          Save
-        </Button>
-        <Button size="sm" variant="outline" loading={sendNow.isPending} onClick={() => sendNow.mutate()} disabled={recipients.trim().length === 0}>
-          Send now
-        </Button>
-        <p className="w-full text-xs text-[var(--text-faint)]">"Send now" delivers with the settings as last saved — save first if you just edited anything.</p>
+        <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate()}>{tr("Save")}</Button>
+        <Button size="sm" variant="outline" loading={sendNow.isPending} onClick={() => sendNow.mutate()} disabled={recipients.trim().length === 0}>{tr("Send now")}</Button>
+        <p className="w-full text-xs text-[var(--text-faint)]">{tr("\"Send now\" delivers with the settings as last saved — save first if you just edited anything.")}</p>
       </div>
     </>
   )

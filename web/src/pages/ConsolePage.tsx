@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { AlertTriangle, Keyboard, Loader2, Maximize, RotateCcw, Wifi, WifiOff, X } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
@@ -245,10 +246,10 @@ export function ConsolePage() {
               <Keyboard className="h-3.5 w-3.5" /> Ctrl+Alt+Del
             </Button>
           )}
-          <Button size="icon" variant="ghost" aria-label="Toggle fullscreen" className="text-white/70 hover:bg-white/10 hover:text-white" onClick={toggleFullscreen}>
+          <Button size="icon" variant="ghost" aria-label={tr("Toggle fullscreen")} className="text-white/70 hover:bg-white/10 hover:text-white" onClick={toggleFullscreen}>
             <Maximize className="h-3.5 w-3.5" />
           </Button>
-          <Button size="icon" variant="ghost" aria-label="Close console" className="text-white/70 hover:bg-white/10 hover:text-white" onClick={() => window.close()}>
+          <Button size="icon" variant="ghost" aria-label={tr("Close console")} className="text-white/70 hover:bg-white/10 hover:text-white" onClick={() => window.close()}>
             <X className="h-3.5 w-3.5" />
           </Button>
         </div>
@@ -274,18 +275,16 @@ export function ConsolePage() {
             <p className="max-w-sm text-sm text-white/70">{errorMsg}</p>
             {canReconnect && (
               <Button size="sm" variant="secondary" onClick={reconnect}>
-                <RotateCcw className="h-3.5 w-3.5" /> Try again
-              </Button>
+                <RotateCcw className="h-3.5 w-3.5" />{tr(" Try again")}</Button>
             )}
           </div>
         )}
         {state === "disconnected" && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/80 text-center text-white">
             <WifiOff className="h-8 w-8 text-white/40" />
-            <p className="text-sm text-white/70">Console session ended.</p>
+            <p className="text-sm text-white/70">{tr("Console session ended.")}</p>
             <Button size="sm" variant="secondary" onClick={reconnect}>
-              <RotateCcw className="h-3.5 w-3.5" /> Reconnect
-            </Button>
+              <RotateCcw className="h-3.5 w-3.5" />{tr(" Reconnect")}</Button>
           </div>
         )}
       </div>

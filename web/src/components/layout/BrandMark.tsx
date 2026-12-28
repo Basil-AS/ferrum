@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 /** Ferrum's mark: the periodic-table symbol for iron — the name's actual
@@ -11,7 +12,7 @@ export function BrandMark({ size = "md", className }: { size?: "md" | "lg"; clas
           "relative flex h-11 w-11 shrink-0 flex-col justify-between rounded-md border border-brand-700 bg-brand-600 p-1.5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] select-none",
           className,
         )}
-        aria-label="Ferrum (Element 26: Fe)"
+        aria-label={tr("Ferrum (Element 26: Fe)")}
       >
         <div className="flex items-start justify-between font-mono text-[8px] font-semibold opacity-85 leading-none">
           <span>26</span>

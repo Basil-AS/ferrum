@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQuery } from "@tanstack/react-query"
 import {
   Activity,
@@ -211,7 +212,7 @@ export function OverviewPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Fleet Overview"
+        title={tr("Fleet Overview")}
         description={`${totals.serversOnline}/${totals.serversTotal} Proxmox ${totals.serversTotal === 1 ? "server" : "servers"} online · ${totals.clusters} cluster${totals.clusters === 1 ? "" : "s"} ${totals.backupServers.length > 0 ? ` · ${totals.backupServers.length} backup server${totals.backupServers.length === 1 ? "" : "s"}` : ""} · auto-refreshes every 15s`}
         icon={Waypoints}
         onRefresh={() => {
@@ -221,17 +222,16 @@ export function OverviewPage() {
         }}
         refreshing={isRefetching}
         actions={
-          <Hint label="Build your own layout from these widgets">
+          <Hint label={tr("Build your own layout from these widgets")}>
             <Link to="/dashboard">
               <Button variant="secondary" size="sm" className="gap-2 shadow-xs">
-                <LayoutDashboard className="h-4 w-4" /> Custom dashboard
-              </Button>
+                <LayoutDashboard className="h-4 w-4" />{tr(" Custom dashboard")}</Button>
             </Link>
           </Hint>
         }
       />
 
-      {isError && <ErrorState title="Couldn't load the fleet overview" onRetry={refetch} />}
+      {isError && <ErrorState title={tr("Couldn't load the fleet overview")} onRetry={refetch} />}
 
       {!isError && (
       <>
@@ -242,15 +242,15 @@ export function OverviewPage() {
           Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-[92px]" />)
         ) : (
           <>
-            <KpiCard label="Proxmox servers" value={`${totals.serversOnline}`} sub={`of ${totals.serversTotal}`} tone={totals.offline.length > 0 ? "warn" : "ok"} icon={Network} progress={totals.serversTotal ? (totals.serversOnline / totals.serversTotal) * 100 : 0} progressInvert />
-            <KpiCard label="Nodes" value={`${totals.nodesOnline}`} sub={`of ${totals.nodesTotal} · ${totals.clusters} cluster${totals.clusters === 1 ? "" : "s"}`} tone={totals.nodesOnline < totals.nodesTotal ? "warn" : "ok"} icon={Server} />
-            <KpiCard label="Virtual machines" value={`${totals.vms}`} sub={`${totals.vmsRunning} running`} icon={Boxes} />
-            <KpiCard label="Containers" value={`${totals.lxcs}`} sub={`${totals.lxcsRunning} running`} icon={Container} />
-            <KpiCard label="CPU" value={formatPercentFine(totals.cpuPct)} sub={`${totals.cores} cores`} tone={utilizationTone(totals.cpuPct)} icon={Cpu} progress={totals.cpuPct} />
-            <KpiCard label="Memory" value={formatPercentFine(totals.memPct)} sub={`${formatBytes(totals.memUsed)} / ${formatBytes(totals.memTotal)}`} tone={utilizationTone(totals.memPct)} icon={MemoryStick} progress={totals.memPct} />
-            <KpiCard label="Storage" value={formatPercentFine(totals.stoPct)} sub={`${formatBytes(totals.stoUsed)} / ${formatBytes(totals.stoTotal)}`} tone={utilizationTone(totals.stoPct)} icon={HardDrive} progress={totals.stoPct} />
+            <KpiCard label={tr("Proxmox servers")} value={`${totals.serversOnline}`} sub={`of ${totals.serversTotal}`} tone={totals.offline.length > 0 ? "warn" : "ok"} icon={Network} progress={totals.serversTotal ? (totals.serversOnline / totals.serversTotal) * 100 : 0} progressInvert />
+            <KpiCard label={tr("Nodes")} value={`${totals.nodesOnline}`} sub={`of ${totals.nodesTotal} · ${totals.clusters} cluster${totals.clusters === 1 ? "" : "s"}`} tone={totals.nodesOnline < totals.nodesTotal ? "warn" : "ok"} icon={Server} />
+            <KpiCard label={tr("Virtual machines")} value={`${totals.vms}`} sub={`${totals.vmsRunning} running`} icon={Boxes} />
+            <KpiCard label={tr("Containers")} value={`${totals.lxcs}`} sub={`${totals.lxcsRunning} running`} icon={Container} />
+            <KpiCard label={tr("CPU")} value={formatPercentFine(totals.cpuPct)} sub={`${totals.cores} cores`} tone={utilizationTone(totals.cpuPct)} icon={Cpu} progress={totals.cpuPct} />
+            <KpiCard label={tr("Memory")} value={formatPercentFine(totals.memPct)} sub={`${formatBytes(totals.memUsed)} / ${formatBytes(totals.memTotal)}`} tone={utilizationTone(totals.memPct)} icon={MemoryStick} progress={totals.memPct} />
+            <KpiCard label={tr("Storage")} value={formatPercentFine(totals.stoPct)} sub={`${formatBytes(totals.stoUsed)} / ${formatBytes(totals.stoTotal)}`} tone={utilizationTone(totals.stoPct)} icon={HardDrive} progress={totals.stoPct} />
             <KpiCard
-              label="Alerts"
+              label={tr("Alerts")}
               value={`${totals.alertsCritical + totals.alertsWarning}`}
               sub={`${totals.alertsCritical} critical · ${totals.alertsWarning} warn`}
               tone={alertTone === "error" ? "error" : alertTone === "warn" ? "warn" : "ok"}
@@ -265,15 +265,14 @@ export function OverviewPage() {
         <div className="rounded-xl border border-[color-mix(in_oklab,var(--status-error)_35%,var(--border))] bg-[color-mix(in_oklab,var(--status-error)_8%,var(--bg-surface))] px-4.5 py-3.5 shadow-xs">
           <p className="flex items-center gap-2 text-sm font-medium text-[var(--status-error)]">
             <AlertTriangle className="h-4 w-4 shrink-0" />
-            {totals.offline.length} connection{totals.offline.length === 1 ? "" : "s"} unreachable — the numbers above only cover what's online
-          </p>
+            {totals.offline.length}{tr(" connection")}{totals.offline.length === 1 ? "" : "s"}{tr(" unreachable — the numbers above only cover what's online")}</p>
           <ul className="mt-2 space-y-1">
             {totals.offline.map((c) => (
               <li key={c.connectionId} className="flex flex-wrap items-baseline gap-x-2 text-xs">
                 <span className="font-medium">{c.name}</span>
                 <span className="font-mono text-[var(--text-muted)]">{c.host}:{c.port}</span>
                 <ConnectionProblem message={c.error ?? "Offline."} detail={c.errorDetail} />
-                <span className="ml-auto shrink-0 text-[var(--text-faint)] tabular" data-tip={c.checkedAt}>checked {formatRelativeTime(c.checkedAt)}</span>
+                <span className="ml-auto shrink-0 text-[var(--text-faint)] tabular" data-tip={c.checkedAt}>{tr("checked ")}{formatRelativeTime(c.checkedAt)}</span>
               </li>
             ))}
           </ul>
@@ -282,9 +281,9 @@ export function OverviewPage() {
 
       {/* --- Fleet resource bars: fleet total + per-connection breakdown --- */}
       <div className="grid gap-4 lg:grid-cols-3">
-        <ResourceCard icon={Cpu} title="CPU" pct={totals.cpuPct} detail={`${totals.cores} physical cores`} rows={totals.online.map((c) => ({ name: c.name, pct: c.cpu.pct, detail: `${c.cpu.usedCores.toFixed(1)} / ${c.cpu.cores}` }))} />
-        <ResourceCard icon={MemoryStick} title="Memory" pct={totals.memPct} detail={`${formatBytes(totals.memUsed)} of ${formatBytes(totals.memTotal)}`} rows={totals.online.map((c) => ({ name: c.name, pct: c.memory.pct, detail: `${formatBytes(c.memory.used)} / ${formatBytes(c.memory.total)}` }))} />
-        <ResourceCard icon={HardDrive} title="Storage" pct={totals.stoPct} detail={`${formatBytes(totals.stoUsed)} of ${formatBytes(totals.stoTotal)}`} rows={totals.online.map((c) => ({ name: c.name, pct: c.storage.pct, detail: `${formatBytes(c.storage.used)} / ${formatBytes(c.storage.total)}` }))} />
+        <ResourceCard icon={Cpu} title={tr("CPU")} pct={totals.cpuPct} detail={`${totals.cores} physical cores`} rows={totals.online.map((c) => ({ name: c.name, pct: c.cpu.pct, detail: `${c.cpu.usedCores.toFixed(1)} / ${c.cpu.cores}` }))} />
+        <ResourceCard icon={MemoryStick} title={tr("Memory")} pct={totals.memPct} detail={`${formatBytes(totals.memUsed)} of ${formatBytes(totals.memTotal)}`} rows={totals.online.map((c) => ({ name: c.name, pct: c.memory.pct, detail: `${formatBytes(c.memory.used)} / ${formatBytes(c.memory.total)}` }))} />
+        <ResourceCard icon={HardDrive} title={tr("Storage")} pct={totals.stoPct} detail={`${formatBytes(totals.stoUsed)} of ${formatBytes(totals.stoTotal)}`} rows={totals.online.map((c) => ({ name: c.name, pct: c.storage.pct, detail: `${formatBytes(c.storage.used)} / ${formatBytes(c.storage.total)}` }))} />
       </div>
 
       <div className="grid items-start gap-4 xl:grid-cols-3">
@@ -293,21 +292,19 @@ export function OverviewPage() {
           <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] shadow-card">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[var(--border)] bg-[var(--bg-muted)]/30 px-4.5 py-3">
               <p className="flex items-center gap-1.5 font-display text-xs font-semibold">
-                <Waypoints className="h-3.5 w-3.5 text-brand-500" /> Cluster comparison
-              </p>
-              <p className="text-[10px] text-[var(--text-faint)]">Click a header to sort · nodes drill through to host detail</p>
+                <Waypoints className="h-3.5 w-3.5 text-brand-500" />{tr(" Cluster comparison")}</p>
+              <p className="text-[10px] text-[var(--text-faint)]">{tr("Click a header to sort · nodes drill through to host detail")}</p>
             </div>
             {sorted.length === 0 && !isLoading ? (
               <EmptyState
                 icon={Waypoints}
-                title="No Proxmox connections yet"
-                description="Add a host or cluster to see it compared here."
+                title={tr("No Proxmox connections yet")}
+                description={tr("Add a host or cluster to see it compared here.")}
                 className="rounded-none border-0"
                 action={
                   isAdmin && <Link to="/connections">
                     <Button variant="secondary" size="sm" className="gap-2">
-                      <ChevronRight className="h-3.5 w-3.5" /> Add connection
-                    </Button>
+                      <ChevronRight className="h-3.5 w-3.5" />{tr(" Add connection")}</Button>
                   </Link>
                 }
               />
@@ -329,7 +326,7 @@ export function OverviewPage() {
                           ? c.cluster
                             ? `${c.cluster.name}${c.cluster.quorate ? " · quorate" : " · NO QUORUM"}`
                             : "standalone"
-                          : c.slow ? "no answer yet" : "unreachable"}
+                          : c.slow ? "no answer yet" : tr("unreachable")}
                       </p>
                     </div>
                     {c.online && (
@@ -341,26 +338,25 @@ export function OverviewPage() {
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--text-muted)]">
                     <span>
                       <span className={c.nodes.online < c.nodes.total ? "text-[var(--status-warn)]" : undefined}>{c.nodes.online}</span>
-                      /{c.nodes.total} nodes
-                    </span>
+                      /{c.nodes.total}{tr(" nodes")}</span>
                     <span>{c.vms.total} VMs</span>
                     <span>{c.lxcs.total} CTs</span>
                     <span>
                       {c.alerts.critical > 0 ? (
-                        <span className="font-medium text-[var(--status-error)]">{c.alerts.critical} critical</span>
+                        <span className="font-medium text-[var(--status-error)]">{c.alerts.critical}{tr(" critical")}</span>
                       ) : c.alerts.warning > 0 ? (
-                        <span className="text-[var(--status-warn)]">{c.alerts.warning} warning</span>
+                        <span className="text-[var(--status-warn)]">{c.alerts.warning}{tr(" warning")}</span>
                       ) : (
                         "0 alerts"
                       )}
                     </span>
-                    {c.online && c.latencyMs !== undefined && <span className={toneClass[latencyTone(c.latencyMs)]}>{c.latencyMs} ms</span>}
+                    {c.online && c.latencyMs !== undefined && <span className={toneClass[latencyTone(c.latencyMs)]}>{c.latencyMs}{tr(" ms")}</span>}
                   </div>
                   {c.online && (
                     <div className="mt-2 space-y-1.5">
-                      <Meter value={c.cpu.pct} size="md" showLabel label="CPU" />
-                      <Meter value={c.memory.pct} size="md" showLabel label="Memory" />
-                      <Meter value={c.storage.pct} size="md" showLabel label="Storage" />
+                      <Meter value={c.cpu.pct} size="md" showLabel label={tr("CPU")} />
+                      <Meter value={c.memory.pct} size="md" showLabel label={tr("Memory")} />
+                      <Meter value={c.storage.pct} size="md" showLabel label={tr("Storage")} />
                     </div>
                   )}
                 </div>
@@ -396,7 +392,7 @@ export function OverviewPage() {
                                 ? c.cluster
                                   ? `${c.cluster.name}${c.cluster.quorate ? " · quorate" : " · NO QUORUM"}`
                                   : "standalone"
-                                : c.slow ? "no answer yet" : "unreachable"}
+                                : c.slow ? "no answer yet" : tr("unreachable")}
                             </p>
                           </div>
                           {c.online && (
@@ -416,9 +412,9 @@ export function OverviewPage() {
                       </td>
                       <td className="px-3 py-2.5 text-right tabular">{c.vms.total}</td>
                       <td className="px-3 py-2.5 text-right tabular">{c.lxcs.total}</td>
-                      <td className="px-3 py-2.5">{c.online ? <Meter value={c.cpu.pct} size="md" showLabel label="CPU" /> : <span className="text-xs text-[var(--text-faint)]">—</span>}</td>
-                      <td className="px-3 py-2.5">{c.online ? <Meter value={c.memory.pct} size="md" showLabel label="Memory" /> : <span className="text-xs text-[var(--text-faint)]">—</span>}</td>
-                      <td className="px-3 py-2.5">{c.online ? <Meter value={c.storage.pct} size="md" showLabel label="Storage" /> : <span className="text-xs text-[var(--text-faint)]">—</span>}</td>
+                      <td className="px-3 py-2.5">{c.online ? <Meter value={c.cpu.pct} size="md" showLabel label={tr("CPU")} /> : <span className="text-xs text-[var(--text-faint)]">—</span>}</td>
+                      <td className="px-3 py-2.5">{c.online ? <Meter value={c.memory.pct} size="md" showLabel label={tr("Memory")} /> : <span className="text-xs text-[var(--text-faint)]">—</span>}</td>
+                      <td className="px-3 py-2.5">{c.online ? <Meter value={c.storage.pct} size="md" showLabel label={tr("Storage")} /> : <span className="text-xs text-[var(--text-faint)]">—</span>}</td>
                       <td className="px-3 py-2.5 text-right tabular">
                         {c.alerts.critical > 0 ? (
                           <span className="font-medium text-[var(--status-error)]">{c.alerts.critical}</span>
@@ -430,7 +426,7 @@ export function OverviewPage() {
                       </td>
                       <td className="px-3 py-2.5 text-right tabular" data-tip="Round-trip time of the last fleet poll">
                         {c.online && c.latencyMs !== undefined ? (
-                          <span className={cn("text-xs", toneClass[latencyTone(c.latencyMs)])}>{c.latencyMs} ms</span>
+                          <span className={cn("text-xs", toneClass[latencyTone(c.latencyMs)])}>{c.latencyMs}{tr(" ms")}</span>
                         ) : (
                           <span className="text-xs text-[var(--text-faint)]">—</span>
                         )}
@@ -450,14 +446,13 @@ export function OverviewPage() {
           <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-4.5 shadow-card">
             <div className="flex items-center justify-between gap-2">
               <p className="flex items-center gap-1.5 font-display text-xs font-semibold">
-                <Flame className="h-3.5 w-3.5 text-brand-500" /> Hottest guests
-              </p>
-              <p className="text-[10px] text-[var(--text-faint)]">Busiest running guests across the fleet · live</p>
+                <Flame className="h-3.5 w-3.5 text-brand-500" />{tr(" Hottest guests")}</p>
+              <p className="text-[10px] text-[var(--text-faint)]">{tr("Busiest running guests across the fleet · live")}</p>
             </div>
             {invLoading ? (
               <Skeleton className="mt-3 h-24" />
             ) : hotGuests.length === 0 ? (
-              <p className="py-5 text-center text-sm text-[var(--text-muted)]">No running guests yet.</p>
+              <p className="py-5 text-center text-sm text-[var(--text-muted)]">{tr("No running guests yet.")}</p>
             ) : (
               <ul className="mt-3 space-y-2.5">
                 {hotGuests.map((g) => (
@@ -478,9 +473,8 @@ export function OverviewPage() {
                       {g.name}
                     </Link>
                     <span className="hidden w-28 shrink-0 truncate text-[10px] text-[var(--text-muted)] lg:block">{g.conn}</span>
-                    <Meter value={g.cpuPct} size="md" showLabel label="CPU" className="w-32 shrink-0 sm:w-44" />
-                    <span className="hidden w-16 shrink-0 text-right text-[10px] text-[var(--text-faint)] tabular sm:block" data-tip="Memory usage">
-                      mem {g.memPct.toFixed(0)}%
+                    <Meter value={g.cpuPct} size="md" showLabel label={tr("CPU")} className="w-32 shrink-0 sm:w-44" />
+                    <span className="hidden w-16 shrink-0 text-right text-[10px] text-[var(--text-faint)] tabular sm:block" data-tip="Memory usage">{tr("mem ")}{g.memPct.toFixed(0)}%
                     </span>
                   </li>
                 ))}
@@ -492,11 +486,8 @@ export function OverviewPage() {
           <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-4.5 shadow-card">
             <div className="flex items-center justify-between gap-2">
               <p className="flex items-center gap-1.5 font-display text-xs font-semibold">
-                <ShieldAlert className={cn("h-3.5 w-3.5", alerts.length > 0 ? "text-[var(--status-warn)]" : "text-brand-500")} /> Active alerts
-              </p>
-              <Link to="/alerts" className="text-[10px] text-[var(--text-muted)] underline-offset-2 hover:text-[var(--text)] hover:underline">
-                View all
-              </Link>
+                <ShieldAlert className={cn("h-3.5 w-3.5", alerts.length > 0 ? "text-[var(--status-warn)]" : "text-brand-500")} />{tr(" Active alerts")}</p>
+              <Link to="/alerts" className="text-[10px] text-[var(--text-muted)] underline-offset-2 hover:text-[var(--text)] hover:underline">{tr("View all")}</Link>
             </div>
             {activeAlerts.isLoading ? (
               <Skeleton className="mt-3 h-20" />
@@ -531,31 +522,28 @@ export function OverviewPage() {
         <div className="space-y-4">
           <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-4.5 shadow-card">
             <p className="flex items-center gap-1.5 font-display text-xs font-semibold">
-              <Activity className="h-3.5 w-3.5 text-brand-500" /> Fleet health matrix
-            </p>
-            <p className="mb-3 mt-0.5 text-[10px] text-[var(--text-faint)]">Utilization per connection — darker means hotter</p>
+              <Activity className="h-3.5 w-3.5 text-brand-500" />{tr(" Fleet health matrix")}</p>
+            <p className="mb-3 mt-0.5 text-[10px] text-[var(--text-faint)]">{tr("Utilization per connection — darker means hotter")}</p>
             {isLoading ? (
               <Skeleton className="h-32" />
             ) : healthRows.length > 0 ? (
               <Heatmap rows={healthRows} columnLabels={["CPU", "Memory", "Storage"]} valueFormatter={(v) => `${v.toFixed(1)}%`} cellHeight={26} />
             ) : (
-              <p className="pt-6 text-center text-sm text-[var(--text-muted)]">Nothing to compare yet.</p>
+              <p className="pt-6 text-center text-sm text-[var(--text-muted)]">{tr("Nothing to compare yet.")}</p>
             )}
           </div>
 
           <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-4.5 shadow-card">
             <p className="flex items-center gap-1.5 font-display text-xs font-semibold">
-              <Boxes className="h-3.5 w-3.5 text-brand-500" /> Fleet signals
-            </p>
-            <p className="mt-0.5 text-[10px] text-[var(--text-faint)]">Guest mix and storage shape across the whole estate</p>
+              <Boxes className="h-3.5 w-3.5 text-brand-500" />{tr(" Fleet signals")}</p>
+            <p className="mt-0.5 text-[10px] text-[var(--text-faint)]">{tr("Guest mix and storage shape across the whole estate")}</p>
 
             <div className="mt-3 space-y-4">
               <div>
                 <p className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="text-[var(--text-muted)]">Guests — running vs stopped</span>
+                  <span className="text-[var(--text-muted)]">{tr("Guests — running vs stopped")}</span>
                   <span className="tabular text-[var(--text-muted)]">
-                    {totals.running} of {guestsTotal} up
-                  </span>
+                    {totals.running}{tr(" of ")}{guestsTotal}{tr(" up")}</span>
                 </p>
                 <SplitMeter
                   total={guestsTotal}
@@ -565,15 +553,15 @@ export function OverviewPage() {
                   ]}
                 />
                 <p className="mt-1.5 flex flex-wrap gap-x-3 text-[10px] text-[var(--text-muted)]">
-                  <span>VM {totals.vmsRunning}/{totals.vms} running</span>
-                  <span>CT {totals.lxcsRunning}/{totals.lxcs} running</span>
-                  <span>{totals.templates} template{totals.templates === 1 ? "" : "s"}</span>
+                  <span>VM {totals.vmsRunning}/{totals.vms}{tr(" running")}</span>
+                  <span>CT {totals.lxcsRunning}/{totals.lxcs}{tr(" running")}</span>
+                  <span>{totals.templates}{tr(" template")}{totals.templates === 1 ? "" : "s"}</span>
                 </p>
               </div>
 
               <div>
                 <p className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="text-[var(--text-muted)]">Storage by type</span>
+                  <span className="text-[var(--text-muted)]">{tr("Storage by type")}</span>
                   <span className="tabular text-[var(--text-muted)]">{formatBytes(storageByType.total)}</span>
                 </p>
                 <SplitMeter total={storageByType.total} segments={storageByType.segments} formatValue={formatBytes} />
@@ -582,18 +570,15 @@ export function OverviewPage() {
               <div className="grid grid-cols-2 gap-2 border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
                 <p className="flex items-center gap-2">
                   <ShieldCheck className={cn("h-3.5 w-3.5", totals.haGuests > 0 ? "text-[var(--status-ok)]" : undefined)} />
-                  {totals.haGuests} HA-protected
-                </p>
+                  {totals.haGuests}{tr(" HA-protected")}</p>
                 <p className="flex items-center gap-2">
-                  <Server className="h-3.5 w-3.5" /> {totals.cores} cores
-                </p>
+                  <Server className="h-3.5 w-3.5" /> {totals.cores}{tr(" cores")}</p>
                 <p className="flex items-center gap-2">
-                  <Database className="h-3.5 w-3.5" /> {totals.clusters} cluster{totals.clusters === 1 ? "" : "s"}
+                  <Database className="h-3.5 w-3.5" /> {totals.clusters}{tr(" cluster")}{totals.clusters === 1 ? "" : "s"}
                 </p>
                 <p className="flex items-center gap-2">
                   <AlertTriangle className={cn("h-3.5 w-3.5", totals.offline.length > 0 && "text-[var(--status-warn)]")} />
-                  {totals.offline.length} unreachable
-                </p>
+                  {totals.offline.length}{tr(" unreachable")}</p>
               </div>
             </div>
           </div>
@@ -633,7 +618,7 @@ function ResourceCard({
       </div>
       <p className="mb-2.5 text-[10px] text-[var(--text-faint)] tabular">{detail}</p>
       <div className="space-y-1.5">
-        {rows.length === 0 && <p className="text-xs text-[var(--text-muted)]">No online connections.</p>}
+        {rows.length === 0 && <p className="text-xs text-[var(--text-muted)]">{tr("No online connections.")}</p>}
         {rows
           .slice()
           .sort((a, b) => b.pct - a.pct)
@@ -641,14 +626,13 @@ function ResourceCard({
           .map((r) => (
             <div key={r.name} className="flex items-center gap-2 text-xs">
               <span className="w-24 shrink-0 truncate text-[var(--text-muted)]" data-tip={r.name}>{r.name}</span>
-              <Meter value={r.pct} size="md" showLabel label="Utilization" className="flex-1" />
+              <Meter value={r.pct} size="md" showLabel label={tr("Utilization")} className="flex-1" />
               <span className="hidden w-28 shrink-0 text-right text-[10px] text-[var(--text-faint)] tabular sm:block lg:hidden xl:block">{r.detail}</span>
             </div>
           ))}
         {rows.length > 5 && (
           <Link to="/inventory" className="block text-[10px] text-[var(--text-faint)] underline-offset-2 hover:text-[var(--text)] hover:underline">
-            +{rows.length - 5} more connections — see all in Inventory
-          </Link>
+            +{rows.length - 5}{tr(" more connections — see all in Inventory")}</Link>
         )}
       </div>
     </div>

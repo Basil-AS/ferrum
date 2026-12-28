@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Treemap as RechartsTreemap, ResponsiveContainer, Tooltip } from "recharts"
 import { chartTooltip } from "@/components/charts/tooltipTheme"
 import { chartBarRadius } from "@/lib/chartRadius"
@@ -83,7 +84,7 @@ export function TreemapChart({ data, height = 200, valueFormatter }: TreemapChar
   const r = chartBarRadius(look)
   const filtered = data.filter((d) => d.size > 0)
   if (filtered.length === 0) {
-    return <p className="pt-6 text-center text-sm text-[var(--text-muted)]">No storage usage to show.</p>
+    return <p className="pt-6 text-center text-sm text-[var(--text-muted)]">{tr("No storage usage to show.")}</p>
   }
   return (
     <ResponsiveContainer width="100%" height={height}>

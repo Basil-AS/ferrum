@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   ChevronRight,
@@ -161,10 +162,10 @@ export function InventoryPage() {
     mutationFn: ({ connId, guest, action }: { connId: string; guest: ClusterResource; action: string }) =>
       api.post(`/connections/${connId}/guests/${guest.type}/${guest.node}/${guest.vmid}/power/${action}`),
     onSuccess: () => {
-      toast.success("Action submitted")
+      toast.success(tr("Action submitted"))
       queryClient.invalidateQueries({ queryKey: ["inventory"] })
     },
-    onError: (err) => toast.error(err instanceof ApiError ? err.message : "Action failed"),
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : tr("Action failed")),
   })
 
   async function guestPower(connId: string, guest: ClusterResource, action: string) {
@@ -200,7 +201,7 @@ export function InventoryPage() {
       queryClient.invalidateQueries({ queryKey: ["inventory"] })
       setSelected(new Map())
     },
-    onError: () => toast.error("Bulk action failed"),
+    onError: () => toast.error(tr("Bulk action failed")),
   })
 
   // First 5 names + overflow count — enough to catch "wait, that's not who I
@@ -265,15 +266,15 @@ export function InventoryPage() {
       setSelected(new Map())
       setMigrateTarget("")
     },
-    onError: () => toast.error("Bulk migration failed"),
+    onError: () => toast.error(tr("Bulk migration failed")),
   })
 
   async function bulkMigrate() {
     if (!migrateTarget) return
     const ok = await confirm({
       title: `Migrate ${selected.size} guests to ${migrateTarget}?`,
-      description: "Each guest already on the target node is skipped. Running guests migrate live; stopped guests migrate offline.",
-      confirmLabel: "Migrate all",
+      description: tr("Each guest already on the target node is skipped. Running guests migrate live; stopped guests migrate offline."),
+      confirmLabel: tr("Migrate all"),
     })
     if (!ok) return
     setMigrateDialogOpen(false)
@@ -286,7 +287,7 @@ export function InventoryPage() {
   const openConsole = useMutation({
     mutationFn: async ({ connId, guest }: { connId: string; guest: ClusterResource }) =>
       api.post<{ wsPath: string; password?: string }>(`/connections/${connId}/guests/${guest.type}/${guest.node}/${guest.vmid}/console`),
-    onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to open console"),
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : tr("Failed to open console")),
   })
   function handleOpenConsole(connId: string, guest: ClusterResource) {
     openConsolePopup(buildConsoleUrl(connId, guest), "width=1024,height=768", () => openConsole.mutateAsync({ connId, guest }))
@@ -397,8 +398,8 @@ export function InventoryPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Inventory"
-        description="Nodes, VMs, and containers across every connection."
+        title={tr("Inventory")}
+        description={tr("Nodes, VMs, and containers across every connection.")}
         icon={Server}
         onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["inventory"] })}
         refreshing={isRefetching}
@@ -411,7 +412,7 @@ export function InventoryPage() {
         <ListSearch
           value={search}
           onChange={setSearch}
-          placeholder="Search guests by name or VMID..."
+          placeholder={tr("Search guests by name or VMID...")}
           containerClassName="w-full sm:max-w-xs"
         />
         <MultiSelect
@@ -423,7 +424,7 @@ export function InventoryPage() {
           selected={statusTypes}
           onChange={setStatusTypes}
           allLabel="All statuses"
-          label="Filter by status"
+          label={tr("Filter by status")}
           className="w-40"
         />
         <MultiSelect
@@ -434,7 +435,7 @@ export function InventoryPage() {
           selected={guestTypes}
           onChange={setGuestTypes}
           allLabel="VMs & Containers"
-          label="Filter by type"
+          label={tr("Filter by type")}
           className="w-44"
         />
         {pools.length > 0 && (
@@ -443,7 +444,7 @@ export function InventoryPage() {
             selected={poolFilter}
             onChange={setPoolFilter}
             allLabel="All pools"
-            label="Filter by pool"
+            label={tr("Filter by pool")}
             className="w-40"
           />
         )}
@@ -462,40 +463,35 @@ export function InventoryPage() {
         )}
         <p className="ml-auto text-xs text-[var(--text-faint)] tabular" aria-live="polite">
           {isLoading
-            ? "Loading…"
+            ? tr("Loading…")
             : `${allGuests.length} guest${allGuests.length === 1 ? "" : "s"} on ${connections.length} connection${connections.length === 1 ? "" : "s"}`}
         </p>
       </div>
 
       {selected.size > 0 && (
         <div className="flex flex-wrap items-center gap-2.5 rounded-lg border border-[color-mix(in_oklab,var(--color-brand-500)_35%,var(--border))] bg-[color-mix(in_oklab,var(--color-brand-500)_8%,var(--bg-surface))] px-4 py-2.5">
-          <span className="text-sm font-semibold text-brand-600 dark:text-brand-400">{selected.size} selected</span>
+          <span className="text-sm font-semibold text-brand-600 dark:text-brand-400">{selected.size}{tr(" selected")}</span>
           <Button size="sm" variant="secondary" disabled={bulkPowerAction.isPending} onClick={() => bulkPower("start")}>
-            <Play className="h-3.5 w-3.5" /> Start
-          </Button>
+            <Play className="h-3.5 w-3.5" />{tr(" Start")}</Button>
           <Button size="sm" variant="secondary" disabled={bulkPowerAction.isPending} onClick={() => bulkPower("shutdown")}>
-            <Power className="h-3.5 w-3.5" /> Shutdown
-          </Button>
+            <Power className="h-3.5 w-3.5" />{tr(" Shutdown")}</Button>
           <Button size="sm" variant="secondary" disabled={bulkPowerAction.isPending} onClick={() => bulkPower("reset")}>
-            <RotateCcw className="h-3.5 w-3.5" /> Reset
-          </Button>
+            <RotateCcw className="h-3.5 w-3.5" />{tr(" Reset")}</Button>
           {selectionManageable && <Hint label={bulkMigrateConnId ? "Move every selected guest to one node" : "Select guests from a single connection to migrate them together"}>
             <span>
               <Button size="sm" variant="secondary" disabled={!bulkMigrateConnId || bulkMigrateAction.isPending} onClick={() => setMigrateDialogOpen(true)}>
-                <Workflow className="h-3.5 w-3.5" /> Migrate
-              </Button>
+                <Workflow className="h-3.5 w-3.5" />{tr(" Migrate")}</Button>
             </span>
           </Hint>}
           {(bulkPowerAction.isPending || bulkMigrateAction.isPending) && <Loader2 className="h-4 w-4 animate-spin text-[var(--text-muted)]" />}
           <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setSelected(new Map())}>
-            <X className="h-3.5 w-3.5" /> Clear
-          </Button>
+            <X className="h-3.5 w-3.5" />{tr(" Clear")}</Button>
         </div>
       )}
 
       {isError && (
         <ErrorState
-          title="Couldn't load your inventory"
+          title={tr("Couldn't load your inventory")}
           message="Guests and nodes could not be fetched. Check your connections and try again."
           onRetry={refetch}
         />
@@ -512,14 +508,13 @@ export function InventoryPage() {
       {!isError && !isLoading && connections.length === 0 && (
         <EmptyState
           icon={Server}
-          title="No connections configured yet"
+          title={tr("No connections configured yet")}
           description={isAdmin ? "Add a Proxmox host or cluster to start managing your fleet from here." : "Ask an administrator to add a Proxmox host or cluster."}
           action={
             isAdmin ? (
               <Link to="/connections">
                 <Button>
-                  <Plus className="h-4 w-4" /> Add connection
-                </Button>
+                  <Plus className="h-4 w-4" />{tr(" Add connection")}</Button>
               </Link>
             ) : undefined
           }
@@ -529,9 +524,9 @@ export function InventoryPage() {
       {!isError && !isLoading && filtersActive && allGuests.length > 0 && !allGuests.some(guestMatches) && (
         <EmptyState
           icon={Server}
-          title="No guests match your search"
+          title={tr("No guests match your search")}
           description={`${allGuests.length} guest${allGuests.length === 1 ? " is" : "s are"} hidden by the search or filters above.`}
-          action={<Button variant="secondary" onClick={clearFilters}>Clear search and filters</Button>}
+          action={<Button variant="secondary" onClick={clearFilters}>{tr("Clear search and filters")}</Button>}
         />
       )}
 
@@ -560,15 +555,15 @@ export function InventoryPage() {
                   {/* Secondary on phones: the fixed-width count used to win the
                       space fight and squeeze the connection name to nothing. */}
                   <span className={cn("hidden shrink-0 text-xs text-[var(--text-faint)] tabular", conn.online && "sm:inline")}>
-                    {nodes.length} node{nodes.length === 1 ? "" : "s"} · {connGuestCount} guest{connGuestCount === 1 ? "" : "s"}
+                    {nodes.length}{tr(" node")}{nodes.length === 1 ? "" : "s"} · {connGuestCount}{tr(" guest")}{connGuestCount === 1 ? "" : "s"}
                   </span>
                 </button>
                 <span className="flex shrink-0 items-center gap-1.5 text-xs">
                   <StatusDot status={conn.slow ? "warn" : conn.online ? "ok" : "error"} />
                   {conn.online ? (
-                    conn.slow ? <span className="text-[var(--status-warn)]">Slow to answer</span> : <span className="sr-only">Online</span>
+                    conn.slow ? <span className="text-[var(--status-warn)]">{tr("Slow to answer")}</span> : <span className="sr-only">{tr("Online")}</span>
                   ) : (
-                    <span className={conn.slow ? "text-[var(--status-warn)]" : "text-[var(--status-error)]"}>{conn.slow ? "No answer yet" : "Offline"}</span>
+                    <span className={conn.slow ? "text-[var(--status-warn)]" : "text-[var(--status-error)]"}>{conn.slow ? "No answer yet" : tr("Offline")}</span>
                   )}
                 </span>
                 {conn.online && (
@@ -580,7 +575,7 @@ export function InventoryPage() {
                     onClick={() => setCreateDialogConn({ connId: conn.connectionId, nodes })}
                     aria-label={`Create guest on ${conn.name}`}
                   >
-                    <Plus className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Create guest</span>
+                    <Plus className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{tr("Create guest")}</span>
                   </Button>
                 )}
               </div>
@@ -635,8 +630,8 @@ export function InventoryPage() {
                           {/* On phones the stats drop to their own line under
                               the name rather than crushing it to a sliver. */}
                           <span className="flex basis-full shrink-0 flex-wrap gap-3 pl-7 text-xs text-[var(--text-muted)] tabular sm:basis-auto sm:pl-0">
-                            <span>CPU {formatPercent(node.cpu ?? 0)}</span>
-                            <span>Mem {formatBytes(node.mem ?? 0)} / {formatBytes(node.maxmem ?? 0)}</span>
+                            <span>{tr("CPU ")}{formatPercent(node.cpu ?? 0)}</span>
+                            <span>{tr("Mem ")}{formatBytes(node.mem ?? 0)} / {formatBytes(node.maxmem ?? 0)}</span>
                             <span>{formatUptime(node.uptime ?? 0)}</span>
                           </span>
                         </div>
@@ -708,10 +703,10 @@ export function InventoryPage() {
                                 </div>
                                 {guest.status === "running" && (
                                   <span className="hidden shrink-0 items-center gap-3 text-xs text-[var(--text-muted)] tabular md:flex">
-                                    <span>CPU {formatPercent(guest.cpu ?? 0)}</span>
-                                    <span>Mem {formatBytes(guest.mem ?? 0)} / {formatBytes(guest.maxmem ?? 0)}</span>
+                                    <span>{tr("CPU ")}{formatPercent(guest.cpu ?? 0)}</span>
+                                    <span>{tr("Mem ")}{formatBytes(guest.mem ?? 0)} / {formatBytes(guest.maxmem ?? 0)}</span>
                                     {(guest.maxdisk ?? 0) > 0 && (
-                                      <span className="hidden xl:inline">Disk {formatBytes(guest.disk ?? 0)} / {formatBytes(guest.maxdisk ?? 0)}</span>
+                                      <span className="hidden xl:inline">{tr("Disk ")}{formatBytes(guest.disk ?? 0)} / {formatBytes(guest.maxdisk ?? 0)}</span>
                                     )}
                                     <span className="hidden xl:inline">{formatUptime(guest.uptime ?? 0)}</span>
                                   </span>
@@ -721,7 +716,7 @@ export function InventoryPage() {
                                       Running guests only; a stopped VM/container
                                       has nothing to attach to. */}
                                   {canOperate && reachable && guest.status === "running" && (
-                                    <Hint label="Open console">
+                                    <Hint label={tr("Open console")}>
                                       <Button
                                         size="icon-sm"
                                         variant="ghost"
@@ -734,13 +729,12 @@ export function InventoryPage() {
                                     </Hint>
                                   )}
                                   {!reachable && canOperate && (
-                                    <span className="text-xs text-[var(--text-muted)]" data-tip="Proxmox can't act on this guest until its node is back">
-                                      Node {node.status ?? "unknown"}
+                                    <span className="text-xs text-[var(--text-muted)]" data-tip="Proxmox can't act on this guest until its node is back">{tr("Node ")}{node.status ?? "unknown"}
                                     </span>
                                   )}
                                   {canOperate && reachable && (
                                   <DropdownMenu>
-                                    <Hint label="Power & console">
+                                    <Hint label={tr("Power & console")}>
                                       <DropdownMenuTrigger asChild>
                                         <Button
                                           size="icon-sm"
@@ -757,32 +751,25 @@ export function InventoryPage() {
                                       <DropdownMenuSeparator />
                                       {guest.status !== "running" ? (
                                         <DropdownMenuItem onSelect={() => guestPower(conn.connectionId, guest, "start")}>
-                                          <Play className="h-3.5 w-3.5 text-[var(--status-ok)]" /> Start
-                                        </DropdownMenuItem>
+                                          <Play className="h-3.5 w-3.5 text-[var(--status-ok)]" />{tr(" Start")}</DropdownMenuItem>
                                       ) : (
                                         <>
                                           <DropdownMenuItem onSelect={() => handleOpenConsole(conn.connectionId, guest)}>
-                                            <SquareTerminal className="h-3.5 w-3.5 text-[var(--text-muted)]" /> Console
-                                          </DropdownMenuItem>
+                                            <SquareTerminal className="h-3.5 w-3.5 text-[var(--text-muted)]" />{tr(" Console")}</DropdownMenuItem>
                                           <DropdownMenuSeparator />
                                           <DropdownMenuItem onSelect={() => guestPower(conn.connectionId, guest, "suspend")}>
-                                            <Pause className="h-3.5 w-3.5 text-[var(--text-muted)]" /> Suspend
-                                          </DropdownMenuItem>
+                                            <Pause className="h-3.5 w-3.5 text-[var(--text-muted)]" />{tr(" Suspend")}</DropdownMenuItem>
                                           <DropdownMenuItem onSelect={() => guestPower(conn.connectionId, guest, "reboot")}>
-                                            <RefreshCw className="h-3.5 w-3.5 text-[var(--text-muted)]" /> Reboot
-                                          </DropdownMenuItem>
+                                            <RefreshCw className="h-3.5 w-3.5 text-[var(--text-muted)]" />{tr(" Reboot")}</DropdownMenuItem>
                                           <DropdownMenuItem onSelect={() => guestPower(conn.connectionId, guest, "shutdown")}>
-                                            <Power className="h-3.5 w-3.5 text-[var(--status-warn)]" /> Shutdown
-                                          </DropdownMenuItem>
+                                            <Power className="h-3.5 w-3.5 text-[var(--status-warn)]" />{tr(" Shutdown")}</DropdownMenuItem>
                                           <DropdownMenuItem onSelect={() => guestPower(conn.connectionId, guest, "reset")}>
-                                            <RotateCcw className="h-3.5 w-3.5 text-[var(--status-warn)]" /> Reset
-                                          </DropdownMenuItem>
+                                            <RotateCcw className="h-3.5 w-3.5 text-[var(--status-warn)]" />{tr(" Reset")}</DropdownMenuItem>
                                           <DropdownMenuItem
                                             onSelect={() => guestPower(conn.connectionId, guest, "stop")}
                                             className="text-[var(--status-error)] data-[highlighted]:bg-[color-mix(in_oklab,var(--status-error)_10%,transparent)]"
                                           >
-                                            <X className="h-3.5 w-3.5" /> Hard stop
-                                          </DropdownMenuItem>
+                                            <X className="h-3.5 w-3.5" />{tr(" Hard stop")}</DropdownMenuItem>
                                         </>
                                       )}
                                     </DropdownMenuContent>
@@ -795,9 +782,7 @@ export function InventoryPage() {
                               <button
                                 className="w-full rounded-md py-1.5 text-center text-xs text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text)]"
                                 onClick={() => setRevealedNodes((s) => new Set(s).add(nodeKey))}
-                              >
-                                Show all {guests.length} guests (search above narrows this list too)
-                              </button>
+                              >{tr("Show all ")}{guests.length}{tr(" guests (search above narrows this list too)")}</button>
                             )}
                           </div>
                         )}
@@ -829,23 +814,21 @@ export function InventoryPage() {
       <Dialog open={migrateDialogOpen} onOpenChange={setMigrateDialogOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Migrate {selected.size} guests</DialogTitle>
-            <DialogDescription>Every selected guest moves to the node you pick — one already there is left alone.</DialogDescription>
+            <DialogTitle>{tr("Migrate ")}{selected.size}{tr(" guests")}</DialogTitle>
+            <DialogDescription>{tr("Every selected guest moves to the node you pick — one already there is left alone.")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
-            <Label>Target node</Label>
+            <Label>{tr("Target node")}</Label>
             <Combobox
               value={migrateTarget}
               onChange={setMigrateTarget}
-              placeholder="Select a node..."
+              placeholder={tr("Select a node...")}
               searchPlaceholder="Search nodes..."
               options={bulkMigrateNodes.map((n) => ({ value: n.node!, label: n.node! }))}
             />
           </div>
           <DialogFooter>
-            <Button disabled={!migrateTarget || bulkMigrateAction.isPending} onClick={() => void bulkMigrate()}>
-              Migrate
-            </Button>
+            <Button disabled={!migrateTarget || bulkMigrateAction.isPending} onClick={() => void bulkMigrate()}>{tr("Migrate")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

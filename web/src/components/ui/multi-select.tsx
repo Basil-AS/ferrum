@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Check, ChevronDown, ListFilter } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
@@ -77,9 +78,7 @@ export function MultiSelect({ options, selected, onChange, allLabel, label, clas
             onChange([])
           }}
           className={cn("justify-between", selected.length === 0 && "bg-[var(--bg-muted)]")}
-        >
-          All
-          {selected.length === 0 && <Check className="h-3.5 w-3.5" aria-hidden />}
+        >{tr("All")}{selected.length === 0 && <Check className="h-3.5 w-3.5" aria-hidden />}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         {options.map((o) => {

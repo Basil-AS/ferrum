@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { AlertTriangle } from "lucide-react"
 import { createContext, type ReactNode, useCallback, useContext, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -69,9 +70,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               {options?.description && <DialogDescription className="mt-1">{options.description}</DialogDescription>}
               {options?.requireText && (
                 <div className="mt-3 space-y-1.5">
-                  <Label htmlFor="confirm-text">
-                    Type <span className="font-mono font-semibold">{options.requireText}</span> to continue
-                  </Label>
+                  <Label htmlFor="confirm-text">{tr("Type ")}<span className="font-mono font-semibold">{options.requireText}</span>{tr(" to continue")}</Label>
                   <Input id="confirm-text" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="w-40" />
                 </div>
               )}

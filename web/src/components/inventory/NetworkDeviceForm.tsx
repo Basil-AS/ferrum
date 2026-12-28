@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -102,18 +103,18 @@ export function NetworkDeviceForm({ deviceKey, value, guestType, saving, onSave,
     <div className="space-y-3 rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-2.5 text-sm">
       <div className="flex items-center gap-2">
         <span className="font-mono text-xs text-[var(--text-muted)]">{deviceKey}</span>
-        {hasUnmodeledFields && <span className="text-xs text-[var(--text-muted)]">— other fields on this device are kept as-is</span>}
+        {hasUnmodeledFields && <span className="text-xs text-[var(--text-muted)]">{tr("— other fields on this device are kept as-is")}</span>}
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {guestType === "lxc" ? (
           <div className="space-y-1">
-            <Label className="text-xs">Interface name</Label>
+            <Label className="text-xs">{tr("Interface name")}</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} className="h-8 text-xs" />
           </div>
         ) : (
           <>
             <div className="space-y-1">
-              <Label className="text-xs">Model</Label>
+              <Label className="text-xs">{tr("Model")}</Label>
               <Select value={model} onValueChange={setModel}>
                 <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -122,55 +123,53 @@ export function NetworkDeviceForm({ deviceKey, value, guestType, saving, onSave,
               </Select>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">MAC address</Label>
-              <Input value={mac} onChange={(e) => setMac(e.target.value)} placeholder="auto-generated" className="h-8 font-mono text-xs" />
+              <Label className="text-xs">{tr("MAC address")}</Label>
+              <Input value={mac} onChange={(e) => setMac(e.target.value)} placeholder={tr("auto-generated")} className="h-8 font-mono text-xs" />
             </div>
           </>
         )}
         <div className="space-y-1">
-          <Label className="text-xs">Bridge</Label>
+          <Label className="text-xs">{tr("Bridge")}</Label>
           <Input value={bridge} onChange={(e) => setBridge(e.target.value)} placeholder="vmbr0" className="h-8 text-xs" />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs">VLAN tag</Label>
-          <Input value={tag} onChange={(e) => setTag(e.target.value)} placeholder="none" className="h-8 text-xs" />
+          <Label className="text-xs">{tr("VLAN tag")}</Label>
+          <Input value={tag} onChange={(e) => setTag(e.target.value)} placeholder={tr("none")} className="h-8 text-xs" />
         </div>
         {guestType === "lxc" && (
           <>
             <div className="space-y-1">
               <Label className="text-xs">IPv4</Label>
-              <Input value={ip} onChange={(e) => setIp(e.target.value)} placeholder="dhcp or 10.0.0.5/24" className="h-8 font-mono text-xs" />
+              <Input value={ip} onChange={(e) => setIp(e.target.value)} placeholder={tr("dhcp or 10.0.0.5/24")} className="h-8 font-mono text-xs" />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Gateway</Label>
+              <Label className="text-xs">{tr("Gateway")}</Label>
               <Input value={gw} onChange={(e) => setGw(e.target.value)} placeholder="10.0.0.1" className="h-8 font-mono text-xs" />
             </div>
             <div className="space-y-1">
               <Label className="text-xs">IPv6</Label>
-              <Input value={ip6} onChange={(e) => setIp6(e.target.value)} placeholder="auto, dhcp, or CIDR" className="h-8 font-mono text-xs" />
+              <Input value={ip6} onChange={(e) => setIp6(e.target.value)} placeholder={tr("auto, dhcp, or CIDR")} className="h-8 font-mono text-xs" />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Gateway (IPv6)</Label>
+              <Label className="text-xs">{tr("Gateway (IPv6)")}</Label>
               <Input value={gw6} onChange={(e) => setGw6(e.target.value)} className="h-8 font-mono text-xs" />
             </div>
           </>
         )}
         <div className="space-y-1">
-          <Label className="text-xs">Rate limit (MB/s)</Label>
-          <Input value={rate} onChange={(e) => setRate(e.target.value)} placeholder="unlimited" className="h-8 text-xs" />
+          <Label className="text-xs">{tr("Rate limit (MB/s)")}</Label>
+          <Input value={rate} onChange={(e) => setRate(e.target.value)} placeholder={tr("unlimited")} className="h-8 text-xs" />
         </div>
         <div className="space-y-1">
           <Label className="text-xs">MTU</Label>
           <Input value={mtu} onChange={(e) => setMtu(e.target.value)} placeholder="1500" className="h-8 text-xs" />
         </div>
         <label className="flex items-center gap-2 self-end pb-1.5 text-xs">
-          <Checkbox checked={firewall} onCheckedChange={(v) => setFirewall(v === true)} />
-          Firewall
-        </label>
+          <Checkbox checked={firewall} onCheckedChange={(v) => setFirewall(v === true)} />{tr("Firewall")}</label>
       </div>
       <div className="flex gap-2">
-        <Button size="sm" loading={saving} onClick={save}>Save</Button>
-        <Button size="sm" variant="ghost" onClick={onCancel}>Cancel</Button>
+        <Button size="sm" loading={saving} onClick={save}>{tr("Save")}</Button>
+        <Button size="sm" variant="ghost" onClick={onCancel}>{tr("Cancel")}</Button>
       </div>
     </div>
   )

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { Database, HardDrive } from "lucide-react"
@@ -200,7 +201,7 @@ export function StoragePage() {
       {
         accessorKey: "shared",
         header: "Shared",
-        cell: (c) => (c.getValue<number>() ? <Badge variant="ok">Shared</Badge> : <span className="text-xs text-[var(--text-muted)]">Local</span>),
+        cell: (c) => (c.getValue<number>() ? <Badge variant="ok">{tr("Shared")}</Badge> : <span className="text-xs text-[var(--text-muted)]">{tr("Local")}</span>),
       },
       {
         id: "usage",
@@ -210,7 +211,7 @@ export function StoragePage() {
           const pct = p.maxdisk ? Math.min(100, ((p.disk ?? 0) / p.maxdisk) * 100) : 0
           return (
             <div className="flex items-center gap-2">
-              <Meter value={pct} label="Storage usage" className="w-24" />
+              <Meter value={pct} label={tr("Storage usage")} className="w-24" />
               <span className="whitespace-nowrap text-xs text-[var(--text-muted)]">
                 {formatBytes(p.disk ?? 0)} / {formatBytes(p.maxdisk ?? 0)}
               </span>
@@ -225,8 +226,8 @@ export function StoragePage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Storage"
-        description="Storage pools and Ceph health across every connection."
+        title={tr("Storage")}
+        description={tr("Storage pools and Ceph health across every connection.")}
         icon={Database}
         onRefresh={() => {
           void queryClient.invalidateQueries({ queryKey: ["inventory"] })
@@ -238,7 +239,7 @@ export function StoragePage() {
       />
 
       {isError ? (
-        <ErrorState title="Couldn't load storage" onRetry={refetch} />
+        <ErrorState title={tr("Couldn't load storage")} onRetry={refetch} />
       ) : isLoading ? (
         <div className="space-y-4" aria-busy>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -250,20 +251,20 @@ export function StoragePage() {
       ) : connections.length === 0 ? (
         <EmptyState
           icon={Database}
-          title="No connections configured yet"
-          description="Add a Proxmox connection to see its storage pools and Ceph health here."
+          title={tr("No connections configured yet")}
+          description={tr("Add a Proxmox connection to see its storage pools and Ceph health here.")}
         />
       ) : (
         <>
       {(localCapacity.rows.length > 0 || sharedCapacity.rows.length > 0) && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {localCapacity.rows.length > 0 && <CapacityCard title="Local storage capacity" capacity={localCapacity} />}
-          {sharedCapacity.rows.length > 0 && <CapacityCard title="Shared / external storage capacity" capacity={sharedCapacity} />}
+          {localCapacity.rows.length > 0 && <CapacityCard title={tr("Local storage capacity")} capacity={localCapacity} />}
+          {sharedCapacity.rows.length > 0 && <CapacityCard title={tr("Shared / external storage capacity")} capacity={sharedCapacity} />}
 
           <Card className={localCapacity.rows.length > 0 && sharedCapacity.rows.length > 0 ? "lg:col-span-2" : undefined}>
             <CardHeader>
-              <CardTitle>Fullest pools</CardTitle>
-              <p className="text-xs text-[var(--text-muted)]">Local and shared, combined — each shared pool counted once regardless of how many nodes mount it.</p>
+              <CardTitle>{tr("Fullest pools")}</CardTitle>
+              <p className="text-xs text-[var(--text-muted)]">{tr("Local and shared, combined — each shared pool counted once regardless of how many nodes mount it.")}</p>
             </CardHeader>
             <CardContent>
               <RankedBarChart
@@ -284,9 +285,8 @@ export function StoragePage() {
         <CardHeader className="flex-row items-start justify-between space-y-0">
           <div>
             <CardTitle className="flex items-center gap-2">
-              <HardDrive className="h-4 w-4" /> Local Storage
-            </CardTitle>
-            <p className="text-xs text-[var(--text-muted)]">Physically attached to one node — dir, LVM, ZFS, and similar. Not shared across the cluster.</p>
+              <HardDrive className="h-4 w-4" />{tr(" Local Storage")}</CardTitle>
+            <p className="text-xs text-[var(--text-muted)]">{tr("Physically attached to one node — dir, LVM, ZFS, and similar. Not shared across the cluster.")}</p>
           </div>
           {/* One dialog, not one button per connection — that scaled to a
               wall of buttons once a fleet had more than a handful of
@@ -295,27 +295,25 @@ export function StoragePage() {
           {storageGroups.length > 0 && <CreateStorageDialog groups={storageGroups} />}
         </CardHeader>
         <CardContent>
-          <DataTable storageKey="storage-1" columns={columns} data={localPools} searchPlaceholder="Search local storage..." emptyMessage="No local storage found." />
+          <DataTable storageKey="storage-1" columns={columns} data={localPools} searchPlaceholder="Search local storage..." emptyMessage={tr("No local storage found.")} />
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Database className="h-4 w-4" /> Shared / External Storage
-          </CardTitle>
-          <p className="text-xs text-[var(--text-muted)]">NFS, CIFS, PBS, Ceph, iSCSI, and similar — reachable from (and reported by) every node it's mounted on.</p>
+            <Database className="h-4 w-4" />{tr(" Shared / External Storage")}</CardTitle>
+          <p className="text-xs text-[var(--text-muted)]">{tr("NFS, CIFS, PBS, Ceph, iSCSI, and similar — reachable from (and reported by) every node it's mounted on.")}</p>
         </CardHeader>
         <CardContent>
-          <DataTable storageKey="storage-2" columns={columns} data={sharedPools} searchPlaceholder="Search shared storage..." emptyMessage="No shared storage found." />
+          <DataTable storageKey="storage-2" columns={columns} data={sharedPools} searchPlaceholder="Search shared storage..." emptyMessage={tr("No shared storage found.")} />
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Database className="h-4 w-4" /> Ceph Health
-          </CardTitle>
+            <Database className="h-4 w-4" />{tr(" Ceph Health")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {firstNodeByConn
@@ -334,23 +332,18 @@ export function StoragePage() {
                     <div className="flex flex-wrap items-center gap-3">
                       <Badge variant={q.data.health.status === "HEALTH_OK" ? "ok" : "warn"}>{q.data.health.status}</Badge>
                       <span className="text-xs text-[var(--text-muted)] tabular">
-                        {q.data.osdmap.num_up_osds}/{q.data.osdmap.num_osds} OSDs up
-                      </span>
+                        {q.data.osdmap.num_up_osds}/{q.data.osdmap.num_osds}{tr(" OSDs up")}</span>
                       <span className="text-xs text-[var(--text-muted)] tabular">
                         {formatBytes(q.data.pgmap.bytes_used)} / {formatBytes(q.data.pgmap.bytes_total)}
                       </span>
                     </div>
                   ) : q.isPending ? (
-                    <span className="text-xs text-[var(--text-muted)]">Checking…</span>
+                    <span className="text-xs text-[var(--text-muted)]">{tr("Checking…")}</span>
                   ) : q.isError ? (
-                    <span className="flex items-center gap-2 text-xs text-[var(--status-warn)]" data-tip={q.error instanceof Error ? q.error.message : undefined}>
-                      Ceph not detected or unavailable
-                      <Button size="sm" variant="ghost" onClick={() => void q.refetch()} aria-label={`Retry Ceph check for ${t.connName}`}>
-                        Retry
-                      </Button>
+                    <span className="flex items-center gap-2 text-xs text-[var(--status-warn)]" data-tip={q.error instanceof Error ? q.error.message : undefined}>{tr("Ceph not detected or unavailable")}<Button size="sm" variant="ghost" onClick={() => void q.refetch()} aria-label={`Retry Ceph check for ${t.connName}`}>{tr("Retry")}</Button>
                     </span>
                   ) : (
-                    <span className="text-xs text-[var(--text-muted)]">Not configured</span>
+                    <span className="text-xs text-[var(--text-muted)]">{tr("Not configured")}</span>
                   )}
                 </div>
               )
@@ -367,7 +360,7 @@ export function StoragePage() {
             <Card key={`ceph-pools-${t.connId}`}>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Database className="h-4 w-4" /> Ceph Pools — {t.connName}
+                  <Database className="h-4 w-4" />{tr(" Ceph Pools — ")}{t.connName}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-1.5">
@@ -376,15 +369,14 @@ export function StoragePage() {
                     <div className="min-w-0">
                       <p className="truncate font-medium">{p.pool_name}</p>
                       <p className="text-xs text-[var(--text-muted)]">
-                        {p.pg_num} PGs · replication {p.size}/{p.min_size}
+                        {p.pg_num}{tr(" PGs · replication ")}{p.size}/{p.min_size}
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       {p.bytes_used !== undefined && <span className="text-xs text-[var(--text-muted)]">{formatBytes(p.bytes_used)}</span>}
                       {p.percent_used !== undefined && (
                         <Badge variant={p.percent_used > 85 ? "error" : p.percent_used > 70 ? "warn" : "ok"}>
-                          {p.percent_used.toFixed(0)}% used
-                        </Badge>
+                          {p.percent_used.toFixed(0)}{tr("% used")}</Badge>
                       )}
                     </div>
                   </div>
@@ -430,7 +422,7 @@ function CapacityCard({ title, capacity }: { title: string; capacity: CapacityRo
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <p className="text-xs text-[var(--text-muted)] tabular">
-          {formatBytes(capacity.grandUsed)} used of {formatBytes(capacity.grandTotal)} across {capacity.rows.length} pool{capacity.rows.length === 1 ? "" : "s"}
+          {formatBytes(capacity.grandUsed)}{tr(" used of ")}{formatBytes(capacity.grandTotal)}{tr(" across ")}{capacity.rows.length}{tr(" pool")}{capacity.rows.length === 1 ? "" : "s"}
         </p>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-5 sm:flex-row">
@@ -461,7 +453,7 @@ function CapacityCard({ title, capacity }: { title: string; capacity: CapacityRo
                 <div className="min-w-0 flex-1">
                   <p className="flex items-baseline justify-between gap-2">
                     <span className="truncate font-medium" data-tip={r.name}>{r.name}</span>
-                    <span className="shrink-0 text-[var(--text-muted)] tabular">{pctUsed.toFixed(0)}% used</span>
+                    <span className="shrink-0 text-[var(--text-muted)] tabular">{pctUsed.toFixed(0)}{tr("% used")}</span>
                   </p>
                   <div className="mt-1 h-1 w-full overflow-hidden rounded-none bg-[var(--track)]">
                     <div className="h-full transition-[width] duration-300 ease-out" style={{ width: `${Math.min(100, pctUsed)}%`, background: color }} />
@@ -469,13 +461,13 @@ function CapacityCard({ title, capacity }: { title: string; capacity: CapacityRo
                 </div>
                 <div className="w-24 shrink-0 text-right tabular">
                   <p className="font-medium">{formatBytes(r.total)}</p>
-                  <p className="text-[10px] text-[var(--text-muted)]">{formatBytes(r.used)} used</p>
+                  <p className="text-[10px] text-[var(--text-muted)]">{formatBytes(r.used)}{tr(" used")}</p>
                 </div>
               </li>
             )
           })}
           {capacity.rows.length > 7 && (
-            <li className="pt-0.5 text-[10px] text-[var(--text-faint)]">+{capacity.rows.length - 7} smaller pool{capacity.rows.length - 7 === 1 ? "" : "s"} in “other”</li>
+            <li className="pt-0.5 text-[10px] text-[var(--text-faint)]">+{capacity.rows.length - 7}{tr(" smaller pool")}{capacity.rows.length - 7 === 1 ? "" : "s"}{tr(" in “other”")}</li>
           )}
         </ul>
       </CardContent>

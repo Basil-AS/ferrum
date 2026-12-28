@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react"
 import { type KeyboardEvent, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -140,7 +141,7 @@ export function DateRangePicker({ value, onChange, placeholder = "Any time", max
           <button
             type="button"
             onClick={() => onChange({})}
-            aria-label="Clear date range"
+            aria-label={tr("Clear date range")}
             className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-[var(--text-faint)] transition-colors hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
           >
             <X className="h-3.5 w-3.5" aria-hidden />
@@ -150,7 +151,7 @@ export function DateRangePicker({ value, onChange, placeholder = "Any time", max
 
       <PopoverContent
         className="flex flex-col sm:flex-row"
-        aria-label="Choose a date range"
+        aria-label={tr("Choose a date range")}
         // Land on the calendar's current day, not the first preset: arrow
         // keys work immediately, and a mouse user doesn't get a focus ring
         // parked on "Today" as if it were selected.
@@ -190,18 +191,16 @@ export function DateRangePicker({ value, onChange, placeholder = "Any time", max
               "shrink-0 cursor-pointer rounded-md px-2.5 py-1.5 text-left text-xs whitespace-nowrap transition-colors hover:bg-[var(--bg-muted)] sm:mt-auto",
               !value.from ? "bg-[var(--bg-muted)] font-medium text-[var(--text)]" : "text-[var(--text-muted)] hover:text-[var(--text)]",
             )}
-          >
-            Any time
-          </button>
+          >{tr("Any time")}</button>
         </div>
 
         <div className="p-3">
           <div className="mb-2 flex items-center justify-between">
-            <Button size="icon-sm" variant="ghost" aria-label="Previous month" onClick={() => setMonth((m) => addMonths(m, -1))}>
+            <Button size="icon-sm" variant="ghost" aria-label={tr("Previous month")} onClick={() => setMonth((m) => addMonths(m, -1))}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <span className="font-display text-sm font-semibold" aria-live="polite">{monthLabel}</span>
-            <Button size="icon-sm" variant="ghost" aria-label="Next month" disabled={nextMonthDisabled} onClick={() => setMonth((m) => addMonths(m, 1))}>
+            <Button size="icon-sm" variant="ghost" aria-label={tr("Next month")} disabled={nextMonthDisabled} onClick={() => setMonth((m) => addMonths(m, 1))}>
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Boxes, Container, Cpu, HardDrive, Loader2, MemoryStick, Network, ShieldCheck, TriangleAlert } from "lucide-react"
 import { Meter } from "@/components/ui/meter"
 import { summarizeFleet, useFleetOverview, utilizationTone } from "@/lib/fleet"
@@ -58,19 +59,19 @@ export function FleetOverviewWidget() {
       })}
       <div className="rounded-md border border-[var(--border)] bg-[var(--bg-muted)]/60 px-3 py-2">
         <div className="flex items-center justify-between gap-2">
-          <p className="truncate text-[10px] text-[var(--text-muted)]">Alerts</p>
+          <p className="truncate text-[10px] text-[var(--text-muted)]">{tr("Alerts")}</p>
           <TriangleAlert className={cn("h-3.5 w-3.5 shrink-0", alertTotal > 0 ? "text-[var(--status-warn)]" : "text-[var(--status-ok)]")} />
         </div>
         <p className={cn("font-display text-xl font-semibold leading-tight tabular", t.alertsCritical > 0 ? "text-[var(--status-error)]" : alertTotal > 0 ? "text-[var(--status-warn)]" : "text-[var(--status-ok)]")}>{alertTotal}</p>
-        <p className="mt-0.5 text-[10px] text-[var(--text-faint)]">{t.alertsCritical} critical · {t.alertsWarning} warning</p>
+        <p className="mt-0.5 text-[10px] text-[var(--text-faint)]">{t.alertsCritical}{tr(" critical · ")}{t.alertsWarning}{tr(" warning")}</p>
       </div>
       <div className="rounded-md border border-[var(--border)] bg-[var(--bg-muted)]/60 px-3 py-2">
         <div className="flex items-center justify-between gap-2">
-          <p className="truncate text-[10px] text-[var(--text-muted)]">Workloads</p>
+          <p className="truncate text-[10px] text-[var(--text-muted)]">{tr("Workloads")}</p>
           <Boxes className="h-3.5 w-3.5 shrink-0 text-brand-500 opacity-80" />
         </div>
         <p className="font-display text-xl font-semibold leading-tight tabular">{t.running}</p>
-        <p className="mt-0.5 text-[10px] text-[var(--text-faint)]">{t.stopped} stopped · {t.templates} templates</p>
+        <p className="mt-0.5 text-[10px] text-[var(--text-faint)]">{t.stopped}{tr(" stopped · ")}{t.templates}{tr(" templates")}</p>
       </div>
     </div>
   )

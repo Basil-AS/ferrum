@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQueries } from "@tanstack/react-query"
 import { StatusDot } from "@/components/ui/status-dot"
 import { Timestamp } from "@/components/ui/timestamp"
@@ -46,7 +47,7 @@ export function ClusterActivityWidget({ settings }: { settings: WidgetSettings }
     .slice(0, 12)
 
   if (entries.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No recent cluster events.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No recent cluster events.")}</p>
   }
 
   return (

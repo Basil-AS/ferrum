@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { StatusDot } from "@/components/ui/status-dot"
 import { useFleetOverview, useScopedInventory } from "@/lib/fleet"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
@@ -15,7 +16,7 @@ export function ConnectionStatusWidget({ settings }: { settings: WidgetSettings 
   if (isError) return <WidgetError />
 
   if (!connections.length) {
-    return <p className="text-sm text-[var(--text-muted)]">No connections configured yet.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No connections configured yet.")}</p>
   }
 
   return (
@@ -31,9 +32,9 @@ export function ConnectionStatusWidget({ settings }: { settings: WidgetSettings 
             {c.online ? (
               <span className="flex shrink-0 items-center gap-2.5 text-xs text-[var(--text-muted)] tabular">
                 {ov?.latencyMs !== undefined && (
-                  <span data-tip="Round-trip time of the last fleet poll">{ov.latencyMs} ms</span>
+                  <span data-tip="Round-trip time of the last fleet poll">{ov.latencyMs}{tr(" ms")}</span>
                 )}
-                <span data-tip={ov?.checkedAt}>checked {ov ? formatRelativeTime(ov.checkedAt) : "—"}</span>
+                <span data-tip={ov?.checkedAt}>{tr("checked ")}{ov ? formatRelativeTime(ov.checkedAt) : "—"}</span>
               </span>
             ) : (
               <span className="min-w-0 truncate text-xs text-[var(--status-error)]" data-tip={c.errorDetail ?? c.error}>
