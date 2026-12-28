@@ -36,16 +36,17 @@ func ValidateProbes(probes []Probe) error {
 // WebRecord is intentionally incapable of specifying executable paths,
 // credentials, server-side URLs or local files.
 type WebRecord struct {
-	ID           string `json:"id,omitempty"`
-	Name         string `json:"name"`
-	ConnectionID string `json:"connectionId"`
-	GuestID      int    `json:"guestId"`
-	Link         string `json:"link"`
-	ProbeID      string `json:"probeId"`
+	Release      ReleaseSpec `json:"release"`
+	ID           string      `json:"id,omitempty"`
+	Name         string      `json:"name"`
+	ConnectionID string      `json:"connectionId"`
+	GuestID      int         `json:"guestId"`
+	Link         string      `json:"link"`
+	ProbeID      string      `json:"probeId"`
 }
 
 func (r WebRecord) Spec(probes []Probe, strict bool) (Spec, error) {
-	s := Spec{ID: r.ID, Name: strings.TrimSpace(r.Name), ConnectionID: r.ConnectionID, GuestID: r.GuestID, Link: r.Link, Managed: true, ProbeID: r.ProbeID}
+	s := Spec{Release: r.Release, ID: r.ID, Name: strings.TrimSpace(r.Name), ConnectionID: r.ConnectionID, GuestID: r.GuestID, Link: r.Link, Managed: true, ProbeID: r.ProbeID}
 	if !strings.HasPrefix(r.ID, "web-") || len(r.Link) > 2048 || len(r.ConnectionID) > 128 || len(r.ProbeID) > 64 || r.GuestID > 999999999 {
 		return s, errors.New("invalid catalog record")
 	}

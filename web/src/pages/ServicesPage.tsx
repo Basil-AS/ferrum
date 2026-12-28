@@ -56,6 +56,7 @@ export function ServicesPage() {
           return <Card key={row.id} className="min-w-0">
             <CardHeader><CardTitle className="break-all">{row.name}</CardTitle><ServiceBadges row={row} language={language} /></CardHeader>
             <CardContent className="space-y-3">
+              {row.release&&<div className="text-xs text-[var(--text-muted)] break-all">{row.release.provider} · {row.release.repository}{row.release.tag?":"+row.release.tag:""}</div>}
               <dl className="grid grid-cols-2 gap-3 text-sm">
                 <div><dt className="text-xs text-[var(--text-muted)]">{t.installed}</dt><dd className="break-all font-mono">{row.installed ?? "—"}</dd></div>
                 <div><dt className="text-xs text-[var(--text-muted)]">{t.latest}</dt><dd className="break-all font-mono">{row.latest ?? "—"}</dd></div>
