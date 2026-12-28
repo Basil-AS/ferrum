@@ -34,8 +34,8 @@ export function NodeCompositionWidget({ settings }: { settings: WidgetSettings }
       <StackedBarChart
         data={rows}
         series={[
-          { key: "qemu", label: "VMs", color: "var(--chart-1)" },
-          { key: "lxc", label: "Containers", color: "var(--chart-2)" },
+          { key: "qemu", label: tr("VMs"), color: "var(--chart-1)" },
+          { key: "lxc", label: tr("Containers"), color: "var(--chart-2)" },
         ]}
         height={Math.max(110, rows.length * 26)}
         showLegend

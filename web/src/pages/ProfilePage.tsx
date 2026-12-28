@@ -28,37 +28,37 @@ interface PersonalPreferences {
 }
 
 const LANDING_PAGES = [
-  { value: "/", label: "Fleet Overview" },
-  { value: "/dashboard", label: "Custom Dashboard" },
-  { value: "/inventory", label: "Inventory" },
-  { value: "/topology", label: "Topology" },
-  { value: "/storage", label: "Storage" },
-  { value: "/pools", label: "Resource Pools" },
-  { value: "/ha", label: "High Availability" },
-  { value: "/backups", label: "Backups" },
-  { value: "/firewall", label: "Firewall" },
-  { value: "/alerts", label: "Alerts" },
-  { value: "/tasks", label: "Task Center" },
+  { value: "/", label: tr("Fleet Overview") },
+  { value: "/dashboard", label: tr("Custom Dashboard") },
+  { value: "/inventory", label: tr("Inventory") },
+  { value: "/topology", label: tr("Topology") },
+  { value: "/storage", label: tr("Storage") },
+  { value: "/pools", label: tr("Resource Pools") },
+  { value: "/ha", label: tr("High Availability") },
+  { value: "/backups", label: tr("Backups") },
+  { value: "/firewall", label: tr("Firewall") },
+  { value: "/alerts", label: tr("Alerts") },
+  { value: "/tasks", label: tr("Task Center") },
   // Kept in sync with Settings' new-account defaults (DefaultPreferencesCard).
-  { value: "/ai-assistant", label: "AI Assistant" },
+  { value: "/ai-assistant", label: tr("AI Assistant") },
 ]
 
 // Admin-only destinations — an admin who lives in the audit log or webhooks
 // couldn't previously land there. Non-admins never see these (the routes
 // themselves redirect non-admins).
 const ADMIN_LANDING_PAGES = [
-  { value: "/connections", label: "Connections" },
-  { value: "/users", label: "Users" },
-  { value: "/webhooks", label: "Webhooks" },
-  { value: "/audit", label: "Audit Log" },
-  { value: "/settings", label: "Settings" },
+  { value: "/connections", label: tr("Connections") },
+  { value: "/users", label: tr("Users") },
+  { value: "/webhooks", label: tr("Webhooks") },
+  { value: "/audit", label: tr("Audit Log") },
+  { value: "/settings", label: tr("Settings") },
 ]
 
 function landingPages(user: User | null) {
   return [
     ...LANDING_PAGES,
-    ...(isAllowed(user, "manager") ? [{ value: "/cluster", label: "Cluster & SDN" }] : []),
-    ...(isAllowed(user, "operator") ? [{ value: "/bulk-operations", label: "Bulk Operations" }] : []),
+    ...(isAllowed(user, "manager") ? [{ value: "/cluster", label: tr("Cluster & SDN") }] : []),
+    ...(isAllowed(user, "operator") ? [{ value: "/bulk-operations", label: tr("Bulk Operations") }] : []),
     ...(user?.isAdmin ? ADMIN_LANDING_PAGES : []),
   ]
 }

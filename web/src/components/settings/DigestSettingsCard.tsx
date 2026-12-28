@@ -1,4 +1,4 @@
-import { t as tr } from "@/lib/i18n"
+import { formatLocale, t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -23,9 +23,9 @@ interface DigestSettings {
 }
 
 const INTERVAL_OPTIONS = [
-  { value: "24", label: "Daily" },
-  { value: "168", label: "Weekly" },
-  { value: "720", label: "Monthly" },
+  { value: "24", label: tr("Daily") },
+  { value: "168", label: tr("Weekly") },
+  { value: "720", label: tr("Monthly") },
 ]
 
 /**
@@ -108,7 +108,7 @@ function DigestForm({ initial }: { initial: DigestSettings }) {
         <div>
           <p className="text-sm font-medium">{tr("Send digest")}</p>
           <p className="text-xs text-[var(--text-muted)]">
-            {initial.lastSentAt ? `Last sent ${new Date(initial.lastSentAt).toLocaleString()}` : "Never sent yet."}
+            {initial.lastSentAt ? `Last sent ${new Date(initial.lastSentAt).toLocaleString(formatLocale())}` : "Never sent yet."}
           </p>
         </div>
         <Switch aria-label={tr("Send digest")} checked={enabled} onCheckedChange={setEnabled} />

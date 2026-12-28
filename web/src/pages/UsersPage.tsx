@@ -1,4 +1,4 @@
-import { t as tr } from "@/lib/i18n"
+import { formatLocale, t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { Pencil, Plus, ShieldOff, Trash2, Users } from "lucide-react"
@@ -172,7 +172,7 @@ export function UsersPage() {
     () => [
       {
         accessorKey: "username",
-        header: "User",
+        header: tr("User"),
         cell: (c) => (
           <div>
             <p className="font-medium">{c.row.original.username}</p>
@@ -182,7 +182,7 @@ export function UsersPage() {
       },
       {
         id: "roles",
-        header: "Access",
+        header: tr("Access"),
         cell: (c) => (
           <div className="flex flex-wrap gap-1">
             {c.row.original.isAdmin && <Badge variant="brand">{tr("Admin")}</Badge>}
@@ -193,9 +193,9 @@ export function UsersPage() {
       },
       {
         accessorKey: "createdAt",
-        header: "Created",
+        header: tr("Created"),
         meta: { hideBelowMd: true },
-        cell: (c) => <span className="text-xs text-[var(--text-muted)] tabular">{new Date(c.getValue<string>()).toLocaleDateString()}</span>,
+        cell: (c) => <span className="text-xs text-[var(--text-muted)] tabular">{new Date(c.getValue<string>()).toLocaleDateString(formatLocale())}</span>,
       },
       {
         id: "actions",

@@ -1,4 +1,4 @@
-import { t as tr } from "@/lib/i18n"
+import { formatLocale, t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { CheckCircle2, Loader2, ScrollText, Square, Terminal, XCircle } from "lucide-react"
@@ -149,19 +149,19 @@ export function TasksPage() {
     () => [
       {
         accessorKey: "starttime",
-        header: "When",
+        header: tr("When"),
         cell: (c) => (
           <div className="min-w-0 whitespace-nowrap">
-            <p className="text-xs font-medium tabular">{new Date(c.getValue<number>() * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</p>
-            <p className="text-[10px] text-[var(--text-muted)] tabular">{new Date(c.getValue<number>() * 1000).toLocaleDateString([], { month: "short", day: "numeric" })}</p>
+            <p className="text-xs font-medium tabular">{new Date(c.getValue<number>() * 1000).toLocaleTimeString(formatLocale(), { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</p>
+            <p className="text-[10px] text-[var(--text-muted)] tabular">{new Date(c.getValue<number>() * 1000).toLocaleDateString(formatLocale(), { month: "short", day: "numeric" })}</p>
           </div>
         ),
       },
-      { accessorKey: "connName", header: "Cluster", cell: (c) => <span className="block max-w-36 truncate text-xs font-medium" data-tip={c.getValue<string>()}>{c.getValue<string>()}</span> },
-      { accessorKey: "node", header: "Node", cell: (c) => <span className="block max-w-28 truncate font-mono text-xs" data-tip={c.getValue<string>()}>{c.getValue<string>()}</span> },
+      { accessorKey: "connName", header: tr("Cluster"), cell: (c) => <span className="block max-w-36 truncate text-xs font-medium" data-tip={c.getValue<string>()}>{c.getValue<string>()}</span> },
+      { accessorKey: "node", header: tr("Node"), cell: (c) => <span className="block max-w-28 truncate font-mono text-xs" data-tip={c.getValue<string>()}>{c.getValue<string>()}</span> },
       {
         accessorKey: "type",
-        header: "Task",
+        header: tr("Task"),
         cell: (c) => {
           const vmid = guestVmid(c.row.original)
           const label = <span className="block max-w-40 truncate text-xs" data-tip={c.getValue<string>()}>{taskLabel(c.row.original)}</span>
@@ -176,16 +176,16 @@ export function TasksPage() {
           )
         },
       },
-      { accessorKey: "user", header: "User", meta: { hideBelowMd: true }, cell: (c) => <span className="block max-w-32 truncate font-mono text-xs text-[var(--text-muted)]" data-tip={c.getValue<string>()}>{c.getValue<string>()}</span> },
+      { accessorKey: "user", header: tr("User"), meta: { hideBelowMd: true }, cell: (c) => <span className="block max-w-32 truncate font-mono text-xs text-[var(--text-muted)]" data-tip={c.getValue<string>()}>{c.getValue<string>()}</span> },
       {
         id: "duration",
-        header: "Duration",
+        header: tr("Duration"),
         meta: { hideBelowMd: true },
         cell: (c) => <span className="whitespace-nowrap font-mono text-xs text-[var(--text-muted)] tabular">{duration(c.row.original)}</span>,
       },
       {
         accessorKey: "status",
-        header: "Status",
+        header: tr("Status"),
         cell: (c) => {
           const raw = c.getValue<string>() || ""
           const failed = isFailed(c.row.original)
@@ -287,9 +287,9 @@ export function TasksPage() {
                 />
                 <MultiSelect
                   options={[
-                    { value: "running", label: "Running" },
-                    { value: "ok", label: "Finished OK" },
-                    { value: "failed", label: "Failed" },
+                    { value: "running", label: tr("Running") },
+                    { value: "ok", label: tr("Finished OK") },
+                    { value: "failed", label: tr("Failed") },
                   ]}
                   selected={statusFilter}
                   onChange={setStatusFilter}

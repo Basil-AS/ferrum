@@ -189,23 +189,23 @@ export function StoragePage() {
 
   const columns = useMemo<ColumnDef<ClusterResource & { connName: string }>[]>(
     () => [
-      { accessorKey: "storage", header: "Pool", cell: (c) => <span className="font-medium">{c.getValue<string>() ?? c.row.original.name}</span> },
-      { accessorKey: "connName", header: "Connection", meta: { hideBelowMd: true } },
-      { accessorKey: "node", header: "Node" },
+      { accessorKey: "storage", header: tr("Pool"), cell: (c) => <span className="font-medium">{c.getValue<string>() ?? c.row.original.name}</span> },
+      { accessorKey: "connName", header: tr("Connection"), meta: { hideBelowMd: true } },
+      { accessorKey: "node", header: tr("Node") },
       {
         accessorKey: "plugintype",
-        header: "Type",
+        header: tr("Type"),
         meta: { hideBelowMd: true },
         cell: (c) => (c.getValue<string>() ? <Badge>{c.getValue<string>()}</Badge> : <span className="text-[var(--text-muted)]">-</span>),
       },
       {
         accessorKey: "shared",
-        header: "Shared",
+        header: tr("Shared"),
         cell: (c) => (c.getValue<number>() ? <Badge variant="ok">{tr("Shared")}</Badge> : <span className="text-xs text-[var(--text-muted)]">{tr("Local")}</span>),
       },
       {
         id: "usage",
-        header: "Usage",
+        header: tr("Usage"),
         cell: (c) => {
           const p = c.row.original
           const pct = p.maxdisk ? Math.min(100, ((p.disk ?? 0) / p.maxdisk) * 100) : 0

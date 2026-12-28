@@ -1,4 +1,4 @@
-import { t as tr } from "@/lib/i18n"
+import { formatLocale, t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Play, RotateCw, ShieldCheck, Square, Trash2, Upload } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
@@ -223,7 +223,7 @@ export function NodeSystemPanel({ connId, node }: NodeSystemPanelProps) {
             <Skeleton className="h-16" />
           ) : (
             <>
-              <p className="text-xs text-[var(--text-muted)]">{tr("Node clock: ")}{timeQuery.data ? new Date(timeQuery.data.localtime * 1000).toLocaleString() : "-"}
+              <p className="text-xs text-[var(--text-muted)]">{tr("Node clock: ")}{timeQuery.data ? new Date(timeQuery.data.localtime * 1000).toLocaleString(formatLocale()) : "-"}
               </p>
               <div className="space-y-1.5">
                 <Label>{tr("Timezone (e.g. UTC, America/New_York)")}</Label>
@@ -305,7 +305,7 @@ export function NodeSystemPanel({ connId, node }: NodeSystemPanelProps) {
                     // the panel re-renders on every certificates refetch, so a
                     // mounted badge never needs to re-evaluate on a timer.
                     // eslint-disable-next-line react/purity
-                    <Badge variant={c.notafter * 1000 < Date.now() ? "error" : "default"}>{tr("Expires ")}{new Date(c.notafter * 1000).toLocaleDateString()}
+                    <Badge variant={c.notafter * 1000 < Date.now() ? "error" : "default"}>{tr("Expires ")}{new Date(c.notafter * 1000).toLocaleDateString(formatLocale())}
                     </Badge>
                   )}
                 </div>

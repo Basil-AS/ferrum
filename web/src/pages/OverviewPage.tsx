@@ -158,7 +158,7 @@ export function OverviewPage() {
     const total = entries.reduce((s, [, v]) => s + v, 0)
     const segments = entries.slice(0, 4).map(([label, value], i) => ({ label, value, color: CHART_COLORS[i % CHART_COLORS.length] }))
     const rest = entries.slice(4).reduce((s, [, v]) => s + v, 0)
-    if (rest > 0) segments.push({ label: "other", value: rest, color: "var(--text-faint)" })
+    if (rest > 0) segments.push({ label: tr("other"), value: rest, color: "var(--text-faint)" })
     return { segments, total }
   }, [totals.online])
 
@@ -548,8 +548,8 @@ export function OverviewPage() {
                 <SplitMeter
                   total={guestsTotal}
                   segments={[
-                    { label: "running", value: totals.running, color: "var(--status-ok)" },
-                    { label: "stopped", value: totals.stopped, color: "var(--status-error)" },
+                    { label: tr("running"), value: totals.running, color: "var(--status-ok)" },
+                    { label: tr("stopped"), value: totals.stopped, color: "var(--status-error)" },
                   ]}
                 />
                 <p className="mt-1.5 flex flex-wrap gap-x-3 text-[10px] text-[var(--text-muted)]">

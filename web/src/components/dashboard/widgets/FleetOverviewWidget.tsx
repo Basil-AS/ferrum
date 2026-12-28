@@ -15,16 +15,16 @@ export function FleetOverviewWidget() {
   const t = summarizeFleet(overview)
 
   const primary = [
-    { label: "Proxmox servers", value: `${t.serversOnline}`, sub: `of ${t.serversTotal}`, icon: Network, tone: t.offline.length > 0 ? "warn" : "ok" },
-    { label: "Nodes online", value: `${t.nodesOnline}`, sub: `of ${t.nodesTotal}`, icon: ShieldCheck, tone: t.nodesOnline < t.nodesTotal ? "warn" : "ok" },
-    { label: "Virtual machines", value: `${t.vms}`, sub: `${t.vmsRunning} running`, icon: Boxes, tone: "default" },
-    { label: "Containers", value: `${t.lxcs}`, sub: `${t.lxcsRunning} running`, icon: Container, tone: "default" },
+    { label: tr("Proxmox servers"), value: `${t.serversOnline}`, sub: `of ${t.serversTotal}`, icon: Network, tone: t.offline.length > 0 ? "warn" : "ok" },
+    { label: tr("Nodes online"), value: `${t.nodesOnline}`, sub: `of ${t.nodesTotal}`, icon: ShieldCheck, tone: t.nodesOnline < t.nodesTotal ? "warn" : "ok" },
+    { label: tr("Virtual machines"), value: `${t.vms}`, sub: `${t.vmsRunning} running`, icon: Boxes, tone: "default" },
+    { label: tr("Containers"), value: `${t.lxcs}`, sub: `${t.lxcsRunning} running`, icon: Container, tone: "default" },
   ] as const
 
   const meters = [
-    { label: "CPU", pct: t.cpuPct, value: formatPercentFine(t.cpuPct), sub: `${t.cores} cores`, icon: Cpu },
-    { label: "Memory", pct: t.memPct, value: formatPercentFine(t.memPct), sub: `${formatBytes(t.memUsed)} / ${formatBytes(t.memTotal)}`, icon: MemoryStick },
-    { label: "Storage", pct: t.stoPct, value: formatPercentFine(t.stoPct), sub: `${formatBytes(t.stoUsed)} / ${formatBytes(t.stoTotal)}`, icon: HardDrive },
+    { label: tr("CPU"), pct: t.cpuPct, value: formatPercentFine(t.cpuPct), sub: `${t.cores} cores`, icon: Cpu },
+    { label: tr("Memory"), pct: t.memPct, value: formatPercentFine(t.memPct), sub: `${formatBytes(t.memUsed)} / ${formatBytes(t.memTotal)}`, icon: MemoryStick },
+    { label: tr("Storage"), pct: t.stoPct, value: formatPercentFine(t.stoPct), sub: `${formatBytes(t.stoUsed)} / ${formatBytes(t.stoTotal)}`, icon: HardDrive },
   ]
 
   const alertTotal = t.alertsCritical + t.alertsWarning

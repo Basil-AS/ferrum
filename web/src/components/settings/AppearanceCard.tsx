@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils"
  */
 
 const OPTIONS: { value: ThemePreference; label: string; hint: string; icon: typeof Sun }[] = [
-  { value: "light", label: "Light", hint: "Bright surfaces, for well-lit rooms", icon: Sun },
-  { value: "dark", label: "Dark", hint: "The control-room look", icon: Moon },
-  { value: "system", label: "System", hint: "Follow your OS setting automatically", icon: Monitor },
+  { value: "light", label: tr("Light"), hint: "Bright surfaces, for well-lit rooms", icon: Sun },
+  { value: "dark", label: tr("Dark"), hint: "The control-room look", icon: Moon },
+  { value: "system", label: tr("System"), hint: "Follow your OS setting automatically", icon: Monitor },
 ]
 
 function ThemePreview({ variant, active }: { variant: ThemePreference; active: boolean }) {
@@ -49,18 +49,18 @@ function ThemePreview({ variant, active }: { variant: ThemePreference; active: b
 }
 
 const LOOKS: { value: Look; label: string; hint: string }[] = [
-  { value: "enterprise", label: "Enterprise", hint: "Clean SaaS dashboard — restrained neutrals, soft shadows, one accent" },
-  { value: "proxmox", label: "Proxmox-native", hint: "Utilitarian and dense — plain system font, flat bordered panels" },
-  { value: "terminal", label: "Terminal", hint: "Quiet and dark — the whole UI in monospace, no display face" },
-  { value: "glassFlightDeck", label: "Glass Flight Deck", hint: "Aviation instrument panel — caution colors, condensed caps, corner brackets" },
-  { value: "midnight", label: "Midnight", hint: "Modern dev-tool dark — cool slate ground, soft glow, comfortable rounded" },
-  { value: "paper", label: "Paper", hint: "Ultra-minimal and warm — off-white ground, zero shadow, hairline borders" },
-  { value: "glassmorphism", label: "Glassmorphism", hint: "Frosted layered panels — translucent surfaces, blur, soft gradient glow" },
-  { value: "neumorphism", label: "Neumorphism", hint: "Soft extruded surfaces — tactile dual shadows, no hard borders" },
-  { value: "brutalist", label: "Brutalist", hint: "Raw and high-contrast — thick borders, hard offset shadows, zero radius" },
+  { value: "enterprise", label: tr("Enterprise"), hint: "Clean SaaS dashboard — restrained neutrals, soft shadows, one accent" },
+  { value: "proxmox", label: tr("Proxmox-native"), hint: "Utilitarian and dense — plain system font, flat bordered panels" },
+  { value: "terminal", label: tr("Terminal"), hint: "Quiet and dark — the whole UI in monospace, no display face" },
+  { value: "glassFlightDeck", label: tr("Glass Flight Deck"), hint: "Aviation instrument panel — caution colors, condensed caps, corner brackets" },
+  { value: "midnight", label: tr("Midnight"), hint: "Modern dev-tool dark — cool slate ground, soft glow, comfortable rounded" },
+  { value: "paper", label: tr("Paper"), hint: "Ultra-minimal and warm — off-white ground, zero shadow, hairline borders" },
+  { value: "glassmorphism", label: tr("Glassmorphism"), hint: "Frosted layered panels — translucent surfaces, blur, soft gradient glow" },
+  { value: "neumorphism", label: tr("Neumorphism"), hint: "Soft extruded surfaces — tactile dual shadows, no hard borders" },
+  { value: "brutalist", label: tr("Brutalist"), hint: "Raw and high-contrast — thick borders, hard offset shadows, zero radius" },
   { value: "solarized", label: "Solarized", hint: "The classic low-contrast editor palette — warm paper light, deep teal dark" },
-  { value: "highContrast", label: "High Contrast", hint: "Accessibility-first — pure black/white, thick hairlines, AAA-tuned status colors" },
-  { value: "aurora", label: "Aurora", hint: "Vivid and dark — neon cyan/violet glow standing in for shadow" },
+  { value: "highContrast", label: tr("High Contrast"), hint: "Accessibility-first — pure black/white, thick hairlines, AAA-tuned status colors" },
+  { value: "aurora", label: tr("Aurora"), hint: "Vivid and dark — neon cyan/violet glow standing in for shadow" },
 ]
 
 /** A real, live mockup, not a static illustration: scoping [data-look] to
@@ -92,19 +92,19 @@ function LookPreview({ variant, dark }: { variant: Look; dark: boolean }) {
 }
 
 const DENSITIES: { value: Density; label: string; hint: string; icon: typeof Rows3 }[] = [
-  { value: "comfortable", label: "Comfortable", hint: "Roomier rows — the default", icon: LayoutList },
-  { value: "compact", label: "Compact", hint: "Tighter rows across every table and list — more on screen at once", icon: Rows3 },
+  { value: "comfortable", label: tr("Comfortable"), hint: "Roomier rows — the default", icon: LayoutList },
+  { value: "compact", label: tr("Compact"), hint: "Tighter rows across every table and list — more on screen at once", icon: Rows3 },
 ]
 
 const ACCENTS: { value: Accent; label: string; swatch: string }[] = [
-  { value: "oxide", label: "Oxide", swatch: "#bd5a2c" },
-  { value: "azure", label: "Azure", swatch: "#3568b8" },
-  { value: "verdant", label: "Verdant", swatch: "#268a64" },
-  { value: "violet", label: "Violet", swatch: "#6a3fb0" },
-  { value: "slate", label: "Slate", swatch: "#5c6e82" },
-  { value: "amber", label: "Amber", swatch: "#ad741c" },
-  { value: "rose", label: "Rose", swatch: "#b23568" },
-  { value: "teal", label: "Teal", swatch: "#16847f" },
+  { value: "oxide", label: tr("Oxide"), swatch: "#bd5a2c" },
+  { value: "azure", label: tr("Azure"), swatch: "#3568b8" },
+  { value: "verdant", label: tr("Verdant"), swatch: "#268a64" },
+  { value: "violet", label: tr("Violet"), swatch: "#6a3fb0" },
+  { value: "slate", label: tr("Slate"), swatch: "#5c6e82" },
+  { value: "amber", label: tr("Amber"), swatch: "#ad741c" },
+  { value: "rose", label: tr("Rose"), swatch: "#b23568" },
+  { value: "teal", label: tr("Teal"), swatch: "#16847f" },
 ]
 
 export function AppearanceCard() {

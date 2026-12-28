@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest"
-import { locale, localeKey, setLocale, t } from "./index"
+import { formatLocale, locale, localeKey, setLocale, t } from "./index"
 
 afterEach(() => localStorage.clear())
 
@@ -17,6 +17,7 @@ describe("interface language", () => {
   it("persists a valid preference and synchronizes the service catalog", () => {
     expect(setLocale("ru")).toBe(true)
     expect(locale()).toBe("ru")
+    expect(formatLocale()).toBe("ru-RU")
     expect(localStorage.getItem("ferrum:services-language")).toBe("ru")
     expect(setLocale("en")).toBe(true)
     expect(locale()).toBe("en")

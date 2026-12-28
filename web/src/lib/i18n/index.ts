@@ -11,6 +11,13 @@ export function locale(): Locale {
   return typeof navigator !== "undefined" && /^ru(?:-|$)/i.test(navigator.language) ? "ru" : "en"
 }
 
+export function formatLocale(): string {
+  if (locale() === "ru") return "ru-RU"
+  return typeof navigator !== "undefined" && /^en(?:-|$)/i.test(navigator.language)
+    ? navigator.language
+    : "en-US"
+}
+
 export function setLocale(value: Locale): boolean {
   if (value !== "en" && value !== "ru") return false
   try {

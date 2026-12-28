@@ -417,9 +417,9 @@ export function InventoryPage() {
         />
         <MultiSelect
           options={[
-            { value: "running", label: "Running" },
-            { value: "stopped", label: "Stopped" },
-            { value: "paused", label: "Paused" },
+            { value: "running", label: tr("Running") },
+            { value: "stopped", label: tr("Stopped") },
+            { value: "paused", label: tr("Paused") },
           ]}
           selected={statusTypes}
           onChange={setStatusTypes}
@@ -429,8 +429,8 @@ export function InventoryPage() {
         />
         <MultiSelect
           options={[
-            { value: "qemu", label: "VMs" },
-            { value: "lxc", label: "Containers" },
+            { value: "qemu", label: tr("VMs") },
+            { value: "lxc", label: tr("Containers") },
           ]}
           selected={guestTypes}
           onChange={setGuestTypes}

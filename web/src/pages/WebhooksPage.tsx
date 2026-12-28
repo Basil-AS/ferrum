@@ -45,13 +45,13 @@ interface WebhookDelivery {
 }
 
 const EVENT_TYPES = [
-  { value: "alert.triggered", label: "Alert triggered" },
-  { value: "alert.resolved", label: "Alert resolved" },
-  { value: "connection.up", label: "Connection reachable" },
-  { value: "connection.down", label: "Connection unreachable" },
-  { value: "guest.power_changed", label: "Guest power state changed" },
-  { value: "task.completed", label: "Task completed" },
-  { value: "ha.status_changed", label: "HA status changed" },
+  { value: "alert.triggered", label: tr("Alert triggered") },
+  { value: "alert.resolved", label: tr("Alert resolved") },
+  { value: "connection.up", label: tr("Connection reachable") },
+  { value: "connection.down", label: tr("Connection unreachable") },
+  { value: "guest.power_changed", label: tr("Guest power state changed") },
+  { value: "task.completed", label: tr("Task completed") },
+  { value: "ha.status_changed", label: tr("HA status changed") },
 ]
 
 interface FormState {

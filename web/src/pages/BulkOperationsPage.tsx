@@ -31,15 +31,15 @@ interface BulkActionResult extends BulkTarget {
 }
 
 const ACTIONS = [
-  { value: "start", label: "Start" },
-  { value: "stop", label: "Stop" },
-  { value: "shutdown", label: "Shutdown" },
-  { value: "reboot", label: "Reboot" },
-  { value: "suspend", label: "Suspend" },
-  { value: "resume", label: "Resume" },
-  { value: "snapshot", label: "Create snapshot" },
-  { value: "tag", label: "Replace tags" },
-  { value: "delete", label: "Delete" },
+  { value: "start", label: tr("Start") },
+  { value: "stop", label: tr("Stop") },
+  { value: "shutdown", label: tr("Shutdown") },
+  { value: "reboot", label: tr("Reboot") },
+  { value: "suspend", label: tr("Suspend") },
+  { value: "resume", label: tr("Resume") },
+  { value: "snapshot", label: tr("Create snapshot") },
+  { value: "tag", label: tr("Replace tags") },
+  { value: "delete", label: tr("Delete") },
 ] as const
 type BulkAction = (typeof ACTIONS)[number]["value"]
 
@@ -226,7 +226,7 @@ export function BulkOperationsPage() {
     () => [
       {
         id: "guest",
-        header: "Guest",
+        header: tr("Guest"),
         accessorFn: (r) => `${r.guest.name || `#${r.guest.vmid}`} ${r.guest.tags ?? ""}`,
         cell: (c) => (
           <span className="flex items-center gap-2">
@@ -243,19 +243,19 @@ export function BulkOperationsPage() {
       },
       {
         id: "node",
-        header: "Node",
+        header: tr("Node"),
         accessorFn: (r) => r.guest.node,
         cell: (c) => <span className="text-[var(--text-muted)]">{c.getValue<string>()}</span>,
       },
       {
         id: "connection",
-        header: "Connection",
+        header: tr("Connection"),
         accessorFn: (r) => r.connName,
         cell: (c) => <span className="text-[var(--text-muted)]">{c.getValue<string>()}</span>,
       },
       {
         id: "status",
-        header: "Status",
+        header: tr("Status"),
         accessorFn: (r) => r.guest.status ?? "",
         // Shown but not searched, so the search matches exactly what the old
         // ad-hoc filter matched.
@@ -264,7 +264,7 @@ export function BulkOperationsPage() {
       },
       {
         id: "result",
-        header: "Result",
+        header: tr("Result"),
         enableSorting: false,
         cell: (c) => {
           const r = c.row.original

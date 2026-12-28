@@ -1,4 +1,4 @@
-import { t as tr } from "@/lib/i18n"
+import { formatLocale, t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { AlertTriangle, BellOff, ChartPie, ChevronDown, Pencil, Plus, ShieldAlert, Trash2, WifiOff } from "lucide-react"
@@ -238,23 +238,23 @@ export function AlertsPage() {
     () => [
       {
         accessorKey: "severity",
-        header: "Severity",
+        header: tr("Severity"),
         cell: (c) => <Badge variant={c.getValue<string>() === "critical" ? "error" : "warn"}>{c.getValue<string>()}</Badge>,
       },
       {
         accessorKey: "resourceName",
-        header: "Resource",
+        header: tr("Resource"),
         cell: (c) => (
           <Link to={alertUrl(c.row.original)} className="underline-offset-2 hover:underline" data-tip="Open this resource">
             {c.getValue<string>()}
           </Link>
         ),
       },
-      { accessorKey: "connectionName", header: "Connection", meta: { hideBelowMd: true } },
-      { accessorKey: "metric", header: "Metric", cell: (c) => ALERT_METRIC_LABELS[c.getValue<string>()] ?? c.getValue<string>() },
+      { accessorKey: "connectionName", header: tr("Connection"), meta: { hideBelowMd: true } },
+      { accessorKey: "metric", header: tr("Metric"), cell: (c) => ALERT_METRIC_LABELS[c.getValue<string>()] ?? c.getValue<string>() },
       {
         id: "value",
-        header: "Value",
+        header: tr("Value"),
         meta: { hideBelowMd: true },
         cell: (c) => (
           <span className="font-mono text-xs whitespace-nowrap tabular">
@@ -264,7 +264,7 @@ export function AlertsPage() {
       },
       {
         accessorKey: "triggeredAt",
-        header: "Triggered",
+        header: tr("Triggered"),
         cell: (c) => <Timestamp iso={c.getValue<string>()} className="text-xs text-[var(--text-muted)]" />,
       },
       {
@@ -310,21 +310,21 @@ export function AlertsPage() {
     () => [
       {
         accessorKey: "severity",
-        header: "Severity",
+        header: tr("Severity"),
         cell: (c) => <Badge variant={c.getValue<string>() === "critical" ? "error" : "warn"}>{c.getValue<string>()}</Badge>,
       },
-      { accessorKey: "resourceName", header: "Resource" },
-      { accessorKey: "connectionName", header: "Connection", meta: { hideBelowMd: true } },
-      { accessorKey: "metric", header: "Metric", cell: (c) => ALERT_METRIC_LABELS[c.getValue<string>()] ?? c.getValue<string>() },
+      { accessorKey: "resourceName", header: tr("Resource") },
+      { accessorKey: "connectionName", header: tr("Connection"), meta: { hideBelowMd: true } },
+      { accessorKey: "metric", header: tr("Metric"), cell: (c) => ALERT_METRIC_LABELS[c.getValue<string>()] ?? c.getValue<string>() },
       {
         accessorKey: "silencedUntil",
-        header: "Returns",
+        header: tr("Returns"),
         cell: (c) => {
           const until = c.getValue<string | undefined>()
           const left = until ? formatTimeLeft(until) : ""
           if (!until) return <span className="text-xs text-[var(--text-muted)]">{tr("When un-silenced or resolved")}</span>
           return (
-            <span className="text-xs tabular" data-tip={new Date(until).toLocaleString()}>
+            <span className="text-xs tabular" data-tip={new Date(until).toLocaleString(formatLocale())}>
               {left ? `in ${left}` : "any moment"}
             </span>
           )
@@ -352,27 +352,27 @@ export function AlertsPage() {
 
   const ruleColumns = useMemo<ColumnDef<AlertRule>[]>(
     () => [
-      { accessorKey: "name", header: "Name" },
-      { accessorKey: "metric", header: "Metric", cell: (c) => ALERT_METRIC_LABELS[c.getValue<string>()] ?? c.getValue<string>() },
+      { accessorKey: "name", header: tr("Name") },
+      { accessorKey: "metric", header: tr("Metric"), cell: (c) => ALERT_METRIC_LABELS[c.getValue<string>()] ?? c.getValue<string>() },
       {
         accessorKey: "threshold",
-        header: "Threshold",
+        header: tr("Threshold"),
         cell: (c) => <span className="tabular">{c.row.original.metric === "guest_stopped" ? "—" : `${c.getValue<number>()}%`}</span>,
       },
       {
         accessorKey: "durationMinutes",
-        header: "Fires",
+        header: tr("Fires"),
         meta: { hideBelowMd: true },
         cell: (c) => <span className="text-[var(--text-muted)]">{ruleDurationLabel(c.getValue<number | undefined>() ?? 0)}</span>,
       },
       {
         accessorKey: "severity",
-        header: "Severity",
+        header: tr("Severity"),
         cell: (c) => <Badge variant={c.getValue<string>() === "critical" ? "error" : "warn"}>{c.getValue<string>()}</Badge>,
       },
       {
         id: "scope",
-        header: "Scope",
+        header: tr("Scope"),
         meta: { hideBelowMd: true },
         cell: (c) => {
           const id = c.row.original.connectionId

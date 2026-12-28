@@ -283,7 +283,7 @@ function ContentTab({ connId, store, canManage }: { connId: string; store: strin
     const cols: ColumnDef<PBSBackupGroup>[] = [
       {
         id: "group",
-        header: "Group",
+        header: tr("Group"),
         cell: (c) => (
           <span className="flex items-center gap-2 font-mono text-xs">
             <Badge variant="outline">{c.row.original["backup-type"]}</Badge>
@@ -293,12 +293,12 @@ function ContentTab({ connId, store, canManage }: { connId: string; store: strin
       },
       {
         accessorKey: "backup-count",
-        header: "Snapshots",
+        header: tr("Snapshots"),
         cell: (c) => <span className="tabular">{c.getValue<number>() ?? "—"}</span>,
       },
       {
         accessorKey: "last-backup",
-        header: "Last backup",
+        header: tr("Last backup"),
         meta: { hideBelowMd: true },
         cell: (c) => {
           const t = c.getValue<number | undefined>()
@@ -307,7 +307,7 @@ function ContentTab({ connId, store, canManage }: { connId: string; store: strin
       },
       {
         accessorKey: "comment",
-        header: "Comment",
+        header: tr("Comment"),
         meta: { hideBelowMd: true },
         cell: (c) => (
           <span className="block max-w-48 truncate text-[var(--text-muted)]" data-tip={c.getValue<string>()}>
@@ -562,7 +562,7 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
     const cols: ColumnDef<PBSSyncJob>[] = [
       {
         accessorKey: "id",
-        header: "Job",
+        header: tr("Job"),
         cell: (c) => (
           <div className="min-w-0">
             <p className="font-medium">{c.getValue<string>()}</p>
@@ -572,7 +572,7 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
       },
       {
         id: "source",
-        header: "Source",
+        header: tr("Source"),
         meta: { hideBelowMd: true },
         cell: (c) => {
           const j = c.row.original
@@ -586,7 +586,7 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
       },
       {
         accessorKey: "schedule",
-        header: "Schedule",
+        header: tr("Schedule"),
         cell: (c) => <span className="font-mono text-xs tabular">{c.getValue<string>() || "—"}</span>,
       },
     ]
@@ -617,7 +617,7 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
     const cols: ColumnDef<PBSVerifyJob>[] = [
       {
         accessorKey: "id",
-        header: "Job",
+        header: tr("Job"),
         cell: (c) => (
           <div className="min-w-0">
             <p className="font-medium">{c.getValue<string>()}</p>
@@ -627,7 +627,7 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
       },
       {
         accessorKey: "schedule",
-        header: "Schedule",
+        header: tr("Schedule"),
         cell: (c) => <span className="font-mono text-xs tabular">{c.getValue<string>() || "—"}</span>,
       },
     ]

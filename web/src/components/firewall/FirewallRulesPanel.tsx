@@ -104,10 +104,10 @@ export function FirewallRulesPanel({ basePath, queryKey }: { basePath: string; q
   const columns = useMemo<ColumnDef<FirewallRule>[]>(
     () => [
       { accessorKey: "pos", header: "#", cell: (c) => <span className="font-mono text-xs tabular">{c.getValue<number>()}</span> },
-      { accessorKey: "type", header: "Type" },
+      { accessorKey: "type", header: tr("Type") },
       {
         accessorKey: "action",
-        header: "Action",
+        header: tr("Action"),
         cell: (c) => {
           const v = c.getValue<string>()
           return <Badge variant={v === "ACCEPT" ? "ok" : v === "DROP" || v === "REJECT" ? "error" : "default"}>{v}</Badge>
@@ -115,18 +115,18 @@ export function FirewallRulesPanel({ basePath, queryKey }: { basePath: string; q
       },
       {
         accessorKey: "macro",
-        header: "Macro",
+        header: tr("Macro"),
         cell: (c) => (c.getValue<string>() ? <Badge>{c.getValue<string>()}</Badge> : <span className="text-[var(--text-muted)]">-</span>),
       },
-      { accessorKey: "source", header: "Source", cell: (c) => <span className="font-mono text-xs">{c.getValue<string>() ?? "-"}</span> },
-      { accessorKey: "dest", header: "Dest", cell: (c) => <span className="font-mono text-xs">{c.getValue<string>() ?? "-"}</span> },
+      { accessorKey: "source", header: tr("Source"), cell: (c) => <span className="font-mono text-xs">{c.getValue<string>() ?? "-"}</span> },
+      { accessorKey: "dest", header: tr("Dest"), cell: (c) => <span className="font-mono text-xs">{c.getValue<string>() ?? "-"}</span> },
       {
         id: "protoPort",
-        header: "Proto/Port",
+        header: tr("Proto/Port"),
         cell: (c) => <span className="font-mono text-xs">{[c.row.original.proto, c.row.original.dport].filter(Boolean).join(":") || "-"}</span>,
       },
-      { accessorKey: "enable", header: "Enabled", cell: (c) => (c.getValue<number>() === 0 ? "No" : "Yes") },
-      { accessorKey: "comment", header: "Comment", cell: (c) => <span className="text-xs text-[var(--text-muted)]">{c.getValue<string>()}</span> },
+      { accessorKey: "enable", header: tr("Enabled"), cell: (c) => (c.getValue<number>() === 0 ? "No" : "Yes") },
+      { accessorKey: "comment", header: tr("Comment"), cell: (c) => <span className="text-xs text-[var(--text-muted)]">{c.getValue<string>()}</span> },
       {
         id: "actions",
         header: "",

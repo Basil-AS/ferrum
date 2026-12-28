@@ -59,7 +59,7 @@ export function NotificationBell() {
             : "/alerts"
         const what = payload.silenceExpired ? "Silence ended, still critical" : "Critical alert"
         toast.error(payload.resourceName ? `${what}: ${payload.resourceName}` : "New critical alert", {
-          action: { label: "View", onClick: () => navigate(target) },
+          action: { label: tr("View"), onClick: () => navigate(target) },
         })
       }
     }

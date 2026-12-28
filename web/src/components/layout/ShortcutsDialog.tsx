@@ -6,11 +6,11 @@ const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigat
 const modKey = isMac ? "⌘" : "Ctrl"
 
 const shortcuts: { keys: string[]; label: string }[] = [
-  { keys: [`${modKey}`, "K"], label: "Open command palette — jump to a page, node, or guest" },
-  { keys: ["?"], label: "Show this shortcuts reference" },
-  { keys: ["Esc"], label: "Close the open dialog, drawer, or palette" },
-  { keys: ["↑", "↓"], label: "Move the selection in the command palette or a menu" },
-  { keys: ["↵"], label: "Activate the selected command palette result" },
+  { keys: [`${modKey}`, "K"], label: tr("Open command palette — jump to a page, node, or guest") },
+  { keys: ["?"], label: tr("Show this shortcuts reference") },
+  { keys: ["Esc"], label: tr("Close the open dialog, drawer, or palette") },
+  { keys: ["↑", "↓"], label: tr("Move the selection in the command palette or a menu") },
+  { keys: ["↵"], label: tr("Activate the selected command palette result") },
 ]
 
 /** Global "?" shortcuts reference — the palette's footer hints only cover the

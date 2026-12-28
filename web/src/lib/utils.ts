@@ -1,3 +1,4 @@
+import { formatLocale, locale, t as tr } from "@/lib/i18n"
 import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
 
@@ -42,9 +43,9 @@ export function formatBytesAtUnit(bytes: number, unitIndex: number): string {
  * meaningful threshold (always 0). Formatting every metric as a percentage
  * printed a disk's byte count as e.g. "67108864.0%". */
 export function formatAlertValue(metric: string, value: number, threshold: number): string {
-  if (metric === "node_offline") return "offline"
-  if (metric === "backup_failed") return "failed"
-  if (metric === "guest_stopped") return "stopped"
+  if (metric === "node_offline") return tr("offline")
+  if (metric === "backup_failed") return tr("failed")
+  if (metric === "guest_stopped") return tr("stopped")
   if (metric === "cert_expiry" || metric === "connection_stale") {
     return `${value.toFixed(0)}d ≤ ${threshold.toFixed(0)}d`
   }
@@ -56,18 +57,18 @@ export function formatAlertValue(metric: string, value: number, threshold: numbe
 
 /** What each alert metric is called on screen — user rules and built-in checks. */
 export const ALERT_METRIC_LABELS: Record<string, string> = {
-  node_cpu: "Node CPU",
-  node_mem: "Node memory",
-  node_disk: "Node disk",
-  guest_cpu: "Guest CPU",
-  guest_mem: "Guest memory",
-  guest_stopped: "Guest stopped",
-  storage_usage: "Storage usage",
-  node_offline: "Node offline",
-  backup_failed: "Backup failed",
-  cert_expiry: "Certificate expiry",
-  connection_stale: "Connection unreachable",
-  storage_orphan_disk: "Orphaned volume",
+  node_cpu: tr("Node CPU"),
+  node_mem: tr("Node memory"),
+  node_disk: tr("Node disk"),
+  guest_cpu: tr("Guest CPU"),
+  guest_mem: tr("Guest memory"),
+  guest_stopped: tr("Guest stopped"),
+  storage_usage: tr("Storage usage"),
+  node_offline: tr("Node offline"),
+  backup_failed: tr("Backup failed"),
+  cert_expiry: tr("Certificate expiry"),
+  connection_stale: tr("Connection unreachable"),
+  storage_orphan_disk: tr("Orphaned volume"),
 }
 
 export function formatUptime(seconds: number): string {
@@ -75,6 +76,11 @@ export function formatUptime(seconds: number): string {
   const days = Math.floor(seconds / 86400)
   const hours = Math.floor((seconds % 86400) / 3600)
   const minutes = Math.floor((seconds % 3600) / 60)
+  if (locale() === "ru") {
+    if (days > 0) return `${days} д. ${hours} ч.`
+    if (hours > 0) return `${hours} ч. ${minutes} мин.`
+    return `${minutes} мин.`
+  }
   if (days > 0) return `${days}d ${hours}h`
   if (hours > 0) return `${hours}h ${minutes}m`
   return `${minutes}m`
@@ -99,15 +105,15 @@ export function formatPercentFine(pct: number): string {
  * chosen by the visible time span (minutes → hours → days → months). */
 export function formatRRDTick(unixSeconds: number, spanSeconds: number): string {
   const d = new Date(unixSeconds * 1000)
-  if (spanSeconds <= 3 * 3600) return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-  if (spanSeconds <= 4 * 86400) return d.toLocaleString([], { weekday: "short", hour: "2-digit" })
-  if (spanSeconds <= 400 * 86400) return d.toLocaleDateString([], { month: "short", day: "numeric" })
-  return d.toLocaleDateString([], { month: "short", year: "2-digit" })
+  if (spanSeconds <= 3 * 3600) return d.toLocaleTimeString(formatLocale(), { hour: "2-digit", minute: "2-digit" })
+  if (spanSeconds <= 4 * 86400) return d.toLocaleString(formatLocale(), { weekday: "short", hour: "2-digit" })
+  if (spanSeconds <= 400 * 86400) return d.toLocaleDateString(formatLocale(), { month: "short", day: "numeric" })
+  return d.toLocaleDateString(formatLocale(), { month: "short", year: "2-digit" })
 }
 
 /** Full timestamp for chart tooltips. */
 export function formatRRDTooltip(unixSeconds: number): string {
-  return new Date(unixSeconds * 1000).toLocaleString([], {
+  return new Date(unixSeconds * 1000).toLocaleString(formatLocale(), {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -118,8 +124,15 @@ export function formatRRDTooltip(unixSeconds: number): string {
 /** Coarse relative time for "last checked 2m ago"-style status lines. */
 export function formatRelativeTime(iso: string): string {
   const then = new Date(iso).getTime()
-  if (!Number.isFinite(then)) return "unknown"
+  if (!Number.isFinite(then)) return tr("unknown")
   const secs = Math.max(0, Math.floor((Date.now() - then) / 1000))
+  if (locale() === "ru") {
+    const rtf = new Intl.RelativeTimeFormat("ru-RU", { numeric: "always", style: "short" })
+    if (secs < 60) return rtf.format(-secs, "second")
+    if (secs < 3600) return rtf.format(-Math.floor(secs / 60), "minute")
+    if (secs < 86400) return rtf.format(-Math.floor(secs / 3600), "hour")
+    return rtf.format(-Math.floor(secs / 86400), "day")
+  }
   if (secs < 60) return `${secs}s ago`
   if (secs < 3600) return `${Math.floor(secs / 60)}m ago`
   if (secs < 86400) return `${Math.floor(secs / 3600)}h ago`
@@ -157,6 +170,13 @@ export function alertUrl(alert: { metric: string; connectionId: string; resource
 export function formatTimeLeft(iso: string): string {
   const mins = Math.ceil((new Date(iso).getTime() - Date.now()) / 60_000)
   if (!Number.isFinite(mins) || mins <= 0) return ""
+  if (locale() === "ru") {
+    if (mins < 60) return `${mins} мин.`
+    const hours = Math.floor(mins / 60)
+    if (hours < 24) return mins % 60 ? `${hours} ч. ${mins % 60} мин.` : `${hours} ч.`
+    const days = Math.floor(hours / 24)
+    return hours % 24 ? `${days} д. ${hours % 24} ч.` : `${days} д.`
+  }
   if (mins < 60) return `${mins}m`
   const hours = Math.floor(mins / 60)
   if (hours < 24) return mins % 60 ? `${hours}h ${mins % 60}m` : `${hours}h`

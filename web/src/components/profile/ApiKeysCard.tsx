@@ -20,10 +20,10 @@ import { formatRelativeTime } from "@/lib/utils"
 import { copyText } from "@/lib/clipboard"
 
 const EXPIRY_OPTIONS = [
-  { value: "0", label: "Never" },
-  { value: "30", label: "30 days" },
-  { value: "90", label: "90 days" },
-  { value: "365", label: "1 year" },
+  { value: "0", label: tr("Never") },
+  { value: "30", label: tr("30 days") },
+  { value: "90", label: tr("90 days") },
+  { value: "365", label: tr("1 year") },
 ]
 
 /**

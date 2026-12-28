@@ -1,4 +1,4 @@
-import { t as tr } from "@/lib/i18n"
+import { formatLocale, t as tr } from "@/lib/i18n"
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react"
 import { type KeyboardEvent, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -12,11 +12,11 @@ interface Preset {
 }
 
 const PRESETS: Preset[] = [
-  { label: "Today", range: () => ({ from: startOfDay(new Date()), to: startOfDay(new Date()) }) },
-  { label: "Yesterday", range: () => ({ from: addDays(new Date(), -1), to: addDays(new Date(), -1) }) },
-  { label: "Last 7 days", range: () => ({ from: addDays(new Date(), -6), to: startOfDay(new Date()) }) },
-  { label: "Last 30 days", range: () => ({ from: addDays(new Date(), -29), to: startOfDay(new Date()) }) },
-  { label: "This month", range: () => ({ from: new Date(new Date().getFullYear(), new Date().getMonth(), 1), to: startOfDay(new Date()) }) },
+  { label: tr("Today"), range: () => ({ from: startOfDay(new Date()), to: startOfDay(new Date()) }) },
+  { label: tr("Yesterday"), range: () => ({ from: addDays(new Date(), -1), to: addDays(new Date(), -1) }) },
+  { label: tr("Last 7 days"), range: () => ({ from: addDays(new Date(), -6), to: startOfDay(new Date()) }) },
+  { label: tr("Last 30 days"), range: () => ({ from: addDays(new Date(), -29), to: startOfDay(new Date()) }) },
+  { label: tr("This month"), range: () => ({ from: new Date(new Date().getFullYear(), new Date().getMonth(), 1), to: startOfDay(new Date()) }) },
 ]
 
 interface DateRangePickerProps {
@@ -38,7 +38,7 @@ interface DateRangePickerProps {
  * common ranges in one click. Keyboard: arrows move by day/week, PageUp /
  * PageDown by month, Home/End to the week's edges, Enter or Space to pick.
  */
-export function DateRangePicker({ value, onChange, placeholder = "Any time", maxDate, className }: DateRangePickerProps) {
+export function DateRangePicker({ value, onChange, placeholder = tr("Any time"), maxDate, className }: DateRangePickerProps) {
   const [open, setOpen] = useState(false)
   // The range being built inside the popover; committed on the second click.
   const [draft, setDraft] = useState<DateRange>(value)
@@ -50,11 +50,11 @@ export function DateRangePicker({ value, onChange, placeholder = "Any time", max
   const weekStartsOn = useMemo(() => localeWeekStart(), [])
   const days = useMemo(() => monthGrid(month, weekStartsOn), [month, weekStartsOn])
   const weekdays = useMemo(() => {
-    const fmt = new Intl.DateTimeFormat(undefined, { weekday: "short" })
+    const fmt = new Intl.DateTimeFormat(formatLocale(), { weekday: "short" })
     return days.slice(0, 7).map((d) => fmt.format(d))
   }, [days])
-  const monthLabel = useMemo(() => new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(month), [month])
-  const dayLabel = useMemo(() => new Intl.DateTimeFormat(undefined, { dateStyle: "full" }), [])
+  const monthLabel = useMemo(() => new Intl.DateTimeFormat(formatLocale(), { month: "long", year: "numeric" }).format(month), [month])
+  const dayLabel = useMemo(() => new Intl.DateTimeFormat(formatLocale(), { dateStyle: "full" }), [])
   const max = maxDate ? startOfDay(maxDate) : undefined
   const today = startOfDay(new Date())
 

@@ -105,7 +105,7 @@ export function FleetTrendWidget({ settings }: { settings: WidgetSettings }) {
         </div>
         <div className="flex min-w-0 flex-col">
           <p className="mb-1 text-[10px] font-medium text-[var(--text-muted)]">{tr("Memory (total in use)")}</p>
-          <ResourceAreaChart data={data} series={[{ key: "mem", label: "Memory used", color: "var(--chart-2)" }]} valueKind="bytes" syncId="fleet-trend" height="100%" />
+          <ResourceAreaChart data={data} series={[{ key: "mem", label: tr("Memory used"), color: "var(--chart-2)" }]} valueKind="bytes" syncId="fleet-trend" height="100%" />
         </div>
         <div className="flex min-w-0 flex-col">
           <p className="mb-1 text-[10px] font-medium text-[var(--text-muted)]">{tr("Network throughput (total)")}</p>

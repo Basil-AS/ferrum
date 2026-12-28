@@ -91,9 +91,9 @@ export function CommandPalette() {
   const { theme, setTheme } = useTheme()
 
   const themeCommands: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
-    { value: "light", label: "Light theme", icon: Sun },
-    { value: "dark", label: "Dark theme", icon: Moon },
-    { value: "system", label: "System theme (follow OS)", icon: Monitor },
+    { value: "light", label: tr("Light theme"), icon: Sun },
+    { value: "dark", label: tr("Dark theme"), icon: Moon },
+    { value: "system", label: tr("System theme (follow OS)"), icon: Monitor },
   ]
 
   const { data: inventory } = useQuery({

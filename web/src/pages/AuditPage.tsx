@@ -1,4 +1,4 @@
-import { t as tr } from "@/lib/i18n"
+import { formatLocale, t as tr } from "@/lib/i18n"
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { Bot, CheckCircle2, ClipboardList, XCircle } from "lucide-react"
@@ -115,22 +115,22 @@ function GeneralAuditLog() {
     () => [
       {
         accessorKey: "createdAt",
-        header: "Time",
+        header: tr("Time"),
         // Forensic surface: absolute first, relative age on hover.
         cell: (c) => <Timestamp iso={c.getValue<string>()} mode="absolute" className="text-xs text-[var(--text-muted)]" />,
       },
-      { accessorKey: "username", header: "User" },
+      { accessorKey: "username", header: tr("User") },
       {
         accessorKey: "action",
-        header: "Action",
+        header: tr("Action"),
         cell: (c) => <span className="font-mono text-xs">{c.getValue<string>()}</span>,
       },
       {
         accessorKey: "category",
-        header: "Category",
+        header: tr("Category"),
         cell: (c) => <Badge variant={categoryVariant[c.getValue<string>()] ?? "default"}>{c.getValue<string>()}</Badge>,
       },
-      { accessorKey: "target", header: "Target", meta: { hideBelowMd: true }, cell: (c) => <span className="text-xs text-[var(--text-muted)]">{c.getValue<string>()}</span> },
+      { accessorKey: "target", header: tr("Target"), meta: { hideBelowMd: true }, cell: (c) => <span className="text-xs text-[var(--text-muted)]">{c.getValue<string>()}</span> },
       { accessorKey: "ip", header: "IP", meta: { hideBelowMd: true }, cell: (c) => <span className="font-mono text-xs text-[var(--text-muted)]">{c.getValue<string>()}</span> },
     ],
     [],
@@ -170,8 +170,8 @@ function GeneralAuditLog() {
         {!isLoading && truncated && (
           <p className="mt-3 text-xs text-[var(--text-muted)]">
             {range.from
-              ? `Showing the newest ${limit.toLocaleString()} entries in this range — narrow the dates to see earlier ones.`
-              : `Showing the latest ${limit.toLocaleString()} entries — pick a date range to look further back.`}
+              ? `Showing the newest ${limit.toLocaleString(formatLocale())} entries in this range — narrow the dates to see earlier ones.`
+              : `Showing the latest ${limit.toLocaleString(formatLocale())} entries — pick a date range to look further back.`}
           </p>
         )}
       </CardContent>
@@ -190,19 +190,19 @@ function AIActivityLog() {
     () => [
       {
         accessorKey: "createdAt",
-        header: "Time",
+        header: tr("Time"),
         cell: (c) => <Timestamp iso={c.getValue<string>()} mode="absolute" className="text-xs text-[var(--text-muted)]" />,
       },
-      { accessorKey: "username", header: "User" },
+      { accessorKey: "username", header: tr("User") },
       {
         accessorKey: "source",
-        header: "Source",
+        header: tr("Source"),
         cell: (c) => <Badge variant={c.getValue<string>() === "mcp" ? "brand" : "outline"}>{c.getValue<string>() === "mcp" ? "MCP" : "Chat"}</Badge>,
       },
-      { accessorKey: "tool", header: "Tool", cell: (c) => <span className="font-mono text-xs">{c.getValue<string>()}</span> },
+      { accessorKey: "tool", header: tr("Tool"), cell: (c) => <span className="font-mono text-xs">{c.getValue<string>()}</span> },
       {
         accessorKey: "ok",
-        header: "Result",
+        header: tr("Result"),
         cell: (c) =>
           c.getValue<boolean>() ? (
             <span className="inline-flex items-center gap-1 text-xs text-[var(--status-ok)]"><CheckCircle2 className="h-3.5 w-3.5" /> OK</span>

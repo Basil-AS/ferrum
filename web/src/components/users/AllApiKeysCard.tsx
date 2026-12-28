@@ -1,4 +1,4 @@
-import { t as tr } from "@/lib/i18n"
+import { formatLocale, t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { KeyRound, Trash2 } from "lucide-react"
@@ -55,10 +55,10 @@ export function AllApiKeysCard() {
 
   const columns = useMemo<ColumnDef<OwnedAPIKey>[]>(
     () => [
-      { accessorKey: "username", header: "User" },
+      { accessorKey: "username", header: tr("User") },
       {
         accessorKey: "name",
-        header: "Key",
+        header: tr("Key"),
         cell: (c) => (
           <div>
             <p className="font-medium">{c.row.original.name}</p>
@@ -68,20 +68,20 @@ export function AllApiKeysCard() {
       },
       {
         accessorKey: "scope",
-        header: "For",
+        header: tr("For"),
         cell: (c) => <Badge variant={c.getValue<string>() === "mcp" ? "brand" : "outline"}>{c.getValue<string>() === "mcp" ? "MCP" : "API"}</Badge>,
       },
       {
         accessorKey: "lastUsedAt",
-        header: "Last used",
+        header: tr("Last used"),
         meta: { hideBelowMd: true },
         cell: (c) => <span className="text-xs text-[var(--text-muted)]">{c.getValue<string | undefined>() ? formatRelativeTime(c.getValue<string>()) : "never"}</span>,
       },
       {
         accessorKey: "expiresAt",
-        header: "Expires",
+        header: tr("Expires"),
         meta: { hideBelowMd: true },
-        cell: (c) => <span className="text-xs text-[var(--text-muted)]">{c.getValue<string | undefined>() ? new Date(c.getValue<string>()).toLocaleDateString() : "never"}</span>,
+        cell: (c) => <span className="text-xs text-[var(--text-muted)]">{c.getValue<string | undefined>() ? new Date(c.getValue<string>()).toLocaleDateString(formatLocale()) : "never"}</span>,
       },
       {
         id: "actions",

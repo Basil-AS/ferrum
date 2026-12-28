@@ -37,7 +37,7 @@ export function WidgetChrome({ type, editing, onRemove, settings, onSettingsChan
   function optionsFor(f: SettingField): { value: string; label: string }[] {
     if (f.dynamic !== "connections") return f.options
     return [
-      { value: "all", label: "All connections" },
+      { value: "all", label: tr("All connections") },
       ...(connections ?? []).map((c) => ({ value: c.id, label: c.name })),
     ]
   }

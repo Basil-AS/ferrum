@@ -37,10 +37,10 @@ function scheduleLooksInvalid(s: string): boolean {
 }
 
 const SCHEDULE_PRESETS: { label: string; value: string }[] = [
-  { label: "Daily 02:00", value: "02:00" },
-  { label: "Sat 02:00", value: "sat 02:00" },
-  { label: "Mon–Fri 08:00", value: "mon-fri 08:00" },
-  { label: "Every 15 min", value: "*:0/15" },
+  { label: tr("Daily 02:00"), value: "02:00" },
+  { label: tr("Sat 02:00"), value: "sat 02:00" },
+  { label: tr("Mon–Fri 08:00"), value: "mon-fri 08:00" },
+  { label: tr("Every 15 min"), value: "*:0/15" },
 ]
 
 export function BackupsPage() {
