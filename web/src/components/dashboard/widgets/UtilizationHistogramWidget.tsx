@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Histogram, type HistogramBin } from "@/components/charts/Histogram"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
 import { useScopedInventory } from "@/lib/fleet"
@@ -34,8 +35,7 @@ export function UtilizationHistogramWidget({ settings }: { settings: WidgetSetti
     <div className="flex h-full flex-col">
       <Histogram bins={bins} valueLabel={metric === "cpu" ? "guests" : "guests"} height={150} />
       <p className="mt-auto pt-1 text-center text-[10px] text-[var(--text-faint)]">
-        {values.length} running guest{values.length === 1 ? "" : "s"} by {metric === "cpu" ? "CPU" : "memory"} utilization bracket
-      </p>
+        {values.length}{tr(" running guest")}{values.length === 1 ? "" : "s"}{tr(" by ")}{metric === "cpu" ? tr("CPU") : "memory"}{tr(" utilization bracket")}</p>
     </div>
   )
 }

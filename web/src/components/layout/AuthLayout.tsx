@@ -1,3 +1,5 @@
+import { t as tr } from "@/lib/i18n"
+import { LanguageSwitch } from "./LanguageSwitch"
 import type { ReactNode } from "react"
 import { BrandMark } from "@/components/layout/BrandMark"
 
@@ -16,6 +18,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
         style={{ backgroundImage: "var(--page-grid)", backgroundSize: "32px 32px" }}
       />
       <div className="relative w-full max-w-sm">
+        <div className="mb-3 flex justify-end"><LanguageSwitch /></div>
         <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-8 shadow-lg">
           <div className="mb-6 text-center">
             <BrandMark size="lg" className="mx-auto mb-3" />
@@ -24,9 +27,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
           </div>
           {children}
         </div>
-        <p className="panel-label mt-4 text-center text-[10px] text-[var(--text-faint)]">
-          Ferrum · Proxmox fleet control
-        </p>
+        <p className="panel-label mt-4 text-center text-[10px] text-[var(--text-faint)]">{tr("Ferrum · Proxmox fleet control")}</p>
       </div>
     </div>
   )

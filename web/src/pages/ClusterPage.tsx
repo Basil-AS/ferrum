@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { GitBranch, Plus, RefreshCw, Trash2 } from "lucide-react"
 import { useState } from "react"
@@ -72,22 +73,22 @@ export function ClusterPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Cluster & SDN"
-        description="Cluster membership and software-defined networking, per connection."
+        title={tr("Cluster & SDN")}
+        description={tr("Cluster membership and software-defined networking, per connection.")}
         onRefresh={() => void queryClient.invalidateQueries()}
         refreshing={isRefetching}
       />
 
       {isError ? (
-        <ErrorState title="Couldn't load connections" onRetry={refetch} />
+        <ErrorState title={tr("Couldn't load connections")} onRetry={refetch} />
       ) : isLoading ? (
         <Skeleton className="h-72" />
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <Label className="text-xs text-[var(--text-muted)]">Connection</Label>
+            <Label className="text-xs text-[var(--text-muted)]">{tr("Connection")}</Label>
             <Select value={activeConnId} onValueChange={setConnId}>
-              <SelectTrigger className="w-full sm:w-64"><SelectValue placeholder="Select a connection" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-64"><SelectValue placeholder={tr("Select a connection")} /></SelectTrigger>
               <SelectContent>
                 {connections.map((c) => (
                   <SelectItem key={c.connectionId} value={c.connectionId}>{c.name}</SelectItem>
@@ -97,13 +98,13 @@ export function ClusterPage() {
           </div>
 
           {!activeConnId ? (
-            <EmptyState icon={GitBranch} title="No connections yet" description="Add a Proxmox connection to manage its cluster membership and SDN config." />
+            <EmptyState icon={GitBranch} title={tr("No connections yet")} description={tr("Add a Proxmox connection to manage its cluster membership and SDN config.")} />
           ) : (
             <Tabs defaultValue="sdn">
               <TabsList>
                 <TabsTrigger value="sdn">SDN</TabsTrigger>
-                <TabsTrigger value="nodes">Cluster Nodes</TabsTrigger>
-                <TabsTrigger value="access">Access</TabsTrigger>
+                <TabsTrigger value="nodes">{tr("Cluster Nodes")}</TabsTrigger>
+                <TabsTrigger value="access">{tr("Access")}</TabsTrigger>
               </TabsList>
               <TabsContent value="sdn">
                 {/* Keyed per connection so selections/forms never carry over to another cluster. */}
@@ -159,7 +160,7 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
   const deleteZone = useMutation({
     mutationFn: (zone: string) => api.delete(`${base}/cluster/sdn/zones/${encodeURIComponent(zone)}`),
     onSuccess: () => {
-      toast.success("Zone deleted")
+      toast.success(tr("Zone deleted"))
       invalidate()
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to delete zone"),
@@ -179,7 +180,7 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
   const deleteVnet = useMutation({
     mutationFn: (vnet: string) => api.delete(`${base}/cluster/sdn/vnets/${encodeURIComponent(vnet)}`),
     onSuccess: (_data, vnet) => {
-      toast.success("Vnet deleted")
+      toast.success(tr("Vnet deleted"))
       // The deleted vnet may have been the one selected for the Subnets
       // card below — clear it so that card closes instead of continuing to
       // query subnets for a vnet that no longer exists.
@@ -193,7 +194,7 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
   const createSubnet = useMutation({
     mutationFn: () => api.post(`${base}/cluster/sdn/vnets/${encodeURIComponent(selectedVnet!)}/subnets`, { cidr: subnetForm.cidr, gateway: subnetForm.gateway || undefined }),
     onSuccess: () => {
-      toast.success("Subnet created — Apply to activate it")
+      toast.success(tr("Subnet created — Apply to activate it"))
       setSubnetForm({ cidr: "", gateway: "" })
       queryClient.invalidateQueries({ queryKey: ["sdn-subnets", connId, selectedVnet] })
     },
@@ -202,7 +203,7 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
   const deleteSubnet = useMutation({
     mutationFn: (subnet: string) => api.delete(`${base}/cluster/sdn/vnets/${encodeURIComponent(selectedVnet!)}/subnets?subnet=${encodeURIComponent(subnet)}`),
     onSuccess: () => {
-      toast.success("Subnet deleted")
+      toast.success(tr("Subnet deleted"))
       queryClient.invalidateQueries({ queryKey: ["sdn-subnets", connId, selectedVnet] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to delete subnet"),
@@ -210,7 +211,7 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
 
   const applyConfig = useMutation({
     mutationFn: () => api.post(`${base}/cluster/sdn/apply`),
-    onSuccess: () => toast.success("SDN configuration applied"),
+    onSuccess: () => toast.success(tr("SDN configuration applied")),
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Apply failed"),
   })
 
@@ -232,13 +233,13 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
   const deleteController = useMutation({
     mutationFn: (controller: string) => api.delete(`${base}/cluster/sdn/controllers/${encodeURIComponent(controller)}`),
     onSuccess: () => {
-      toast.success("Controller deleted")
+      toast.success(tr("Controller deleted"))
       queryClient.invalidateQueries({ queryKey: ["sdn-controllers", connId] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to delete controller"),
   })
   async function removeController(controller: string) {
-    const ok = await confirm({ title: `Delete controller "${controller}"?`, description: "Zones referencing it lose route exchange.", confirmLabel: "Delete controller" })
+    const ok = await confirm({ title: `Delete controller "${controller}"?`, description: tr("Zones referencing it lose route exchange."), confirmLabel: tr("Delete controller") })
     if (ok) deleteController.mutate(controller)
   }
 
@@ -260,26 +261,26 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
   const deleteIpam = useMutation({
     mutationFn: (ipam: string) => api.delete(`${base}/cluster/sdn/ipams/${encodeURIComponent(ipam)}`),
     onSuccess: () => {
-      toast.success("IPAM deleted")
+      toast.success(tr("IPAM deleted"))
       queryClient.invalidateQueries({ queryKey: ["sdn-ipams", connId] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to delete IPAM"),
   })
   async function removeIpam(ipam: string) {
-    const ok = await confirm({ title: `Delete IPAM "${ipam}"?`, description: "Subnets using it for allocation lose that source.", confirmLabel: "Delete IPAM" })
+    const ok = await confirm({ title: `Delete IPAM "${ipam}"?`, description: tr("Subnets using it for allocation lose that source."), confirmLabel: tr("Delete IPAM") })
     if (ok) deleteIpam.mutate(ipam)
   }
 
   async function removeZone(zone: string) {
-    const ok = await confirm({ title: `Delete zone "${zone}"?`, description: "Every vnet in this zone must be removed first.", confirmLabel: "Delete zone" })
+    const ok = await confirm({ title: `Delete zone "${zone}"?`, description: tr("Every vnet in this zone must be removed first."), confirmLabel: tr("Delete zone") })
     if (ok) deleteZone.mutate(zone)
   }
   async function removeVnet(vnet: string) {
-    const ok = await confirm({ title: `Delete vnet "${vnet}"?`, description: "Guests attached to it lose network connectivity until reattached.", confirmLabel: "Delete vnet" })
+    const ok = await confirm({ title: `Delete vnet "${vnet}"?`, description: tr("Guests attached to it lose network connectivity until reattached."), confirmLabel: tr("Delete vnet") })
     if (ok) deleteVnet.mutate(vnet)
   }
   async function removeSubnet(subnet: string) {
-    const ok = await confirm({ title: `Delete subnet "${subnet}"?`, description: "Guests on this subnet keep their static addresses, but new allocations from it stop.", confirmLabel: "Delete subnet" })
+    const ok = await confirm({ title: `Delete subnet "${subnet}"?`, description: tr("Guests on this subnet keep their static addresses, but new allocations from it stop."), confirmLabel: tr("Delete subnet") })
     if (ok) deleteSubnet.mutate(subnet)
   }
 
@@ -288,10 +289,10 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
   // every node with no confirmation.
   async function applySdn() {
     const ok = await confirm({
-      title: "Apply pending SDN changes?",
+      title: tr("Apply pending SDN changes?"),
       description:
-        "This pushes the pending network configuration (zones, vnets, subnets, controllers) out to every node in the cluster and makes it live. A mistake here can disrupt running guests' networking.",
-      confirmLabel: "Apply to cluster",
+        tr("This pushes the pending network configuration (zones, vnets, subnets, controllers) out to every node in the cluster and makes it live. A mistake here can disrupt running guests' networking."),
+      confirmLabel: tr("Apply to cluster"),
     })
     if (ok) applyConfig.mutate()
   }
@@ -300,12 +301,11 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
     <div className="space-y-4">
       <div className="flex justify-end">
         <Button size="sm" loading={applyConfig.isPending} onClick={() => void applySdn()}>
-          {!applyConfig.isPending && <RefreshCw className="h-3.5 w-3.5" />} Apply pending changes
-        </Button>
+          {!applyConfig.isPending && <RefreshCw className="h-3.5 w-3.5" />}{tr(" Apply pending changes")}</Button>
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-sm">Zones</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-sm">{tr("Zones")}</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           {zonesQuery.isError ? (
             <ErrorState onRetry={zonesQuery.refetch} />
@@ -318,27 +318,27 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
                   <div className="flex items-center gap-2">
                     <span className="font-medium">{z.zone}</span>
                     <Badge>{z.type}</Badge>
-                    {z.pending ? <Badge variant="warn">Pending</Badge> : null}
+                    {z.pending ? <Badge variant="warn">{tr("Pending")}</Badge> : null}
                   </div>
                   <Button size="icon" variant="ghost-danger" aria-label={`Delete zone ${z.zone}`} onClick={() => removeZone(z.zone)}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               ))}
-              {zonesQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">No SDN zones configured.</p>}
+              {zonesQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No SDN zones configured.")}</p>}
             </div>
           )}
           <div className="flex flex-wrap items-end gap-2 border-t border-[var(--border)] pt-3">
             <div className="space-y-1.5">
-              <Label>Zone name</Label>
+              <Label>{tr("Zone name")}</Label>
               <Input value={zoneForm.zone} onChange={(e) => setZoneForm((f) => ({ ...f, zone: e.target.value }))} className="w-32" />
             </div>
             <div className="space-y-1.5">
-              <Label>Type</Label>
+              <Label>{tr("Type")}</Label>
               <Select value={zoneForm.type} onValueChange={(v) => setZoneForm((f) => ({ ...f, type: v }))}>
                 <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="simple">Simple</SelectItem>
+                  <SelectItem value="simple">{tr("Simple")}</SelectItem>
                   <SelectItem value="vlan">VLAN</SelectItem>
                   <SelectItem value="qinq">QinQ</SelectItem>
                   <SelectItem value="vxlan">VXLAN</SelectItem>
@@ -347,21 +347,20 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Bridge (vlan/qinq)</Label>
+              <Label>{tr("Bridge (vlan/qinq)")}</Label>
               <Input placeholder="vmbr0" value={zoneForm.bridge} onChange={(e) => setZoneForm((f) => ({ ...f, bridge: e.target.value }))} className="w-28" />
             </div>
             {/* Default (h-9) size, not sm (h-8) — matches the Input/Select
                 beside it exactly so items-end bottom-alignment lands the
                 button's edge flush with theirs instead of 4px short. */}
             <Button loading={createZone.isPending} disabled={!zoneForm.zone} onClick={() => createZone.mutate()}>
-              <Plus className="h-3.5 w-3.5" /> Add zone
-            </Button>
+              <Plus className="h-3.5 w-3.5" />{tr(" Add zone")}</Button>
           </div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-sm">Vnets</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-sm">{tr("Vnets")}</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           {vnetsQuery.isError ? (
             <ErrorState onRetry={vnetsQuery.refetch} />
@@ -381,27 +380,27 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
                 >
                   <button className="flex flex-1 items-center gap-2 text-left" onClick={() => setSelectedVnet(v.vnet === selectedVnet ? null : v.vnet)}>
                     <span className="font-medium">{v.vnet}</span>
-                    <Badge>zone: {v.zone}</Badge>
+                    <Badge>{tr("zone: ")}{v.zone}</Badge>
                     {v.tag ? <Badge variant="default">VLAN {v.tag}</Badge> : null}
-                    {v.pending ? <Badge variant="warn">Pending</Badge> : null}
+                    {v.pending ? <Badge variant="warn">{tr("Pending")}</Badge> : null}
                   </button>
                   <Button size="icon" variant="ghost-danger" aria-label={`Delete vnet ${v.vnet}`} onClick={() => removeVnet(v.vnet)}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               ))}
-              {vnetsQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">No vnets configured.</p>}
+              {vnetsQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No vnets configured.")}</p>}
             </div>
           )}
           <div className="flex flex-wrap items-end gap-2 border-t border-[var(--border)] pt-3">
             <div className="space-y-1.5">
-              <Label>Vnet name</Label>
+              <Label>{tr("Vnet name")}</Label>
               <Input value={vnetForm.vnet} onChange={(e) => setVnetForm((f) => ({ ...f, vnet: e.target.value }))} className="w-32" />
             </div>
             <div className="space-y-1.5">
-              <Label>Zone</Label>
+              <Label>{tr("Zone")}</Label>
               <Select value={vnetForm.zone} onValueChange={(v) => setVnetForm((f) => ({ ...f, zone: v }))}>
-                <SelectTrigger className="w-32"><SelectValue placeholder="zone" /></SelectTrigger>
+                <SelectTrigger className="w-32"><SelectValue placeholder={tr("zone")} /></SelectTrigger>
                 <SelectContent>
                   {(zonesQuery.data ?? []).map((z) => (
                     <SelectItem key={z.zone} value={z.zone}>{z.zone}</SelectItem>
@@ -410,20 +409,19 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>VLAN tag</Label>
-              <Input type="number" placeholder="optional" value={vnetForm.tag} onChange={(e) => setVnetForm((f) => ({ ...f, tag: e.target.value }))} className="w-24" aria-invalid={vnetTagInvalid} />
-              {vnetTagInvalid && <p className="text-xs text-[var(--status-error)]">Must be a number</p>}
+              <Label>{tr("VLAN tag")}</Label>
+              <Input type="number" placeholder={tr("optional")} value={vnetForm.tag} onChange={(e) => setVnetForm((f) => ({ ...f, tag: e.target.value }))} className="w-24" aria-invalid={vnetTagInvalid} />
+              {vnetTagInvalid && <p className="text-xs text-[var(--status-error)]">{tr("Must be a number")}</p>}
             </div>
             <Button loading={createVnet.isPending} disabled={!vnetForm.vnet || !vnetForm.zone || vnetTagInvalid} onClick={() => createVnet.mutate()}>
-              <Plus className="h-3.5 w-3.5" /> Add vnet
-            </Button>
+              <Plus className="h-3.5 w-3.5" />{tr(" Add vnet")}</Button>
           </div>
         </CardContent>
       </Card>
 
       {selectedVnet && (
         <Card>
-          <CardHeader><CardTitle className="text-sm">Subnets — {selectedVnet}</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-sm">{tr("Subnets — ")}{selectedVnet}</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             {subnetsQuery.isError ? (
               <ErrorState onRetry={subnetsQuery.refetch} />
@@ -434,13 +432,13 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
                 {(subnetsQuery.data ?? []).map((s) => (
                   <div key={s.subnet} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border)] px-3 py-2 text-sm transition-colors animate-in fade-in slide-in-from-top-1 duration-200 hover:bg-[var(--bg-surface-hover)]">
                     <span className="font-mono">{s.subnet}</span>
-                    {s.gateway && <Badge>gw: {s.gateway}</Badge>}
+                    {s.gateway && <Badge>{tr("gw: ")}{s.gateway}</Badge>}
                     <Button size="icon" variant="ghost-danger" aria-label={`Delete subnet ${s.subnet}`} onClick={() => removeSubnet(s.subnet)}>
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 ))}
-                {subnetsQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">No subnets on this vnet.</p>}
+                {subnetsQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No subnets on this vnet.")}</p>}
               </div>
             )}
             <div className="flex flex-wrap items-end gap-2 border-t border-[var(--border)] pt-3">
@@ -449,21 +447,20 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
                 <Input placeholder="10.0.0.0/24" value={subnetForm.cidr} onChange={(e) => setSubnetForm((f) => ({ ...f, cidr: e.target.value }))} className="w-40" />
               </div>
               <div className="space-y-1.5">
-                <Label>Gateway</Label>
+                <Label>{tr("Gateway")}</Label>
                 <Input placeholder="10.0.0.1" value={subnetForm.gateway} onChange={(e) => setSubnetForm((f) => ({ ...f, gateway: e.target.value }))} className="w-32" />
               </div>
               <Button loading={createSubnet.isPending} disabled={!subnetForm.cidr} onClick={() => createSubnet.mutate()}>
-                <Plus className="h-3.5 w-3.5" /> Add subnet
-              </Button>
+                <Plus className="h-3.5 w-3.5" />{tr(" Add subnet")}</Button>
             </div>
           </CardContent>
         </Card>
       )}
 
       <Card>
-        <CardHeader><CardTitle className="text-sm">Controllers</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-sm">{tr("Controllers")}</CardTitle></CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-xs text-[var(--text-muted)]">A controller is what makes an EVPN/BGP zone actually exchange routes — a zone without one is configured but inert.</p>
+          <p className="text-xs text-[var(--text-muted)]">{tr("A controller is what makes an EVPN/BGP zone actually exchange routes — a zone without one is configured but inert.")}</p>
           {controllersQuery.isError ? (
             <ErrorState onRetry={controllersQuery.refetch} />
           ) : controllersQuery.isLoading ? (
@@ -481,16 +478,16 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
                   </Button>
                 </div>
               ))}
-              {controllersQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">No SDN controllers configured.</p>}
+              {controllersQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No SDN controllers configured.")}</p>}
             </div>
           )}
           <div className="flex flex-wrap items-start gap-2 border-t border-[var(--border)] pt-3">
             <div className="space-y-1.5">
-              <Label>Controller name</Label>
+              <Label>{tr("Controller name")}</Label>
               <Input value={controllerForm.controller} onChange={(e) => setControllerForm((f) => ({ ...f, controller: e.target.value }))} className="w-32" />
             </div>
             <div className="space-y-1.5">
-              <Label>Type</Label>
+              <Label>{tr("Type")}</Label>
               <Select value={controllerForm.type} onValueChange={(v) => setControllerForm((f) => ({ ...f, type: v }))}>
                 <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -501,7 +498,7 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Extra fields (key=value per line)</Label>
+              <Label>{tr("Extra fields (key=value per line)")}</Label>
               <Textarea
                 placeholder={"asn=65000\npeers=10.0.0.1,10.0.0.2"}
                 value={controllerForm.extra}
@@ -515,10 +512,9 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
                 instead of jumping to the row's vertical center once the textarea makes
                 this row taller than a single-line field. */}
             <div className="space-y-1.5">
-              <Label className="invisible" aria-hidden>Add</Label>
+              <Label className="invisible" aria-hidden>{tr("Add")}</Label>
               <Button loading={createController.isPending} disabled={!controllerForm.controller} onClick={() => createController.mutate()}>
-                <Plus className="h-3.5 w-3.5" /> Add controller
-              </Button>
+                <Plus className="h-3.5 w-3.5" />{tr(" Add controller")}</Button>
             </div>
           </div>
         </CardContent>
@@ -527,7 +523,7 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
       <Card>
         <CardHeader><CardTitle className="text-sm">IPAM</CardTitle></CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-xs text-[var(--text-muted)]">Where PVE tracks subnet/IP allocations — its own tracking ("pve"), or an external system.</p>
+          <p className="text-xs text-[var(--text-muted)]">{tr("Where PVE tracks subnet/IP allocations — its own tracking (\"pve\"), or an external system.")}</p>
           {ipamsQuery.isError ? (
             <ErrorState onRetry={ipamsQuery.refetch} />
           ) : ipamsQuery.isLoading ? (
@@ -545,16 +541,16 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
                   </Button>
                 </div>
               ))}
-              {ipamsQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">No IPAM plugins configured.</p>}
+              {ipamsQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No IPAM plugins configured.")}</p>}
             </div>
           )}
           <div className="flex flex-wrap items-start gap-2 border-t border-[var(--border)] pt-3">
             <div className="space-y-1.5">
-              <Label>IPAM name</Label>
+              <Label>{tr("IPAM name")}</Label>
               <Input value={ipamForm.ipam} onChange={(e) => setIpamForm((f) => ({ ...f, ipam: e.target.value }))} className="w-32" />
             </div>
             <div className="space-y-1.5">
-              <Label>Type</Label>
+              <Label>{tr("Type")}</Label>
               <Select value={ipamForm.type} onValueChange={(v) => setIpamForm((f) => ({ ...f, type: v }))}>
                 <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -564,7 +560,7 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Extra fields (key=value per line)</Label>
+              <Label>{tr("Extra fields (key=value per line)")}</Label>
               <Textarea
                 placeholder={"url=https://netbox.example.com\ntoken=..."}
                 value={ipamForm.extra}
@@ -574,10 +570,9 @@ function SDNPanel({ base, connId }: { base: string; connId: string }) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="invisible" aria-hidden>Add</Label>
+              <Label className="invisible" aria-hidden>{tr("Add")}</Label>
               <Button loading={createIpam.isPending} disabled={!ipamForm.ipam} onClick={() => createIpam.mutate()}>
-                <Plus className="h-3.5 w-3.5" /> Add IPAM
-              </Button>
+                <Plus className="h-3.5 w-3.5" />{tr(" Add IPAM")}</Button>
             </div>
           </div>
         </CardContent>
@@ -611,7 +606,7 @@ function ClusterNodesPanel({ base, connId }: { base: string; connId: string }) {
   const joinCluster = useMutation({
     mutationFn: () => api.post(`${base}/cluster/config/join`, joinForm),
     onSuccess: () => {
-      toast.success("Join started — this node restarts its cluster services")
+      toast.success(tr("Join started — this node restarts its cluster services"))
       setJoinForm({ hostname: "", fingerprint: "", password: "" })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Join failed"),
@@ -620,7 +615,7 @@ function ClusterNodesPanel({ base, connId }: { base: string; connId: string }) {
   const removeNode = useMutation({
     mutationFn: (node: string) => api.delete(`${base}/nodes/${encodeURIComponent(node)}/cluster-membership`),
     onSuccess: () => {
-      toast.success("Node removed from cluster")
+      toast.success(tr("Node removed from cluster"))
       queryClient.invalidateQueries({ queryKey: ["cluster-config-nodes", connId] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to remove node — it must be offline first"),
@@ -629,17 +624,17 @@ function ClusterNodesPanel({ base, connId }: { base: string; connId: string }) {
   async function confirmRemoveNode(node: string) {
     const ok = await confirm({
       title: `Remove "${node}" from the cluster?`,
-      description: "Only safe for an already-offline/decommissioned node. PVE refuses this for a live member.",
-      confirmLabel: "Remove node",
+      description: tr("Only safe for an already-offline/decommissioned node. PVE refuses this for a live member."),
+      confirmLabel: tr("Remove node"),
     })
     if (ok) removeNode.mutate(node)
   }
 
   async function confirmJoinCluster() {
     const ok = await confirm({
-      title: "Join this cluster?",
-      description: "This connection restarts its cluster services and merges into the target cluster's corosync config. Only do this on a fresh, standalone node.",
-      confirmLabel: "Join cluster",
+      title: tr("Join this cluster?"),
+      description: tr("This connection restarts its cluster services and merges into the target cluster's corosync config. Only do this on a fresh, standalone node."),
+      confirmLabel: tr("Join cluster"),
     })
     if (ok) joinCluster.mutate()
   }
@@ -647,7 +642,7 @@ function ClusterNodesPanel({ base, connId }: { base: string; connId: string }) {
   return (
     <div className="space-y-4">
       <Card>
-        <CardHeader><CardTitle className="text-sm">Members</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-sm">{tr("Members")}</CardTitle></CardHeader>
         <CardContent className="space-y-1.5">
           {nodesQuery.isLoading ? (
             <Skeleton className="h-12" />
@@ -657,7 +652,7 @@ function ClusterNodesPanel({ base, connId }: { base: string; connId: string }) {
             // from the connection just being unreachable, so both read as
             // this one message rather than a scary "couldn't load" card with
             // a retry that can't fix "there's no cluster to list".
-            <p className="text-sm text-[var(--text-muted)]">Not part of a cluster (standalone node), or this connection can't be reached.</p>
+            <p className="text-sm text-[var(--text-muted)]">{tr("Not part of a cluster (standalone node), or this connection can't be reached.")}</p>
           ) : (
             (nodesQuery.data ?? []).map((n) => (
               <div key={n.name} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border)] px-3 py-2 text-sm transition-colors animate-in fade-in slide-in-from-top-1 duration-200 hover:bg-[var(--bg-surface-hover)]">
@@ -676,23 +671,19 @@ function ClusterNodesPanel({ base, connId }: { base: string; connId: string }) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader><CardTitle className="text-sm">Create a cluster</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-sm">{tr("Create a cluster")}</CardTitle></CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-xs text-[var(--text-muted)]">Turns this standalone connection into a one-node cluster other nodes can join.</p>
+            <p className="text-xs text-[var(--text-muted)]">{tr("Turns this standalone connection into a one-node cluster other nodes can join.")}</p>
             <div className="flex gap-2">
-              <Input placeholder="cluster name" value={clusterName} onChange={(e) => setClusterName(e.target.value)} />
-              <Button disabled={!clusterName || createCluster.isPending} onClick={() => createCluster.mutate()}>
-                Create cluster
-              </Button>
+              <Input placeholder={tr("cluster name")} value={clusterName} onChange={(e) => setClusterName(e.target.value)} />
+              <Button disabled={!clusterName || createCluster.isPending} onClick={() => createCluster.mutate()}>{tr("Create cluster")}</Button>
             </div>
             <div className="border-t border-[var(--border)] pt-3">
-              <Button size="sm" variant="secondary" disabled={fetchJoinInfo.isPending} onClick={() => fetchJoinInfo.mutate()}>
-                Get join info for this cluster
-              </Button>
+              <Button size="sm" variant="secondary" disabled={fetchJoinInfo.isPending} onClick={() => fetchJoinInfo.mutate()}>{tr("Get join info for this cluster")}</Button>
               {joinInfo && (
                 <div className="mt-2 space-y-1 rounded-md border border-[var(--border)] bg-[var(--bg-muted)] p-2 text-xs">
-                  <p className="break-all"><span className="text-[var(--text-muted)]">Fingerprint:</span> <span className="font-mono">{joinInfo.fingerprint}</span></p>
-                  <p className="text-[var(--text-muted)]">Use this cluster's host/IP + the fingerprint above from the joining node's "Join a cluster" form.</p>
+                  <p className="break-all"><span className="text-[var(--text-muted)]">{tr("Fingerprint:")}</span> <span className="font-mono">{joinInfo.fingerprint}</span></p>
+                  <p className="text-[var(--text-muted)]">{tr("Use this cluster's host/IP + the fingerprint above from the joining node's \"Join a cluster\" form.")}</p>
                 </div>
               )}
             </div>
@@ -700,19 +691,19 @@ function ClusterNodesPanel({ base, connId }: { base: string; connId: string }) {
         </Card>
 
         <Card>
-          <CardHeader><CardTitle className="text-sm">Join a cluster</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-sm">{tr("Join a cluster")}</CardTitle></CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-xs text-[var(--text-muted)]">Makes this (standalone) connection join an existing cluster reachable at the address below.</p>
+            <p className="text-xs text-[var(--text-muted)]">{tr("Makes this (standalone) connection join an existing cluster reachable at the address below.")}</p>
             <div className="space-y-1.5">
-              <Label>Cluster host/IP</Label>
+              <Label>{tr("Cluster host/IP")}</Label>
               <Input value={joinForm.hostname} onChange={(e) => setJoinForm((f) => ({ ...f, hostname: e.target.value }))} />
             </div>
             <div className="space-y-1.5">
-              <Label>Fingerprint</Label>
+              <Label>{tr("Fingerprint")}</Label>
               <Input className="font-mono text-xs" value={joinForm.fingerprint} onChange={(e) => setJoinForm((f) => ({ ...f, fingerprint: e.target.value }))} />
             </div>
             <div className="space-y-1.5">
-              <Label>Cluster root@pam password</Label>
+              <Label>{tr("Cluster root@pam password")}</Label>
               <Input type="password" value={joinForm.password} onChange={(e) => setJoinForm((f) => ({ ...f, password: e.target.value }))} />
             </div>
             <Button
@@ -720,9 +711,7 @@ function ClusterNodesPanel({ base, connId }: { base: string; connId: string }) {
               variant="destructive"
               disabled={!joinForm.hostname || !joinForm.fingerprint || !joinForm.password || joinCluster.isPending}
               onClick={() => void confirmJoinCluster()}
-            >
-              Join cluster
-            </Button>
+            >{tr("Join cluster")}</Button>
           </CardContent>
         </Card>
       </div>
@@ -763,7 +752,7 @@ function AccessPanel({ base, connId }: { base: string; connId: string }) {
   return (
     <div className="space-y-4">
       <Card>
-        <CardHeader><CardTitle className="text-sm">Realms</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-sm">{tr("Realms")}</CardTitle></CardHeader>
         <CardContent className="space-y-1.5">
           {domainsQuery.isError ? (
             <ErrorState onRetry={domainsQuery.refetch} />
@@ -775,7 +764,7 @@ function AccessPanel({ base, connId }: { base: string; connId: string }) {
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{d.realm}</span>
                   <Badge variant="outline">{d.type}</Badge>
-                  {d.default === 1 && <Badge variant="info">default</Badge>}
+                  {d.default === 1 && <Badge variant="info">{tr("default")}</Badge>}
                 </div>
                 {d.comment && <span className="text-xs text-[var(--text-muted)]">{d.comment}</span>}
               </div>
@@ -785,19 +774,19 @@ function AccessPanel({ base, connId }: { base: string; connId: string }) {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-sm">Users</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-sm">{tr("Users")}</CardTitle></CardHeader>
         <CardContent className="space-y-1.5">
           {(usersQuery.data?.length ?? 0) > 8 && (
-            <ListSearch value={userQuery} onChange={setUserQuery} placeholder="Search users..." className="mb-2" />
+            <ListSearch value={userQuery} onChange={setUserQuery} placeholder={tr("Search users...")} className="mb-2" />
           )}
           {usersQuery.isError ? (
             <ErrorState onRetry={usersQuery.refetch} />
           ) : usersQuery.isLoading ? (
             <Skeleton className="h-12" />
           ) : (usersQuery.data ?? []).length === 0 ? (
-            <p className="text-sm text-[var(--text-muted)]">No users found.</p>
+            <p className="text-sm text-[var(--text-muted)]">{tr("No users found.")}</p>
           ) : users.length === 0 ? (
-            <p className="text-sm text-[var(--text-muted)]">No users match "{userQuery}".</p>
+            <p className="text-sm text-[var(--text-muted)]">{tr("No users match \"")}{userQuery}".</p>
           ) : (
             <div className="space-y-1.5">
               {users.slice(0, usersLimit).map((u) => (
@@ -805,7 +794,7 @@ function AccessPanel({ base, connId }: { base: string; connId: string }) {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{u.userid}</span>
-                      {u.enable === 0 && <Badge variant="error">disabled</Badge>}
+                      {u.enable === 0 && <Badge variant="error">{tr("disabled")}</Badge>}
                     </div>
                     {u.email && <span className="text-xs text-[var(--text-muted)]">{u.email}</span>}
                   </div>
@@ -822,9 +811,7 @@ function AccessPanel({ base, connId }: { base: string; connId: string }) {
                 <button
                   className="w-full rounded-md py-1.5 text-center text-xs text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text)]"
                   onClick={() => setUsersLimit((l) => l + 50)}
-                >
-                  Show {Math.min(50, users.length - usersLimit)} more of {users.length} users
-                </button>
+                >{tr("Show ")}{Math.min(50, users.length - usersLimit)}{tr(" more of ")}{users.length}{tr(" users")}</button>
               )}
             </div>
           )}
@@ -832,7 +819,7 @@ function AccessPanel({ base, connId }: { base: string; connId: string }) {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-sm">Roles</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-sm">{tr("Roles")}</CardTitle></CardHeader>
         <CardContent>
           {rolesQuery.isError ? (
             <ErrorState onRetry={rolesQuery.refetch} />
@@ -850,23 +837,23 @@ function AccessPanel({ base, connId }: { base: string; connId: string }) {
         <CardHeader><CardTitle className="text-sm">ACL</CardTitle></CardHeader>
         <CardContent className="space-y-1.5">
           {(aclQuery.data?.length ?? 0) > 8 && (
-            <ListSearch value={aclFilter} onChange={setAclFilter} placeholder="Search ACL entries..." className="mb-2" />
+            <ListSearch value={aclFilter} onChange={setAclFilter} placeholder={tr("Search ACL entries...")} className="mb-2" />
           )}
           {aclQuery.isError ? (
             <ErrorState onRetry={aclQuery.refetch} />
           ) : aclQuery.isLoading ? (
             <Skeleton className="h-12" />
           ) : (aclQuery.data ?? []).length === 0 ? (
-            <p className="text-sm text-[var(--text-muted)]">No ACL entries.</p>
+            <p className="text-sm text-[var(--text-muted)]">{tr("No ACL entries.")}</p>
           ) : acl.length === 0 ? (
-            <p className="text-sm text-[var(--text-muted)]">No ACL entries match "{aclFilter}".</p>
+            <p className="text-sm text-[var(--text-muted)]">{tr("No ACL entries match \"")}{aclFilter}".</p>
           ) : (
             <div className="space-y-1.5">
               {acl.slice(0, aclLimit).map((e, i) => (
                 <div key={`${e.path}-${e.ugid}-${e.roleid}-${i}`} className="flex flex-wrap items-center gap-2 rounded-md border border-[var(--border)] px-3 py-2 text-sm">
                   <Badge variant="outline">{e.type}</Badge>
                   <span className="font-mono text-xs">{e.ugid}</span>
-                  <span className="text-[var(--text-muted)]">on</span>
+                  <span className="text-[var(--text-muted)]">{tr("on")}</span>
                   <span className="font-mono text-xs">{e.path}</span>
                   <span className="text-[var(--text-muted)]">→</span>
                   <Badge variant="info">{e.roleid}</Badge>
@@ -876,9 +863,7 @@ function AccessPanel({ base, connId }: { base: string; connId: string }) {
                 <button
                   className="w-full rounded-md py-1.5 text-center text-xs text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text)]"
                   onClick={() => setAclLimit((l) => l + 50)}
-                >
-                  Show {Math.min(50, acl.length - aclLimit)} more of {acl.length} entries
-                </button>
+                >{tr("Show ")}{Math.min(50, acl.length - aclLimit)}{tr(" more of ")}{acl.length}{tr(" entries")}</button>
               )}
             </div>
           )}

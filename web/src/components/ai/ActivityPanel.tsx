@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQuery } from "@tanstack/react-query"
 import { Activity, CheckCircle2, ChevronDown, XCircle } from "lucide-react"
 import { formatJSON, toolLabel } from "@/components/ai/chatStream"
@@ -27,9 +28,8 @@ export function ActivityPanel({ open, onOpenChange }: { open: boolean; onOpenCha
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Activity className="h-4 w-4" /> Your AI &amp; MCP activity
-          </DialogTitle>
-          <DialogDescription>Every tool call made on your behalf — by the assistant or an MCP client using your keys — most recent first.</DialogDescription>
+            <Activity className="h-4 w-4" />{tr(" Your AI & MCP activity")}</DialogTitle>
+          <DialogDescription>{tr("Every tool call made on your behalf — by the assistant or an MCP client using your keys — most recent first.")}</DialogDescription>
         </DialogHeader>
         <div className="max-h-[60vh] space-y-1.5 overflow-y-auto">
           {query.isLoading ? (
@@ -39,7 +39,7 @@ export function ActivityPanel({ open, onOpenChange }: { open: boolean; onOpenCha
               <Skeleton className="h-12 w-full" />
             </div>
           ) : records.length === 0 ? (
-            <p className="py-6 text-center text-sm text-[var(--text-muted)]">No tool calls yet — anything the assistant looks up or does on your behalf will show up here.</p>
+            <p className="py-6 text-center text-sm text-[var(--text-muted)]">{tr("No tool calls yet — anything the assistant looks up or does on your behalf will show up here.")}</p>
           ) : (
             records.map((r) => (
               <details key={r.id} className="group rounded-md border border-[var(--border)] px-3 py-2 text-sm">

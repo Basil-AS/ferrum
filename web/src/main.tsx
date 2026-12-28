@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
@@ -19,6 +20,7 @@ import { TipLayer } from "@/components/ui/tip-layer"
 const demo = import.meta.env.MODE === "demo"
 if (demo) (await import("./demo/demoApi")).installDemoApi()
 const Router = demo ? HashRouter : BrowserRouter
+document.documentElement.lang = locale()
 
 const queryClient = new QueryClient({
   // Realtime-by-default: every query polls unless it opts out (pass

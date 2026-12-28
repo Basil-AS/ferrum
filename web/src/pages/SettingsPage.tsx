@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { AlertTriangle, ChevronRight, ExternalLink, Settings as SettingsIcon } from "lucide-react"
 import { useEffect, useState } from "react"
@@ -68,8 +69,8 @@ export function SettingsPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Settings"
-        description="Sign-in, notifications, background checks and integrations for everyone on this Ferrum instance."
+        title={tr("Settings")}
+        description={tr("Sign-in, notifications, background checks and integrations for everyone on this Ferrum instance.")}
         icon={SettingsIcon}
       />
 
@@ -78,7 +79,7 @@ export function SettingsPage() {
           them everywhere else. Plain fragment links — the browser scrolls
           <main> to the section; the highlighted entry follows the scroll. */}
       <div className="xl:grid xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6">
-        <nav aria-label="Settings sections" className="mb-4 xl:sticky xl:top-0 xl:mb-0 xl:self-start xl:pt-1">
+        <nav aria-label={tr("Settings sections")} className="mb-4 xl:sticky xl:top-0 xl:mb-0 xl:self-start xl:pt-1">
           <ul className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 md:-mx-6 md:px-6 xl:mx-0 xl:flex-col xl:gap-0.5 xl:overflow-visible xl:px-0">
             {SECTIONS.map((sec) => (
               <li key={sec.id} className="shrink-0">
@@ -111,8 +112,8 @@ export function SettingsPage() {
             <span className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-[var(--text-muted)]" />
               <span>
-                <span className="font-medium">Alert thresholds &amp; rules</span>
-                <span className="ml-2 text-[var(--text-muted)]">— create, edit, and delete threshold rules on the Alerts page</span>
+                <span className="font-medium">{tr("Alert thresholds & rules")}</span>
+                <span className="ml-2 text-[var(--text-muted)]">{tr("— create, edit, and delete threshold rules on the Alerts page")}</span>
               </span>
             </span>
             <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
@@ -126,15 +127,15 @@ export function SettingsPage() {
 
           <section id="datacenter" className="scroll-mt-4 space-y-4">
             {isError ? (
-              <ErrorState title="Couldn't load connections" onRetry={refetch} />
+              <ErrorState title={tr("Couldn't load connections")} onRetry={refetch} />
             ) : isLoading ? (
               <Skeleton className="h-28 max-w-xs" />
             ) : (
               <div className="max-w-xs space-y-1.5">
-                <Label>Connection</Label>
+                <Label>{tr("Connection")}</Label>
                 <Select value={connId} onValueChange={setConnId}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a connection..." />
+                    <SelectValue placeholder={tr("Select a connection...")} />
                   </SelectTrigger>
                   <SelectContent>
                     {connections.map((c) => (
@@ -199,8 +200,8 @@ function AboutCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>About Ferrum</CardTitle>
-        <CardDescription>Fleet control for Proxmox VE — open source, self-hosted.</CardDescription>
+        <CardTitle>{tr("About Ferrum")}</CardTitle>
+        <CardDescription>{tr("Fleet control for Proxmox VE — open source, self-hosted.")}</CardDescription>
       </CardHeader>
       <CardContent>
         <a
@@ -237,7 +238,7 @@ function DatacenterOptionsForm({
   const save = useMutation({
     mutationFn: () => api.put(`/connections/${connId}/cluster/options`, { ...form, raw: undefined, extra: parseExtraLines(extraText) }),
     onSuccess: () => {
-      toast.success("Datacenter options saved")
+      toast.success(tr("Datacenter options saved"))
       setExtraText("")
       queryClient.invalidateQueries({ queryKey: ["datacenter-options", connId] })
     },
@@ -248,9 +249,9 @@ function DatacenterOptionsForm({
     const keys = dangerousExtraKeys(parseExtraLines(extraText))
     if (keys.length > 0) {
       const ok = await confirm({
-        title: "Advanced option runs on the host",
+        title: tr("Advanced option runs on the host"),
         description: `"${keys.join(", ")}" ${keys.length > 1 ? "are" : "is"} not sandboxed like normal datacenter config — it can run arbitrary code on cluster nodes. Only continue if you trust this configuration.`,
-        confirmLabel: "Save anyway",
+        confirmLabel: tr("Save anyway"),
       })
       if (!ok) return
     }
@@ -267,14 +268,14 @@ function DatacenterOptionsForm({
     <>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label>Keyboard layout</Label>
+          <Label>{tr("Keyboard layout")}</Label>
           <Input value={form.keyboard ?? ""} onChange={(e) => setForm({ ...form, keyboard: e.target.value })} placeholder="en-us" />
         </div>
         <div className="space-y-1.5">
-          <Label>Console viewer</Label>
+          <Label>{tr("Console viewer")}</Label>
           <Select value={form.console ?? ""} onValueChange={(v) => setForm({ ...form, console: v })}>
             <SelectTrigger>
-              <SelectValue placeholder="Default" />
+              <SelectValue placeholder={tr("Default")} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="html5">HTML5 (noVNC)</SelectItem>
@@ -284,25 +285,25 @@ function DatacenterOptionsForm({
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label>HTTP proxy</Label>
+          <Label>{tr("HTTP proxy")}</Label>
           <Input value={form.http_proxy ?? ""} onChange={(e) => setForm({ ...form, http_proxy: e.target.value })} placeholder="http://proxy:8080" />
         </div>
         <div className="space-y-1.5">
-          <Label>Notification email from</Label>
+          <Label>{tr("Notification email from")}</Label>
           <Input value={form.email_from ?? ""} onChange={(e) => setForm({ ...form, email_from: e.target.value })} placeholder="proxmox@example.com" />
         </div>
         <div className="space-y-1.5">
-          <Label>MAC address prefix</Label>
+          <Label>{tr("MAC address prefix")}</Label>
           <Input value={form.mac_prefix ?? ""} onChange={(e) => setForm({ ...form, mac_prefix: e.target.value })} placeholder="BC:24:11" />
         </div>
       </div>
       <div className="space-y-1.5">
-        <Label>Description (cluster-wide MOTD)</Label>
+        <Label>{tr("Description (cluster-wide MOTD)")}</Label>
         <Textarea className="font-sans" rows={3} value={form.description ?? ""} onChange={(e) => setForm({ ...form, description: e.target.value })} />
       </div>
       {otherOptions.length > 0 && (
         <div className="space-y-1.5">
-          <Label>Other options set on this cluster</Label>
+          <Label>{tr("Other options set on this cluster")}</Label>
           <div className="flex flex-wrap gap-1.5">
             {otherOptions.map(([k, v]) => (
               <Badge key={k}>{k}: {String(v)}</Badge>
@@ -311,7 +312,7 @@ function DatacenterOptionsForm({
         </div>
       )}
       <div className="space-y-1.5">
-        <Label>Advanced: additional options (one key=value per line)</Label>
+        <Label>{tr("Advanced: additional options (one key=value per line)")}</Label>
         <Textarea
           className="text-xs"
           rows={2}
@@ -319,16 +320,12 @@ function DatacenterOptionsForm({
           value={extraText}
           onChange={(e) => setExtraText(e.target.value)}
         />
-        <p className="text-xs text-[var(--text-muted)]">
-          Sets any datacenter option PVE supports beyond the fields above. Send a key with an empty value (e.g. "bwlimit=") to clear it.
-        </p>
+        <p className="text-xs text-[var(--text-muted)]">{tr("Sets any datacenter option PVE supports beyond the fields above. Send a key with an empty value (e.g. \"bwlimit=\") to clear it.")}</p>
       </div>
       <FormError
         message={save.error instanceof ApiError ? save.error.message : save.error ? "Couldn't save datacenter options — try again." : null}
       />
-      <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => void submitSave()}>
-        Save options
-      </Button>
+      <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => void submitSave()}>{tr("Save options")}</Button>
     </>
   )
 }
@@ -342,11 +339,11 @@ function DatacenterOptionsSection({ connId }: { connId: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Datacenter options</CardTitle>
+        <CardTitle>{tr("Datacenter options")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {optionsQuery.isError ? (
-          <ErrorState title="Couldn't load datacenter options" onRetry={optionsQuery.refetch} />
+          <ErrorState title={tr("Couldn't load datacenter options")} onRetry={optionsQuery.refetch} />
         ) : optionsQuery.isLoading ? (
           <div className="space-y-3" aria-busy>
             <Skeleton className="h-9 w-full" />
@@ -369,10 +366,10 @@ function SubscriptionCard({ connId, nodes }: { connId: string; nodes: ClusterRes
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Support status</CardTitle>
+        <CardTitle>{tr("Support status")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
-        {nodes.length === 0 && <p className="text-sm text-[var(--text-muted)]">No nodes reported for this connection.</p>}
+        {nodes.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No nodes reported for this connection.")}</p>}
         {nodes.map((n) => (
           <NodeSubscriptionRow key={n.node} connId={connId} node={n.node} />
         ))}
@@ -395,11 +392,11 @@ function NodeSubscriptionRow({ connId, node }: { connId: string; node: string })
         {subQuery.data?.productname && <p className="text-xs text-[var(--text-muted)]">{subQuery.data.productname}</p>}
       </div>
       {subQuery.isLoading ? (
-        <span className="text-xs text-[var(--text-muted)]">Checking...</span>
+        <span className="text-xs text-[var(--text-muted)]">{tr("Checking...")}</span>
       ) : subQuery.data ? (
         <Badge variant={subQuery.data.status === "Active" ? "ok" : "default"}>{subQuery.data.status}</Badge>
       ) : (
-        <span className="text-xs text-[var(--text-muted)]">Unavailable</span>
+        <span className="text-xs text-[var(--text-muted)]">{tr("Unavailable")}</span>
       )}
     </div>
   )

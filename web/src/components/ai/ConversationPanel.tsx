@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { ListChecks, MessageSquarePlus, X } from "lucide-react"
 import { useState } from "react"
 import { ConversationList, SelectionBar } from "@/components/ai/ConversationList"
@@ -47,7 +48,7 @@ export function ConversationPanel({
     if (
       await confirm({
         title: `Delete ${n} conversation${n === 1 ? "" : "s"}?`,
-        description: "These conversations are only stored in this browser and can't be recovered.",
+        description: tr("These conversations are only stored in this browser and can't be recovered."),
       })
     ) {
       onDelete([...selectedIds])
@@ -56,7 +57,7 @@ export function ConversationPanel({
   }
 
   async function handleDelete(id: string, title: string) {
-    if (await confirm({ title: `Delete "${title}"?`, description: "This conversation is only stored in this browser and can't be recovered." })) {
+    if (await confirm({ title: `Delete "${title}"?`, description: tr("This conversation is only stored in this browser and can't be recovered.") })) {
       onDelete([id])
     }
   }
@@ -65,8 +66,7 @@ export function ConversationPanel({
     <>
       <div className="flex items-center gap-1">
         <Button size="sm" variant="secondary" className="flex-1 justify-start" onClick={onNew}>
-          <MessageSquarePlus className="h-3.5 w-3.5" /> New chat
-        </Button>
+          <MessageSquarePlus className="h-3.5 w-3.5" />{tr(" New chat")}</Button>
         {conversations.length > 0 && (
           <Button
             size="sm"

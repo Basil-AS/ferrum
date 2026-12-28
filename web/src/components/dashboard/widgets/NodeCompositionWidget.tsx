@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { StackedBarChart } from "@/components/charts/StackedBarChart"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
 import { useScopedInventory } from "@/lib/fleet"
@@ -25,7 +26,7 @@ export function NodeCompositionWidget({ settings }: { settings: WidgetSettings }
   const rows = allNodes.slice(0, 10)
 
   if (rows.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No guests reporting yet.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No guests reporting yet.")}</p>
   }
 
   return (
@@ -33,8 +34,8 @@ export function NodeCompositionWidget({ settings }: { settings: WidgetSettings }
       <StackedBarChart
         data={rows}
         series={[
-          { key: "qemu", label: "VMs", color: "var(--chart-1)" },
-          { key: "lxc", label: "Containers", color: "var(--chart-2)" },
+          { key: "qemu", label: tr("VMs"), color: "var(--chart-1)" },
+          { key: "lxc", label: tr("Containers"), color: "var(--chart-2)" },
         ]}
         height={Math.max(110, rows.length * 26)}
         showLegend

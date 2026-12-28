@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { AlertTriangle, Bell, Check, Copy, KeyRound, ShieldCheck, ShieldOff, UserRound } from "lucide-react"
 import { useState } from "react"
@@ -27,37 +28,37 @@ interface PersonalPreferences {
 }
 
 const LANDING_PAGES = [
-  { value: "/", label: "Fleet Overview" },
-  { value: "/dashboard", label: "Custom Dashboard" },
-  { value: "/inventory", label: "Inventory" },
-  { value: "/topology", label: "Topology" },
-  { value: "/storage", label: "Storage" },
-  { value: "/pools", label: "Resource Pools" },
-  { value: "/ha", label: "High Availability" },
-  { value: "/backups", label: "Backups" },
-  { value: "/firewall", label: "Firewall" },
-  { value: "/alerts", label: "Alerts" },
-  { value: "/tasks", label: "Task Center" },
+  { value: "/", label: tr("Fleet Overview") },
+  { value: "/dashboard", label: tr("Custom Dashboard") },
+  { value: "/inventory", label: tr("Inventory") },
+  { value: "/topology", label: tr("Topology") },
+  { value: "/storage", label: tr("Storage") },
+  { value: "/pools", label: tr("Resource Pools") },
+  { value: "/ha", label: tr("High Availability") },
+  { value: "/backups", label: tr("Backups") },
+  { value: "/firewall", label: tr("Firewall") },
+  { value: "/alerts", label: tr("Alerts") },
+  { value: "/tasks", label: tr("Task Center") },
   // Kept in sync with Settings' new-account defaults (DefaultPreferencesCard).
-  { value: "/ai-assistant", label: "AI Assistant" },
+  { value: "/ai-assistant", label: tr("AI Assistant") },
 ]
 
 // Admin-only destinations — an admin who lives in the audit log or webhooks
 // couldn't previously land there. Non-admins never see these (the routes
 // themselves redirect non-admins).
 const ADMIN_LANDING_PAGES = [
-  { value: "/connections", label: "Connections" },
-  { value: "/users", label: "Users" },
-  { value: "/webhooks", label: "Webhooks" },
-  { value: "/audit", label: "Audit Log" },
-  { value: "/settings", label: "Settings" },
+  { value: "/connections", label: tr("Connections") },
+  { value: "/users", label: tr("Users") },
+  { value: "/webhooks", label: tr("Webhooks") },
+  { value: "/audit", label: tr("Audit Log") },
+  { value: "/settings", label: tr("Settings") },
 ]
 
 function landingPages(user: User | null) {
   return [
     ...LANDING_PAGES,
-    ...(isAllowed(user, "manager") ? [{ value: "/cluster", label: "Cluster & SDN" }] : []),
-    ...(isAllowed(user, "operator") ? [{ value: "/bulk-operations", label: "Bulk Operations" }] : []),
+    ...(isAllowed(user, "manager") ? [{ value: "/cluster", label: tr("Cluster & SDN") }] : []),
+    ...(isAllowed(user, "operator") ? [{ value: "/bulk-operations", label: tr("Bulk Operations") }] : []),
     ...(user?.isAdmin ? ADMIN_LANDING_PAGES : []),
   ]
 }
@@ -75,9 +76,8 @@ function PersonalPreferencesCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Bell className="h-4 w-4" /> Notifications &amp; navigation
-        </CardTitle>
-        <CardDescription>Personal to your account — doesn't change anyone else's.</CardDescription>
+          <Bell className="h-4 w-4" />{tr(" Notifications & navigation")}</CardTitle>
+        <CardDescription>{tr("Personal to your account — doesn't change anyone else's.")}</CardDescription>
       </CardHeader>
       <CardContent>
         {query.isLoading ? (
@@ -100,7 +100,7 @@ function PersonalPreferencesForm({ initial }: { initial: PersonalPreferences }) 
     onSuccess: (data) => {
       // Saves instantly on every toggle — say so, or the change reaching the
       // server is invisible.
-      toast.success("Saved")
+      toast.success(tr("Saved"))
       queryClient.setQueryData(["auth", "preferences"], (old: object | undefined) => ({ ...old, ...data }))
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to save"),
@@ -115,16 +115,13 @@ function PersonalPreferencesForm({ initial }: { initial: PersonalPreferences }) 
     <div className="space-y-4">
       <div className="flex items-center justify-between rounded-md border border-[var(--border)] px-3 py-2.5">
         <div>
-          <p className="text-sm font-medium">Email me alert notifications</p>
-          <p className="text-xs text-[var(--text-muted)]">
-            Sent to {user?.email || "your account email"} whenever an alert first triggers, on top of any admin-configured recipients.
-            Requires the admin to have SMTP enabled in Settings.
-          </p>
+          <p className="text-sm font-medium">{tr("Email me alert notifications")}</p>
+          <p className="text-xs text-[var(--text-muted)]">{tr("Sent to ")}{user?.email || "your account email"}{tr(" whenever an alert first triggers, on top of any admin-configured recipients. Requires the admin to have SMTP enabled in Settings.")}</p>
         </div>
-        <Switch aria-label="Email me alert notifications" checked={form.notifyEmail} onCheckedChange={(v) => update({ ...form, notifyEmail: v })} />
+        <Switch aria-label={tr("Email me alert notifications")} checked={form.notifyEmail} onCheckedChange={(v) => update({ ...form, notifyEmail: v })} />
       </div>
       <div className="max-w-xs space-y-1.5">
-        <Label>Landing page</Label>
+        <Label>{tr("Landing page")}</Label>
         <Select value={form.landingPage || "/"} onValueChange={(v) => update({ ...form, landingPage: v })}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -133,9 +130,9 @@ function PersonalPreferencesForm({ initial }: { initial: PersonalPreferences }) 
             ))}
           </SelectContent>
         </Select>
-        <p className="text-xs text-[var(--text-muted)]">Which page opens right after you sign in.</p>
+        <p className="text-xs text-[var(--text-muted)]">{tr("Which page opens right after you sign in.")}</p>
       </div>
-      <p className="text-xs text-[var(--text-faint)]">Changes are saved automatically.</p>
+      <p className="text-xs text-[var(--text-faint)]">{tr("Changes are saved automatically.")}</p>
     </div>
   )
 }
@@ -176,7 +173,7 @@ export function ProfilePage() {
       setCode("")
       queryClient.invalidateQueries({ queryKey: ["totp-status"] })
       refresh()
-      toast.success("Two-factor authentication enabled")
+      toast.success(tr("Two-factor authentication enabled"))
     },
     // Failure surfaces inline under the code field, not a toast — the code
     // being corrected is right there.
@@ -189,7 +186,7 @@ export function ProfilePage() {
       refresh()
       setShowDisable(false)
       setDisablePassword("")
-      toast.success("Two-factor authentication disabled")
+      toast.success(tr("Two-factor authentication disabled"))
     },
     // Failure surfaces inline under the password field, not a toast.
   })
@@ -197,7 +194,7 @@ export function ProfilePage() {
   function copyRecoveryCodes() {
     if (!recoveryCodes) return
     void copyText(recoveryCodes.join("\n")).then((ok) =>
-      ok ? toast.success("Copied to clipboard") : toast.error("Could not copy — select the codes and copy them manually"),
+      ok ? toast.success(tr("Copied to clipboard")) : toast.error(tr("Could not copy — select the codes and copy them manually")),
     )
   }
 
@@ -209,7 +206,7 @@ export function ProfilePage() {
     // controls together despite plenty of unused space beside it.
     <div className="space-y-4">
       <PageHeader
-        title="Profile & Security"
+        title={tr("Profile & Security")}
         description={user ? `${user.username} · ${user.email}` : undefined}
         icon={UserRound}
       />
@@ -219,39 +216,34 @@ export function ProfilePage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4" /> Two-factor authentication
-          </CardTitle>
-          <CardDescription>Require a code from an authenticator app in addition to your password.</CardDescription>
+            <ShieldCheck className="h-4 w-4" />{tr(" Two-factor authentication")}</CardTitle>
+          <CardDescription>{tr("Require a code from an authenticator app in addition to your password.")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {recoveryCodes ? (
             <div className="space-y-3">
               <div className="flex items-center gap-2 rounded-md border border-[var(--status-warn)] bg-[color-mix(in_oklab,var(--status-warn)_10%,transparent)] px-3 py-2 text-sm">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--status-warn)]" />
-                Save these recovery codes now — each can be used once if you lose access to your authenticator, and they won't be shown again.
-              </div>
+                <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--status-warn)]" />{tr("Save these recovery codes now — each can be used once if you lose access to your authenticator, and they won't be shown again.")}</div>
               <div className="grid grid-cols-2 gap-2 rounded-md bg-[var(--bg-muted)] p-3 font-mono text-sm">
                 {recoveryCodes.map((c) => <span key={c}>{c}</span>)}
               </div>
               <div className="flex gap-2">
                 <Button size="sm" variant="secondary" onClick={copyRecoveryCodes}>
-                  <Copy className="h-3.5 w-3.5" /> Copy codes
-                </Button>
+                  <Copy className="h-3.5 w-3.5" />{tr(" Copy codes")}</Button>
                 <Button size="sm" onClick={() => setRecoveryCodes(null)}>
-                  <Check className="h-3.5 w-3.5" /> Done
-                </Button>
+                  <Check className="h-3.5 w-3.5" />{tr(" Done")}</Button>
               </div>
             </div>
           ) : enrollment ? (
             <div className="space-y-3">
-              <p className="text-sm text-[var(--text-muted)]">Scan this QR code with your authenticator app, then enter the 6-digit code it generates.</p>
+              <p className="text-sm text-[var(--text-muted)]">{tr("Scan this QR code with your authenticator app, then enter the 6-digit code it generates.")}</p>
               {/* bg-white is deliberate, not a missed theme token: the PNG
                   has no transparency, and a QR scanner needs real light
                   quiet-zone contrast — var(--bg-surface) would break
                   scannability in dark mode. */}
               <img
                 src={`data:image/png;base64,${enrollment.qrCodePng}`}
-                alt="TOTP QR code"
+                alt={tr("TOTP QR code")}
                 className="mx-auto h-48 w-48 rounded-md border border-[var(--border)] bg-white p-2"
               />
               <p className="text-center font-mono text-xs text-[var(--text-muted)]">{enrollment.secret}</p>
@@ -266,7 +258,7 @@ export function ProfilePage() {
               />
               <div className="flex items-end gap-2">
                 <div className="flex-1 space-y-1.5">
-                  <Label htmlFor="confirm-code">Verification code</Label>
+                  <Label htmlFor="confirm-code">{tr("Verification code")}</Label>
                   <Input
                     id="confirm-code"
                     value={code}
@@ -278,11 +270,9 @@ export function ProfilePage() {
                     autoFocus
                   />
                 </div>
-                <Button loading={confirmMutation.isPending} disabled={!code} onClick={() => confirmMutation.mutate()}>
-                  Confirm
-                </Button>
+                <Button loading={confirmMutation.isPending} disabled={!code} onClick={() => confirmMutation.mutate()}>{tr("Confirm")}</Button>
               </div>
-              <Button size="sm" variant="ghost" onClick={() => setEnrollment(null)}>Cancel</Button>
+              <Button size="sm" variant="ghost" onClick={() => setEnrollment(null)}>{tr("Cancel")}</Button>
             </div>
           ) : (
             <div className="flex items-center justify-between">
@@ -291,28 +281,23 @@ export function ProfilePage() {
                   <Skeleton className="h-5 w-20" />
                 ) : statusQuery.isError ? (
                   <span className="flex items-center gap-2">
-                    <Badge variant="warn">Status unknown</Badge>
-                    <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => void statusQuery.refetch()}>
-                      Retry
-                    </Button>
+                    <Badge variant="warn">{tr("Status unknown")}</Badge>
+                    <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => void statusQuery.refetch()}>{tr("Retry")}</Button>
                   </span>
                 ) : (
-                  <Badge variant={statusQuery.data?.enabled ? "ok" : "default"}>{statusQuery.data?.enabled ? "Enabled" : "Disabled"}</Badge>
+                  <Badge variant={statusQuery.data?.enabled ? "ok" : "default"}>{statusQuery.data?.enabled ? tr("Enabled") : tr("Disabled")}</Badge>
                 )}
                 {statusQuery.data?.enabled && (
                   <span className="text-xs text-[var(--text-muted)] tabular">
-                    {statusQuery.data.remainingRecoveryCodes} recovery codes remaining
-                  </span>
+                    {statusQuery.data.remainingRecoveryCodes}{tr(" recovery codes remaining")}</span>
                 )}
               </div>
               {statusQuery.data?.enabled ? (
                 <Button size="sm" variant="destructive" onClick={() => setShowDisable((s) => !s)}>
-                  <ShieldOff className="h-3.5 w-3.5" /> Disable
-                </Button>
+                  <ShieldOff className="h-3.5 w-3.5" />{tr(" Disable")}</Button>
               ) : (
                 <Button size="sm" loading={enrollMutation.isPending} onClick={() => enrollMutation.mutate()}>
-                  {!enrollMutation.isPending && <KeyRound className="h-3.5 w-3.5" />} Enable 2FA
-                </Button>
+                  {!enrollMutation.isPending && <KeyRound className="h-3.5 w-3.5" />}{tr(" Enable 2FA")}</Button>
               )}
             </div>
           )}
@@ -330,7 +315,7 @@ export function ProfilePage() {
               />
               <div className="flex items-end gap-2">
                 <div className="flex-1 space-y-1.5">
-                  <Label htmlFor="disable-password">Confirm your password to disable 2FA</Label>
+                  <Label htmlFor="disable-password">{tr("Confirm your password to disable 2FA")}</Label>
                   <Input
                     id="disable-password"
                     type="password"
@@ -339,12 +324,8 @@ export function ProfilePage() {
                     onChange={(e) => setDisablePassword(e.target.value)}
                   />
                 </div>
-                <Button variant="destructive" disabled={!disablePassword || disableMutation.isPending} loading={disableMutation.isPending} onClick={() => disableMutation.mutate()}>
-                  Disable 2FA
-                </Button>
-                <Button variant="ghost" onClick={() => setShowDisable(false)}>
-                  Cancel
-                </Button>
+                <Button variant="destructive" disabled={!disablePassword || disableMutation.isPending} loading={disableMutation.isPending} onClick={() => disableMutation.mutate()}>{tr("Disable 2FA")}</Button>
+                <Button variant="ghost" onClick={() => setShowDisable(false)}>{tr("Cancel")}</Button>
               </div>
             </div>
           )}

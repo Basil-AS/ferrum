@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQuery } from "@tanstack/react-query"
 import { ShieldCheck } from "lucide-react"
 import { useEffect, useState } from "react"
@@ -75,12 +76,12 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout title={pendingToken ? "Two-factor verification" : "Sign in to Ferrum"}>
+    <AuthLayout title={pendingToken ? tr("Two-factor verification") : tr("Sign in to Ferrum")}>
       {!pendingToken ? (
         <form onSubmit={onSubmit} className="space-y-4">
           <FormError message={error} />
           <div className="space-y-1.5">
-            <Label htmlFor="username">Username</Label>
+            <Label htmlFor="username">{tr("Username")}</Label>
             <Input
               id="username"
               autoFocus
@@ -91,7 +92,7 @@ export function LoginPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{tr("Password")}</Label>
             <Input
               id="password"
               type="password"
@@ -101,16 +102,12 @@ export function LoginPage() {
               onChange={(e) => setForm({ ...form, password: e.target.value })}
             />
           </div>
-          <Button type="submit" className="w-full" loading={submitting}>
-            Sign in
-          </Button>
+          <Button type="submit" className="w-full" loading={submitting}>{tr("Sign in")}</Button>
 
           {sso?.enabled && (
             <>
               <div className="flex items-center gap-3 text-xs text-[var(--text-faint)]">
-                <div className="h-px flex-1 bg-[var(--border)]" />
-                or
-                <div className="h-px flex-1 bg-[var(--border)]" />
+                <div className="h-px flex-1 bg-[var(--border)]" />{tr("or")}<div className="h-px flex-1 bg-[var(--border)]" />
               </div>
               <Button
                 type="button"
@@ -119,8 +116,7 @@ export function LoginPage() {
                 onClick={() => {
                   window.location.href = "/api/v1/auth/oidc/login"
                 }}
-              >
-                Continue with {sso.displayName}
+              >{tr("Continue with ")}{sso.displayName}
               </Button>
             </>
           )}
@@ -128,12 +124,10 @@ export function LoginPage() {
       ) : (
         <form onSubmit={onSubmitTotp} className="space-y-4">
           <div className="flex items-start gap-2 rounded-md bg-[var(--bg-muted)] px-3 py-2.5 text-xs leading-relaxed text-[var(--text-muted)]">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
-            Enter the 6-digit code from your authenticator app, or one of your recovery codes.
-          </div>
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />{tr("Enter the 6-digit code from your authenticator app, or one of your recovery codes.")}</div>
           <FormError message={error} />
           <div className="space-y-1.5">
-            <Label htmlFor="code">Authentication code</Label>
+            <Label htmlFor="code">{tr("Authentication code")}</Label>
             <Input
               id="code"
               autoFocus
@@ -146,9 +140,7 @@ export function LoginPage() {
               className="text-center font-mono text-lg tracking-[0.4em]"
             />
           </div>
-          <Button type="submit" className="w-full" loading={submitting} disabled={!code}>
-            Verify
-          </Button>
+          <Button type="submit" className="w-full" loading={submitting} disabled={!code}>{tr("Verify")}</Button>
           <button
             type="button"
             className="w-full text-center text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
@@ -157,9 +149,7 @@ export function LoginPage() {
               setCode("")
               setError(null)
             }}
-          >
-            Back to sign in
-          </button>
+          >{tr("Back to sign in")}</button>
         </form>
       )}
     </AuthLayout>

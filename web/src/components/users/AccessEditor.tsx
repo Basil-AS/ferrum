@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ACCESS_LABELS, type AccessLevel, type UserAccess } from "@/lib/api"
@@ -25,20 +26,20 @@ export function AccessEditor({ value, onChange }: { value: UserAccess; onChange:
 
   return (
     <fieldset className="space-y-3 rounded-md border border-[var(--border)] p-3">
-      <legend className="px-1 text-sm font-medium">Access</legend>
+      <legend className="px-1 text-sm font-medium">{tr("Access")}</legend>
       <div className="max-w-sm space-y-1.5">
-        <Label>All clusters and backup servers</Label>
+        <Label>{tr("All clusters and backup servers")}</Label>
         <Select value={value.default} onValueChange={(v) => onChange({ ...value, default: v as AccessLevel })}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             {LEVELS.map((l) => <SelectItem key={l} value={l}>{ACCESS_LABELS[l]}</SelectItem>)}
           </SelectContent>
         </Select>
-        <p className="text-xs text-[var(--text-muted)]">{DESCRIPTIONS[value.default]} Also applies to ones added later.</p>
+        <p className="text-xs text-[var(--text-muted)]">{DESCRIPTIONS[value.default]}{tr(" Also applies to ones added later.")}</p>
       </div>
       {(connections ?? []).length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-[var(--text-muted)]">Different for</p>
+          <p className="text-xs font-medium text-[var(--text-muted)]">{tr("Different for")}</p>
           <ul className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
             {connections!.map((c) => {
               const level = value.connections[c.id]
@@ -48,7 +49,7 @@ export function AccessEditor({ value, onChange }: { value: UserAccess; onChange:
                   <Select value={level ?? "default"} onValueChange={(v) => setConnection(c.id, v)}>
                     <SelectTrigger className="w-48" aria-label={`Access to ${c.name}`}><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="default">Same as above</SelectItem>
+                      <SelectItem value="default">{tr("Same as above")}</SelectItem>
                       {LEVELS.map((l) => <SelectItem key={l} value={l}>{ACCESS_LABELS[l]}</SelectItem>)}
                     </SelectContent>
                   </Select>

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Send, Square, Terminal } from "lucide-react"
 import { useMemo, useState } from "react"
 import { SLASH_COMMANDS, type SlashCommand } from "@/components/ai/commands"
@@ -58,7 +59,7 @@ export function ChatComposer({
       <div className="flex items-end gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-1.5 pl-3.5 shadow-sm transition-colors focus-within:border-brand-500/60 focus-within:ring-2 focus-within:ring-[var(--ring)]">
         <textarea
           value={draft}
-          aria-label="Message the AI assistant"
+          aria-label={tr("Message the AI assistant")}
           onChange={(e) => {
             onDraftChange(e.target.value)
             setSlashDismissed(false)
@@ -92,12 +93,12 @@ export function ChatComposer({
               onSend()
             }
           }}
-          placeholder="Ask about your fleet, or type / for commands… (Shift+Enter for a new line)"
+          placeholder={tr("Ask about your fleet, or type / for commands… (Shift+Enter for a new line)")}
           rows={1}
           className="max-h-32 flex-1 resize-none bg-transparent py-1.5 text-sm outline-none"
         />
         {answering ? (
-          <Button variant="secondary" className="shrink-0" size="icon" onClick={onStop} data-tip="Stop generating" aria-label="Stop generating">
+          <Button variant="secondary" className="shrink-0" size="icon" onClick={onStop} data-tip="Stop generating" aria-label={tr("Stop generating")}>
             <Square className="h-3.5 w-3.5" />
           </Button>
         ) : (
@@ -107,7 +108,7 @@ export function ChatComposer({
             onClick={onSend}
             disabled={!draft.trim() || busy}
             data-tip={busy ? "Another conversation is still answering" : "Send"}
-            aria-label="Send message"
+            aria-label={tr("Send message")}
           >
             <Send className="h-3.5 w-3.5" />
           </Button>

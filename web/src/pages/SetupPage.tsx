@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useState } from "react"
 import { AuthLayout } from "@/components/layout/AuthLayout"
 import { Button } from "@/components/ui/button"
@@ -29,13 +30,13 @@ export function SetupPage() {
 
   return (
     <AuthLayout
-      title="Welcome to Ferrum"
+      title={tr("Welcome to Ferrum")}
       subtitle="Create the first admin account to get started."
     >
       <form onSubmit={onSubmit} className="space-y-4">
         <FormError message={error} />
         <div className="space-y-1.5">
-          <Label htmlFor="username">Username</Label>
+          <Label htmlFor="username">{tr("Username")}</Label>
           <Input
             id="username"
             required
@@ -46,7 +47,7 @@ export function SetupPage() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{tr("Email")}</Label>
           <Input
             id="email"
             type="email"
@@ -57,7 +58,7 @@ export function SetupPage() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{tr("Password")}</Label>
           <Input
             id="password"
             type="password"
@@ -68,11 +69,9 @@ export function SetupPage() {
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
-          <p id="setup-password-hint" className="text-xs text-[var(--text-faint)]">Minimum 8 characters.</p>
+          <p id="setup-password-hint" className="text-xs text-[var(--text-faint)]">{tr("Minimum 8 characters.")}</p>
         </div>
-        <Button type="submit" className="w-full" loading={submitting}>
-          Create admin account
-        </Button>
+        <Button type="submit" className="w-full" loading={submitting}>{tr("Create admin account")}</Button>
       </form>
     </AuthLayout>
   )

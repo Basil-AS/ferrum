@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQuery } from "@tanstack/react-query"
 import { Command } from "cmdk"
 import {
@@ -38,28 +39,28 @@ import { useTheme, type ThemePreference } from "@/lib/theme"
 import { prefetchRoute } from "@/lib/routes"
 
 const pages = [
-  { to: "/", label: "Fleet Overview", icon: Waypoints },
-  { to: "/dashboard", label: "Custom Dashboard", icon: LayoutDashboard },
-  { to: "/inventory", label: "Inventory", icon: Server },
-  { to: "/services", label: "Services / Сервисы", icon: Server },
-  { to: "/topology", label: "Topology", icon: Network },
-  { to: "/storage", label: "Storage", icon: Database },
-  { to: "/pbs", label: "PBS Backups", icon: DatabaseBackup },
-  { to: "/pools", label: "Resource Pools", icon: Layers },
-  { to: "/backups", label: "Backups", icon: HardDrive },
-  { to: "/ha", label: "High Availability", icon: ShieldCheck },
-  { to: "/firewall", label: "Firewall", icon: Shield },
-  { to: "/alerts", label: "Alerts", icon: AlertTriangle },
-  { to: "/tasks", label: "Task Center", icon: Terminal },
-  { to: "/ai-assistant", label: "AI Assistant", icon: Sparkles },
-  { to: "/cluster", label: "Cluster & SDN", icon: GitBranch, needs: "manager" as const },
-  { to: "/bulk-operations", label: "Bulk Operations", icon: Layers3, needs: "operator" as const },
-  { to: "/connections", label: "Connections", icon: Network, adminOnly: true },
-  { to: "/users", label: "Users", icon: Users, adminOnly: true },
-  { to: "/webhooks", label: "Webhooks", icon: Webhook, adminOnly: true },
-  { to: "/audit", label: "Audit Log", icon: ClipboardList, adminOnly: true },
-  { to: "/settings", label: "Settings", icon: Settings, adminOnly: true },
-  { to: "/profile", label: "Profile & security", icon: UserRound },
+  { to: "/", label: tr("Fleet Overview"), icon: Waypoints },
+  { to: "/dashboard", label: tr("Custom Dashboard"), icon: LayoutDashboard },
+  { to: "/inventory", label: tr("Inventory"), icon: Server },
+  { to: "/services", label: tr("Services / Сервисы"), icon: Server },
+  { to: "/topology", label: tr("Topology"), icon: Network },
+  { to: "/storage", label: tr("Storage"), icon: Database },
+  { to: "/pbs", label: tr("PBS Backups"), icon: DatabaseBackup },
+  { to: "/pools", label: tr("Resource Pools"), icon: Layers },
+  { to: "/backups", label: tr("Backups"), icon: HardDrive },
+  { to: "/ha", label: tr("High Availability"), icon: ShieldCheck },
+  { to: "/firewall", label: tr("Firewall"), icon: Shield },
+  { to: "/alerts", label: tr("Alerts"), icon: AlertTriangle },
+  { to: "/tasks", label: tr("Task Center"), icon: Terminal },
+  { to: "/ai-assistant", label: tr("AI Assistant"), icon: Sparkles },
+  { to: "/cluster", label: tr("Cluster & SDN"), icon: GitBranch, needs: "manager" as const },
+  { to: "/bulk-operations", label: tr("Bulk Operations"), icon: Layers3, needs: "operator" as const },
+  { to: "/connections", label: tr("Connections"), icon: Network, adminOnly: true },
+  { to: "/users", label: tr("Users"), icon: Users, adminOnly: true },
+  { to: "/webhooks", label: tr("Webhooks"), icon: Webhook, adminOnly: true },
+  { to: "/audit", label: tr("Audit Log"), icon: ClipboardList, adminOnly: true },
+  { to: "/settings", label: tr("Settings"), icon: Settings, adminOnly: true },
+  { to: "/profile", label: tr("Profile & security"), icon: UserRound },
 ]
 
 // cmdk mounts every item you hand it (its filter only hides non-matches with
@@ -90,9 +91,9 @@ export function CommandPalette() {
   const { theme, setTheme } = useTheme()
 
   const themeCommands: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
-    { value: "light", label: "Light theme", icon: Sun },
-    { value: "dark", label: "Dark theme", icon: Moon },
-    { value: "system", label: "System theme (follow OS)", icon: Monitor },
+    { value: "light", label: tr("Light theme"), icon: Sun },
+    { value: "dark", label: tr("Dark theme"), icon: Moon },
+    { value: "system", label: tr("System theme (follow OS)"), icon: Monitor },
   ]
 
   const { data: inventory } = useQuery({
@@ -218,7 +219,7 @@ export function CommandPalette() {
     <Command.Dialog
       open={open}
       onOpenChange={setOpen}
-      label="Command palette"
+      label={tr("Command palette")}
       overlayClassName="fixed inset-0 z-[350] bg-black/65 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in data-[state=closed]:animate-out data-[state=closed]:fade-out"
       contentClassName="fixed left-1/2 top-[12vh] z-[350] w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] shadow-lg data-[state=open]:animate-in data-[state=open]:fade-in data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-top-4 data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=closed]:zoom-out-95"
     >
@@ -233,7 +234,7 @@ export function CommandPalette() {
           autoFocus
           value={search}
           onValueChange={setSearch}
-          placeholder="Jump to a page, node, or guest…"
+          placeholder={tr("Jump to a page, node, or guest…")}
           className="h-9 w-full rounded-lg bg-transparent px-2 text-sm outline-none placeholder:text-[var(--text-muted)] focus-visible:outline-none"
         />
         <kbd className="shrink-0 rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-faint)]">
@@ -243,12 +244,10 @@ export function CommandPalette() {
       {/* Scroll only when the results genuinely don't fit — the cap tracks the
           viewport instead of a fixed 24rem. */}
       <Command.List className="max-h-[min(24rem,calc(100dvh-16rem))] overflow-y-auto p-2">
-        <Command.Empty className="px-3 py-8 text-center text-sm text-[var(--text-muted)]">
-          Nothing matches — try a page, node, or guest name.
-        </Command.Empty>
+        <Command.Empty className="px-3 py-8 text-center text-sm text-[var(--text-muted)]">{tr("Nothing matches — try a page, node, or guest name.")}</Command.Empty>
 
         <Command.Group
-          heading="Pages"
+          heading={tr("Pages")}
           className="text-xs text-[var(--text-muted)] [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.08em]"
         >
           {visiblePages.map((p) => (
@@ -266,7 +265,7 @@ export function CommandPalette() {
         </Command.Group>
 
         <Command.Group
-          heading="Help"
+          heading={tr("Help")}
           className="text-xs text-[var(--text-muted)] [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.08em]"
         >
           <Command.Item
@@ -278,13 +277,13 @@ export function CommandPalette() {
             className="group flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-[var(--text)] data-[selected=true]:bg-[var(--bg-muted)]"
           >
             <Keyboard className="h-4 w-4 shrink-0 text-[var(--text-muted)] group-data-[selected=true]:text-brand-500" aria-hidden />
-            <span className="truncate">Keyboard shortcuts</span>
+            <span className="truncate">{tr("Keyboard shortcuts")}</span>
             <kbd className="ml-auto shrink-0 rounded-sm border border-[var(--border)] bg-[var(--bg-surface)] px-1 py-px font-mono text-[10px] text-[var(--text-faint)]">?</kbd>
           </Command.Item>
         </Command.Group>
 
         <Command.Group
-          heading="Appearance"
+          heading={tr("Appearance")}
           className="text-xs text-[var(--text-muted)] [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.08em]"
         >
           {themeCommands.map((t) => (
@@ -300,9 +299,7 @@ export function CommandPalette() {
               <t.icon className="h-4 w-4 shrink-0 text-[var(--text-muted)] group-data-[selected=true]:text-brand-500" aria-hidden />
               <span className="truncate">{t.label}</span>
               {theme === t.value && (
-                <span className="ml-auto shrink-0 rounded-sm bg-[var(--bg-muted)] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">
-                  current
-                </span>
+                <span className="ml-auto shrink-0 rounded-sm bg-[var(--bg-muted)] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">{tr("current")}</span>
               )}
             </Command.Item>
           ))}
@@ -310,7 +307,7 @@ export function CommandPalette() {
 
         {nodes.length > 0 && (
           <Command.Group
-            heading="Nodes"
+            heading={tr("Nodes")}
             className="text-xs text-[var(--text-muted)] [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.08em]"
           >
             {nodes.map(({ connId, node }) => (
@@ -368,14 +365,11 @@ export function CommandPalette() {
 
       <div className="flex items-center gap-4 border-t border-[var(--border)] bg-[var(--bg-surface)] px-4 py-2 text-[10px] text-[var(--text-faint)]">
         <span className="flex items-center gap-1.5">
-          <kbd className="rounded-sm border border-[var(--border)] bg-[var(--bg-elevated)] px-1 py-px font-mono">↑↓</kbd> navigate
-        </span>
+          <kbd className="rounded-sm border border-[var(--border)] bg-[var(--bg-elevated)] px-1 py-px font-mono">↑↓</kbd>{tr(" navigate")}</span>
         <span className="flex items-center gap-1.5">
-          <kbd className="rounded-sm border border-[var(--border)] bg-[var(--bg-elevated)] px-1 py-px font-mono">↵</kbd> open
-        </span>
+          <kbd className="rounded-sm border border-[var(--border)] bg-[var(--bg-elevated)] px-1 py-px font-mono">↵</kbd>{tr(" open")}</span>
         <span className="ml-auto flex items-center gap-1.5">
-          <kbd className="rounded-sm border border-[var(--border)] bg-[var(--bg-elevated)] px-1 py-px font-mono">{modKey} K</kbd> toggle
-        </span>
+          <kbd className="rounded-sm border border-[var(--border)] bg-[var(--bg-elevated)] px-1 py-px font-mono">{modKey} K</kbd>{tr(" toggle")}</span>
       </div>
     </Command.Dialog>
   )

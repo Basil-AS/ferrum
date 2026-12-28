@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Link } from "react-router-dom"
 
 /** The "top N of everything" widgets (leaderboards, comparisons) cut their
@@ -10,8 +11,7 @@ export function WidgetViewAllLink({ to, shown, total }: { to: string; shown: num
     <Link
       to={to}
       className="mt-1.5 block shrink-0 text-center text-[11px] font-medium text-brand-600 hover:underline dark:text-brand-400"
-    >
-      View all {total} &rarr;
+    >{tr("View all ")}{total} &rarr;
     </Link>
   )
 }

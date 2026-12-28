@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { DatabaseBackup, Play, ScrollText } from "lucide-react"
@@ -80,30 +81,30 @@ export function PBSPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="PBS Backups"
-        description="Datastore browsing and maintenance across Proxmox Backup Server remotes."
+        title={tr("PBS Backups")}
+        description={tr("Datastore browsing and maintenance across Proxmox Backup Server remotes.")}
         icon={DatabaseBackup}
         onRefresh={refresh}
         refreshing={connectionsQuery.isRefetching || storesQuery.isRefetching}
       />
 
       {connectionsQuery.isError ? (
-        <ErrorState title="Couldn't load connections" onRetry={() => void connectionsQuery.refetch()} />
+        <ErrorState title={tr("Couldn't load connections")} onRetry={() => void connectionsQuery.refetch()} />
       ) : connectionsQuery.isLoading ? (
         <Skeleton className="h-72" aria-busy />
       ) : pbsConnections.length === 0 ? (
         <EmptyState
           icon={DatabaseBackup}
-          title="No PBS connections configured yet"
-          description="Add a Proxmox Backup Server connection first — datastores are browsed per remote."
+          title={tr("No PBS connections configured yet")}
+          description={tr("Add a Proxmox Backup Server connection first — datastores are browsed per remote.")}
         />
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <Label className="text-xs text-[var(--text-muted)]">PBS remote</Label>
+            <Label className="text-xs text-[var(--text-muted)]">{tr("PBS remote")}</Label>
             <Select value={activeConnId} onValueChange={setConnId}>
               <SelectTrigger className="w-full sm:w-64">
-                <SelectValue placeholder="Select a remote" />
+                <SelectValue placeholder={tr("Select a remote")} />
               </SelectTrigger>
               <SelectContent>
                 {pbsConnections.map((c) => (
@@ -127,8 +128,8 @@ export function PBSPage() {
           ) : (storesQuery.data ?? []).length === 0 ? (
             <EmptyState
               icon={DatabaseBackup}
-              title="No datastores on this remote"
-              description="Create a datastore on the PBS host and it will appear here."
+              title={tr("No datastores on this remote")}
+              description={tr("Create a datastore on the PBS host and it will appear here.")}
             />
           ) : (
             <div className="space-y-3">
@@ -164,8 +165,8 @@ function DatastoreCard({ connId, ds, canManage }: { connId: string; ds: PBSDatas
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
           {store}
-          {ds.maintenance && <Badge variant="warn">Maintenance: {ds.maintenance}</Badge>}
-          {ds.error && <Badge variant="error">Usage error</Badge>}
+          {ds.maintenance && <Badge variant="warn">{tr("Maintenance: ")}{ds.maintenance}</Badge>}
+          {ds.error && <Badge variant="error">{tr("Usage error")}</Badge>}
         </CardTitle>
         {ds.comment && <p className="mt-1 text-xs text-[var(--text-muted)]">{ds.comment}</p>}
       </CardHeader>
@@ -174,28 +175,27 @@ function DatastoreCard({ connId, ds, canManage }: { connId: string; ds: PBSDatas
             failed for just this store the listing still arrives with the
             failure attached, so degrade this card instead of the page. */}
         {ds.error ? (
-          <p className="text-xs text-[var(--status-error)]">Usage unavailable: {ds.error}</p>
+          <p className="text-xs text-[var(--status-error)]">{tr("Usage unavailable: ")}{ds.error}</p>
         ) : total > 0 ? (
           <div className="flex flex-wrap items-center gap-3">
             <Meter value={total > 0 ? (used / total) * 100 : 0} className="min-w-24 max-w-md flex-1" showLabel label={`${store} usage`} />
             <span className="whitespace-nowrap text-xs text-[var(--text-muted)] tabular">
-              {formatBytes(used)} of {formatBytes(total)}
+              {formatBytes(used)}{tr(" of ")}{formatBytes(total)}
             </span>
           </div>
         ) : (
-          <p className="text-xs text-[var(--text-muted)]">No usage data reported.</p>
+          <p className="text-xs text-[var(--text-muted)]">{tr("No usage data reported.")}</p>
         )}
         {totals.groups + totals.snapshots > 0 && (
           <p className="text-xs text-[var(--text-muted)] tabular">
-            {totals.groups} backup {totals.groups === 1 ? "group" : "groups"} · {totals.snapshots} snapshots
-          </p>
+            {totals.groups}{tr(" backup ")}{totals.groups === 1 ? "group" : "groups"} · {totals.snapshots}{tr(" snapshots")}</p>
         )}
 
         <Tabs defaultValue="content">
           <TabsList>
-            <TabsTrigger value="content">Content</TabsTrigger>
-            <TabsTrigger value="maintenance">Maintenance</TabsTrigger>
-            <TabsTrigger value="jobs">Jobs</TabsTrigger>
+            <TabsTrigger value="content">{tr("Content")}</TabsTrigger>
+            <TabsTrigger value="maintenance">{tr("Maintenance")}</TabsTrigger>
+            <TabsTrigger value="jobs">{tr("Jobs")}</TabsTrigger>
           </TabsList>
           <TabsContent value="content">
             <ContentTab connId={connId} store={store} canManage={canManage} />
@@ -274,7 +274,7 @@ function ContentTab({ connId, store, canManage }: { connId: string; store: strin
     const ok = await confirm({
       title: `Prune ${target["backup-type"]}/${target["backup-id"]} on ${store}?`,
       description: `Snapshots outside the chosen retention (${windows}) are deleted permanently from ${store}. This cannot be undone.`,
-      confirmLabel: "Prune group",
+      confirmLabel: tr("Prune group"),
     })
     if (ok) prune.mutate(target)
   }
@@ -283,7 +283,7 @@ function ContentTab({ connId, store, canManage }: { connId: string; store: strin
     const cols: ColumnDef<PBSBackupGroup>[] = [
       {
         id: "group",
-        header: "Group",
+        header: tr("Group"),
         cell: (c) => (
           <span className="flex items-center gap-2 font-mono text-xs">
             <Badge variant="outline">{c.row.original["backup-type"]}</Badge>
@@ -293,12 +293,12 @@ function ContentTab({ connId, store, canManage }: { connId: string; store: strin
       },
       {
         accessorKey: "backup-count",
-        header: "Snapshots",
+        header: tr("Snapshots"),
         cell: (c) => <span className="tabular">{c.getValue<number>() ?? "—"}</span>,
       },
       {
         accessorKey: "last-backup",
-        header: "Last backup",
+        header: tr("Last backup"),
         meta: { hideBelowMd: true },
         cell: (c) => {
           const t = c.getValue<number | undefined>()
@@ -307,7 +307,7 @@ function ContentTab({ connId, store, canManage }: { connId: string; store: strin
       },
       {
         accessorKey: "comment",
-        header: "Comment",
+        header: tr("Comment"),
         meta: { hideBelowMd: true },
         cell: (c) => (
           <span className="block max-w-48 truncate text-[var(--text-muted)]" data-tip={c.getValue<string>()}>
@@ -322,10 +322,8 @@ function ContentTab({ connId, store, canManage }: { connId: string; store: strin
         header: "",
         size: 96,
         cell: (c) => (
-          <Hint label="Prune this group's snapshots">
-            <Button size="sm" variant="ghost" onClick={() => { setKeep({ last: "", daily: "", weekly: "" }); setPruneTarget(c.row.original) }}>
-              Prune…
-            </Button>
+          <Hint label={tr("Prune this group's snapshots")}>
+            <Button size="sm" variant="ghost" onClick={() => { setKeep({ last: "", daily: "", weekly: "" }); setPruneTarget(c.row.original) }}>{tr("Prune…")}</Button>
           </Hint>
         ),
       })
@@ -348,39 +346,33 @@ function ContentTab({ connId, store, canManage }: { connId: string; store: strin
           data={groupsQuery.data ?? []}
           loading={groupsQuery.isLoading}
           searchPlaceholder="Search groups by type, id, comment…"
-          emptyMessage="No backup groups in this datastore yet."
+          emptyMessage={tr("No backup groups in this datastore yet.")}
         />
       )}
 
       <Dialog open={!!pruneTarget} onOpenChange={closePrune}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Prune {pruneTarget ? `${pruneTarget["backup-type"]}/${pruneTarget["backup-id"]}` : ""}</DialogTitle>
-            <DialogDescription>
-              Choose the retention to apply on {store}. A window left blank keeps everything in that bucket.
-            </DialogDescription>
+            <DialogTitle>{tr("Prune ")}{pruneTarget ? `${pruneTarget["backup-type"]}/${pruneTarget["backup-id"]}` : ""}</DialogTitle>
+            <DialogDescription>{tr("Choose the retention to apply on ")}{store}{tr(". A window left blank keeps everything in that bucket.")}</DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="prune-keep-last">Keep last</Label>
+              <Label htmlFor="prune-keep-last">{tr("Keep last")}</Label>
               <Input id="prune-keep-last" type="number" min={0} value={keep.last} onChange={(e) => setKeep({ ...keep, last: e.target.value })} placeholder="e.g. 4" />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="prune-keep-daily">Keep daily</Label>
+              <Label htmlFor="prune-keep-daily">{tr("Keep daily")}</Label>
               <Input id="prune-keep-daily" type="number" min={0} value={keep.daily} onChange={(e) => setKeep({ ...keep, daily: e.target.value })} placeholder="e.g. 7" />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="prune-keep-weekly">Keep weekly</Label>
+              <Label htmlFor="prune-keep-weekly">{tr("Keep weekly")}</Label>
               <Input id="prune-keep-weekly" type="number" min={0} value={keep.weekly} onChange={(e) => setKeep({ ...keep, weekly: e.target.value })} placeholder="e.g. 4" />
             </div>
           </div>
           <DialogFooter className="mt-3">
-            <Button variant="secondary" onClick={() => setPruneTarget(null)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" loading={prune.isPending} disabled={!hasRetention} onClick={() => pruneTarget && void runPrune(pruneTarget)}>
-              Prune group
-            </Button>
+            <Button variant="secondary" onClick={() => setPruneTarget(null)}>{tr("Cancel")}</Button>
+            <Button variant="destructive" loading={prune.isPending} disabled={!hasRetention} onClick={() => pruneTarget && void runPrune(pruneTarget)}>{tr("Prune group")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -446,7 +438,7 @@ function MaintenanceTab({
   const startGc = useMutation({
     mutationFn: () => api.post<{ upid: string }>(`/connections/${connId}/pbs/datastores/${encodeURIComponent(store)}/gc`),
     onSuccess: (res) => {
-      toast.success("Garbage collection started")
+      toast.success(tr("Garbage collection started"))
       setGcUpid(res.upid)
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to start garbage collection"),
@@ -465,65 +457,59 @@ function MaintenanceTab({
 
   return (
     <div className="space-y-4">
-      {!canManage && <p className="text-sm text-[var(--text-muted)]">Maintenance needs manager access to this server.</p>}
+      {!canManage && <p className="text-sm text-[var(--text-muted)]">{tr("Maintenance needs manager access to this server.")}</p>}
 
       <div className="flex flex-wrap items-center gap-3">
         {canManage && (
-          <Button size="sm" loading={startGc.isPending} onClick={() => startGc.mutate()}>
-            Start Garbage Collection
-          </Button>
+          <Button size="sm" loading={startGc.isPending} onClick={() => startGc.mutate()}>{tr("Start Garbage Collection")}</Button>
         )}
         {task && task.status === "running" && (
           <span className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
-            <StatusDot status="brand" pulse /> Garbage collection running…
-          </span>
+            <StatusDot status="brand" pulse />{tr(" Garbage collection running…")}</span>
         )}
         {task && task.status === "stopped" && (
           <span className="flex items-center gap-2 text-sm">
-            <Badge variant={taskFailed ? "error" : "ok"}>{taskFailed ? "Failed" : "Finished"}</Badge>
+            <Badge variant={taskFailed ? "error" : "ok"}>{taskFailed ? tr("Failed") : "Finished"}</Badge>
             {task.exitstatus && <span className="font-mono text-xs text-[var(--text-muted)]">{task.exitstatus}</span>}
           </span>
         )}
         {taskQuery.isError && (
-          <span className="flex items-center gap-2 text-sm text-[var(--status-error)]">
-            Couldn't poll the task status. <Button size="sm" variant="ghost" onClick={() => void taskQuery.refetch()}>Retry</Button>
+          <span className="flex items-center gap-2 text-sm text-[var(--status-error)]">{tr("Couldn't poll the task status. ")}<Button size="sm" variant="ghost" onClick={() => void taskQuery.refetch()}>{tr("Retry")}</Button>
           </span>
         )}
         {gcUpid && (
-          <Hint label="Open the PBS task log">
-            <Button size="icon-sm" variant="ghost" aria-label="View task log" onClick={() => setLogUpid(gcUpid)}>
+          <Hint label={tr("Open the PBS task log")}>
+            <Button size="icon-sm" variant="ghost" aria-label={tr("View task log")} onClick={() => setLogUpid(gcUpid)}>
               <ScrollText className="h-3.5 w-3.5" />
             </Button>
           </Hint>
         )}
       </div>
 
-      <p className="text-xs text-[var(--text-muted)]">
-        Snapshot verification runs through verify jobs — run one from the Jobs tab.
-      </p>
+      <p className="text-xs text-[var(--text-muted)]">{tr("Snapshot verification runs through verify jobs — run one from the Jobs tab.")}</p>
 
       {/* Last GC outcome comes with the datastore listing itself (reads stay
           open to everyone), so it shows even without the action button. */}
       {gcStatus && (gcStatus["removed-bytes"] !== undefined || gcStatus["pending-bytes"] !== undefined || gcStatus["disk-bytes"] !== undefined) && (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {gcStatus["removed-bytes"] !== undefined && <GCStat label="Removed by last GC" value={formatBytes(gcStatus["removed-bytes"])} />}
-          {gcStatus["pending-bytes"] !== undefined && <GCStat label="Reclaimable (pending)" value={formatBytes(gcStatus["pending-bytes"])} />}
-          {gcStatus["disk-bytes"] !== undefined && <GCStat label="Chunks on disk" value={formatBytes(gcStatus["disk-bytes"])} />}
+          {gcStatus["removed-bytes"] !== undefined && <GCStat label={tr("Removed by last GC")} value={formatBytes(gcStatus["removed-bytes"])} />}
+          {gcStatus["pending-bytes"] !== undefined && <GCStat label={tr("Reclaimable (pending)")} value={formatBytes(gcStatus["pending-bytes"])} />}
+          {gcStatus["disk-bytes"] !== undefined && <GCStat label={tr("Chunks on disk")} value={formatBytes(gcStatus["disk-bytes"])} />}
         </div>
       )}
 
       <Dialog open={!!logUpid} onOpenChange={(open) => !open && setLogUpid(null)}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Garbage collection log</DialogTitle>
-            <DialogDescription>{store}{task?.status === "running" && <span className="ml-2 text-[var(--status-warn)]">· running, log follows live</span>}</DialogDescription>
+            <DialogTitle>{tr("Garbage collection log")}</DialogTitle>
+            <DialogDescription>{store}{task?.status === "running" && <span className="ml-2 text-[var(--status-warn)]">{tr("· running, log follows live")}</span>}</DialogDescription>
           </DialogHeader>
           {logQuery.isLoading ? (
             <div className="flex justify-center py-8" aria-busy>
               <Skeleton className="h-24 w-full" />
             </div>
           ) : logQuery.isError ? (
-            <ErrorState title="Couldn't load the task log" onRetry={() => void logQuery.refetch()} />
+            <ErrorState title={tr("Couldn't load the task log")} onRetry={() => void logQuery.refetch()} />
           ) : (
             <pre className="max-h-96 overflow-y-auto rounded-md bg-[var(--bg-muted)] p-3 font-mono text-xs whitespace-pre-wrap">
               {(logQuery.data ?? []).join("\n") || "No log output."}
@@ -566,7 +552,7 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
     const ok = await confirm({
       title: `Run ${kind} job ${jobId} now?`,
       description: `${detail} The job normally follows its schedule; running it now pulls the next sync or verify forward.`,
-      confirmLabel: "Run job",
+      confirmLabel: tr("Run job"),
       destructive: false, // a run adds data, it doesn't remove any
     })
     if (ok) runJob.mutate({ kind, jobId })
@@ -576,7 +562,7 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
     const cols: ColumnDef<PBSSyncJob>[] = [
       {
         accessorKey: "id",
-        header: "Job",
+        header: tr("Job"),
         cell: (c) => (
           <div className="min-w-0">
             <p className="font-medium">{c.getValue<string>()}</p>
@@ -586,7 +572,7 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
       },
       {
         id: "source",
-        header: "Source",
+        header: tr("Source"),
         meta: { hideBelowMd: true },
         cell: (c) => {
           const j = c.row.original
@@ -600,7 +586,7 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
       },
       {
         accessorKey: "schedule",
-        header: "Schedule",
+        header: tr("Schedule"),
         cell: (c) => <span className="font-mono text-xs tabular">{c.getValue<string>() || "—"}</span>,
       },
     ]
@@ -619,8 +605,7 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
               disabled={runJob.isPending}
               onClick={() => void runNow("sync", c.row.original.id, `Pulls backups from ${c.row.original.remote ?? "the remote"}/${c.row.original["remote-store"]} into ${store}.`)}
             >
-              {!pending && <Play className="h-3 w-3" />} Run now
-            </Button>
+              {!pending && <Play className="h-3 w-3" />}{tr(" Run now")}</Button>
           )
         },
       })
@@ -632,7 +617,7 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
     const cols: ColumnDef<PBSVerifyJob>[] = [
       {
         accessorKey: "id",
-        header: "Job",
+        header: tr("Job"),
         cell: (c) => (
           <div className="min-w-0">
             <p className="font-medium">{c.getValue<string>()}</p>
@@ -642,7 +627,7 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
       },
       {
         accessorKey: "schedule",
-        header: "Schedule",
+        header: tr("Schedule"),
         cell: (c) => <span className="font-mono text-xs tabular">{c.getValue<string>() || "—"}</span>,
       },
     ]
@@ -661,8 +646,7 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
               disabled={runJob.isPending}
               onClick={() => void runNow("verify", c.row.original.id, `Verifies snapshot integrity in ${store}${c.row.original["ignore-verified"] ? ", skipping already-verified snapshots" : ""}.`)}
             >
-              {!pending && <Play className="h-3 w-3" />} Run now
-            </Button>
+              {!pending && <Play className="h-3 w-3" />}{tr(" Run now")}</Button>
           )
         },
       })
@@ -673,9 +657,9 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
   return (
     <div className="space-y-5">
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold">Sync jobs</h3>
+        <h3 className="text-sm font-semibold">{tr("Sync jobs")}</h3>
         {syncQuery.isError ? (
-          <ErrorState title="Couldn't load sync jobs" onRetry={() => void syncQuery.refetch()} />
+          <ErrorState title={tr("Couldn't load sync jobs")} onRetry={() => void syncQuery.refetch()} />
         ) : (
           <DataTable
             storageKey="pbs-2"
@@ -683,14 +667,14 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
             data={syncJobs}
             loading={syncQuery.isLoading}
             searchable={false}
-            emptyMessage="No sync jobs target this datastore."
+            emptyMessage={tr("No sync jobs target this datastore.")}
           />
         )}
       </div>
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold">Verify jobs</h3>
+        <h3 className="text-sm font-semibold">{tr("Verify jobs")}</h3>
         {verifyQuery.isError ? (
-          <ErrorState title="Couldn't load verify jobs" onRetry={() => void verifyQuery.refetch()} />
+          <ErrorState title={tr("Couldn't load verify jobs")} onRetry={() => void verifyQuery.refetch()} />
         ) : (
           <DataTable
             storageKey="pbs-3"
@@ -698,7 +682,7 @@ function JobsTab({ connId, store, canManage }: { connId: string; store: string; 
             data={verifyJobs}
             loading={verifyQuery.isLoading}
             searchable={false}
-            emptyMessage="No verify jobs target this datastore."
+            emptyMessage={tr("No verify jobs target this datastore.")}
           />
         )}
       </div>

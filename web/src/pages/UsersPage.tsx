@@ -1,3 +1,4 @@
+import { formatLocale, t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { Pencil, Plus, ShieldOff, Trash2, Users } from "lucide-react"
@@ -58,7 +59,7 @@ export function UsersPage() {
   const createMutation = useMutation({
     mutationFn: () => api.post("/users/", form),
     onSuccess: () => {
-      toast.success("User created")
+      toast.success(tr("User created"))
       queryClient.invalidateQueries({ queryKey: ["users"] })
       setForm(CREATE_FORM_INITIAL)
       setShowForm(false)
@@ -70,7 +71,7 @@ export function UsersPage() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/users/${id}`),
     onSuccess: () => {
-      toast.success("User removed")
+      toast.success(tr("User removed"))
       queryClient.invalidateQueries({ queryKey: ["users"] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to remove user"),
@@ -79,8 +80,8 @@ export function UsersPage() {
   async function removeUser(u: FerrumUser) {
     const ok = await confirm({
       title: `Remove ${u.username}?`,
-      description: "Their sessions are revoked immediately and the account cannot sign in. This cannot be undone.",
-      confirmLabel: "Remove",
+      description: tr("Their sessions are revoked immediately and the account cannot sign in. This cannot be undone."),
+      confirmLabel: tr("Remove"),
     })
     if (ok) deleteMutation.mutate(u.id)
   }
@@ -88,7 +89,7 @@ export function UsersPage() {
   const resetTotpMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/users/${id}/2fa`),
     onSuccess: () => {
-      toast.success("Two-factor authentication turned off")
+      toast.success(tr("Two-factor authentication turned off"))
       queryClient.invalidateQueries({ queryKey: ["users"] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to reset two-factor authentication"),
@@ -97,8 +98,8 @@ export function UsersPage() {
   async function resetTotp(u: FerrumUser) {
     const ok = await confirm({
       title: `Turn off two-factor authentication for ${u.username}?`,
-      description: "For someone who lost their phone and recovery codes. They are signed out and can sign in with just their password until they set it up again. Make sure the request really comes from them.",
-      confirmLabel: "Turn off 2FA",
+      description: tr("For someone who lost their phone and recovery codes. They are signed out and can sign in with just their password until they set it up again. Make sure the request really comes from them."),
+      confirmLabel: tr("Turn off 2FA"),
     })
     if (ok) resetTotpMutation.mutate(u.id)
   }
@@ -121,7 +122,7 @@ export function UsersPage() {
       return api.put(`/users/${id}`, body)
     },
     onSuccess: () => {
-      toast.success("User updated")
+      toast.success(tr("User updated"))
       queryClient.invalidateQueries({ queryKey: ["users"] })
       setEditTarget(null)
     },
@@ -153,7 +154,7 @@ export function UsersPage() {
       queryClient.invalidateQueries({ queryKey: ["users"] })
       setSelected(new Set())
     },
-    onError: () => toast.error("Bulk removal failed"),
+    onError: () => toast.error(tr("Bulk removal failed")),
   })
 
   async function bulkRemove(ids: string[]) {
@@ -161,8 +162,8 @@ export function UsersPage() {
     if (actionable.length === 0) return
     const ok = await confirm({
       title: `Remove ${actionable.length} user${actionable.length === 1 ? "" : "s"}?`,
-      description: "All selected accounts are removed and signed out. This cannot be undone.",
-      confirmLabel: "Remove all",
+      description: tr("All selected accounts are removed and signed out. This cannot be undone."),
+      confirmLabel: tr("Remove all"),
     })
     if (ok) bulkDeleteMutation.mutate(ids)
   }
@@ -171,7 +172,7 @@ export function UsersPage() {
     () => [
       {
         accessorKey: "username",
-        header: "User",
+        header: tr("User"),
         cell: (c) => (
           <div>
             <p className="font-medium">{c.row.original.username}</p>
@@ -181,10 +182,10 @@ export function UsersPage() {
       },
       {
         id: "roles",
-        header: "Access",
+        header: tr("Access"),
         cell: (c) => (
           <div className="flex flex-wrap gap-1">
-            {c.row.original.isAdmin && <Badge variant="brand">Admin</Badge>}
+            {c.row.original.isAdmin && <Badge variant="brand">{tr("Admin")}</Badge>}
             {c.row.original.totpEnabled && <Badge variant="ok">2FA</Badge>}
             {!c.row.original.isAdmin && <Badge>{accessSummary(c.row.original.access ?? VIEW_ALL)}</Badge>}
           </div>
@@ -192,16 +193,16 @@ export function UsersPage() {
       },
       {
         accessorKey: "createdAt",
-        header: "Created",
+        header: tr("Created"),
         meta: { hideBelowMd: true },
-        cell: (c) => <span className="text-xs text-[var(--text-muted)] tabular">{new Date(c.getValue<string>()).toLocaleDateString()}</span>,
+        cell: (c) => <span className="text-xs text-[var(--text-muted)] tabular">{new Date(c.getValue<string>()).toLocaleDateString(formatLocale())}</span>,
       },
       {
         id: "actions",
         header: "",
         cell: (c) => (
           <div className="flex items-center justify-end gap-1">
-          <Hint label="Edit user">
+          <Hint label={tr("Edit user")}>
             <Button
               size="icon"
               variant="ghost"
@@ -212,13 +213,13 @@ export function UsersPage() {
             </Button>
           </Hint>
           {c.row.original.totpEnabled && c.row.original.id !== me?.id && (
-            <Hint label="Reset two-factor authentication">
+            <Hint label={tr("Reset two-factor authentication")}>
               <Button size="icon" variant="ghost" aria-label={`Reset two-factor authentication for ${c.row.original.username}`} onClick={() => void resetTotp(c.row.original)}>
                 <ShieldOff className="h-4 w-4" />
               </Button>
             </Hint>
           )}
-          <Hint label="Remove user">
+          <Hint label={tr("Remove user")}>
             <Button
               size="icon"
               variant="ghost-danger"
@@ -240,27 +241,26 @@ export function UsersPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Users"
-        description="Local accounts with access to this Ferrum instance."
+        title={tr("Users")}
+        description={tr("Local accounts with access to this Ferrum instance.")}
         icon={Users}
         onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["users"] })}
         refreshing={usersQuery.isRefetching}
         actions={
           <Button onClick={() => setShowForm((s) => !s)}>
-            <Plus className="h-4 w-4" /> Add user
-          </Button>
+            <Plus className="h-4 w-4" />{tr(" Add user")}</Button>
         }
       />
 
       {showForm && (
         <Card>
           <CardHeader>
-            <CardTitle>New user</CardTitle>
+            <CardTitle>{tr("New user")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label>Username</Label>
+                <Label>{tr("Username")}</Label>
                 <Input
                   value={form.username}
                   onChange={(e) => setForm({ ...form, username: e.target.value })}
@@ -269,7 +269,7 @@ export function UsersPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Email</Label>
+                <Label>{tr("Email")}</Label>
                 <Input
                   type="email"
                   value={form.email}
@@ -279,7 +279,7 @@ export function UsersPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Password</Label>
+                <Label>{tr("Password")}</Label>
                 <Input
                   type="password"
                   value={form.password}
@@ -290,11 +290,9 @@ export function UsersPage() {
                 />
               </div>
             </div>
-            <p id="password-hint" className="text-xs text-[var(--text-faint)]">Minimum 8 characters.</p>
+            <p id="password-hint" className="text-xs text-[var(--text-faint)]">{tr("Minimum 8 characters.")}</p>
             <label className="flex items-center gap-2 text-sm">
-              <Switch checked={form.isAdmin} onCheckedChange={(v) => setForm({ ...form, isAdmin: v })} />
-              Administrator (every cluster, plus users and settings)
-            </label>
+              <Switch checked={form.isAdmin} onCheckedChange={(v) => setForm({ ...form, isAdmin: v })} />{tr("Administrator (every cluster, plus users and settings)")}</label>
             {!form.isAdmin && <AccessEditor value={form.access} onChange={(access) => setForm({ ...form, access })} />}
             <FormError
               message={
@@ -306,17 +304,15 @@ export function UsersPage() {
               }
             />
             {(!form.username || !form.email || form.password.length < 8) && (
-              <p className="text-xs text-[var(--text-muted)]">Username, email and a password of at least 8 characters are required.</p>
+              <p className="text-xs text-[var(--text-muted)]">{tr("Username, email and a password of at least 8 characters are required.")}</p>
             )}
             <div className="flex gap-2">
               <Button
                 onClick={() => createMutation.mutate()}
                 loading={createMutation.isPending}
                 disabled={!createDirty || !form.username || !form.email || form.password.length < 8}
-              >
-                Create user
-              </Button>
-              <Button variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
+              >{tr("Create user")}</Button>
+              <Button variant="ghost" onClick={() => setShowForm(false)}>{tr("Cancel")}</Button>
             </div>
           </CardContent>
         </Card>
@@ -325,12 +321,12 @@ export function UsersPage() {
       {editTarget && (
         <Card>
           <CardHeader>
-            <CardTitle>Edit {editTarget.username}</CardTitle>
+            <CardTitle>{tr("Edit ")}{editTarget.username}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="edit-email">Email</Label>
+                <Label htmlFor="edit-email">{tr("Email")}</Label>
                 <Input
                   id="edit-email"
                   type="email"
@@ -339,7 +335,7 @@ export function UsersPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="edit-password">New password</Label>
+                <Label htmlFor="edit-password">{tr("New password")}</Label>
                 <Input
                   id="edit-password"
                   type="password"
@@ -347,12 +343,10 @@ export function UsersPage() {
                   autoComplete="new-password"
                   value={editForm.password}
                   onChange={(e) => setEditForm({ ...editForm, password: e.target.value })}
-                  placeholder="Leave blank to keep current"
+                  placeholder={tr("Leave blank to keep current")}
                   aria-describedby="edit-password-hint"
                 />
-                <p id="edit-password-hint" className="text-xs text-[var(--text-faint)]">
-                  Resetting the password signs this user out everywhere and revokes their API keys.
-                </p>
+                <p id="edit-password-hint" className="text-xs text-[var(--text-faint)]">{tr("Resetting the password signs this user out everywhere and revokes their API keys.")}</p>
               </div>
             </div>
             {editTarget.id !== me?.id && (
@@ -360,9 +354,7 @@ export function UsersPage() {
                 <Switch
                   checked={editForm.isAdmin}
                   onCheckedChange={(v) => setEditForm({ ...editForm, isAdmin: v })}
-                />
-                Administrator (every cluster, plus users and settings)
-              </label>
+                />{tr("Administrator (every cluster, plus users and settings)")}</label>
             )}
             {!editForm.isAdmin && <AccessEditor value={editForm.access} onChange={(access) => setEditForm({ ...editForm, access })} />}
             <FormError
@@ -375,19 +367,15 @@ export function UsersPage() {
               }
             />
             <div className="flex gap-2">
-              <Button onClick={submitEdit} loading={updateMutation.isPending} disabled={!editDirty}>
-                Save changes
-              </Button>
-              <Button variant="ghost" onClick={() => setEditTarget(null)}>
-                Cancel
-              </Button>
+              <Button onClick={submitEdit} loading={updateMutation.isPending} disabled={!editDirty}>{tr("Save changes")}</Button>
+              <Button variant="ghost" onClick={() => setEditTarget(null)}>{tr("Cancel")}</Button>
             </div>
           </CardContent>
         </Card>
       )}
 
       {usersQuery.isError ? (
-        <ErrorState title="Couldn't load users" onRetry={usersQuery.refetch} />
+        <ErrorState title={tr("Couldn't load users")} onRetry={usersQuery.refetch} />
       ) : (
         <Card>
           <CardContent className="pt-4">
@@ -397,7 +385,7 @@ export function UsersPage() {
               data={usersQuery.data ?? []}
               loading={usersQuery.isLoading}
               searchPlaceholder="Search users..."
-              emptyMessage="No users yet — add the first teammate."
+              emptyMessage={tr("No users yet — add the first teammate.")}
               selection={{
                 rowId: (u) => u.id,
                 selected,
@@ -409,8 +397,7 @@ export function UsersPage() {
                     loading={bulkDeleteMutation.isPending}
                     onClick={() => bulkRemove(ids)}
                   >
-                    <Trash2 className="h-3.5 w-3.5" /> Remove selected
-                  </Button>
+                    <Trash2 className="h-3.5 w-3.5" />{tr(" Remove selected")}</Button>
                 ),
               }}
             />

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQuery } from "@tanstack/react-query"
 import {
   Activity,
@@ -218,8 +219,8 @@ export function AIAssistantPage() {
   if (providersQuery.isError) {
     return (
       <div className="space-y-4">
-        <PageHeader title="AI Assistant" description="Specialized for Proxmox VE fleet management through Ferrum." icon={Sparkles} />
-        <ErrorState title="Couldn't load AI providers" onRetry={providersQuery.refetch} />
+        <PageHeader title={tr("AI Assistant")} description={tr("Specialized for Proxmox VE fleet management through Ferrum.")} icon={Sparkles} />
+        <ErrorState title={tr("Couldn't load AI providers")} onRetry={providersQuery.refetch} />
       </div>
     )
   }
@@ -227,7 +228,7 @@ export function AIAssistantPage() {
   if (providersQuery.isLoading) {
     return (
       <div className="space-y-4" aria-busy>
-        <PageHeader title="AI Assistant" description="Specialized for Proxmox VE fleet management through Ferrum." icon={Sparkles} />
+        <PageHeader title={tr("AI Assistant")} description={tr("Specialized for Proxmox VE fleet management through Ferrum.")} icon={Sparkles} />
         <Skeleton className="h-96 w-full" />
       </div>
     )
@@ -236,16 +237,16 @@ export function AIAssistantPage() {
   if (flatModels.length === 0) {
     return (
       <div className="space-y-4">
-        <PageHeader title="AI Assistant" description="Specialized for Proxmox VE fleet management through Ferrum." icon={Sparkles} />
+        <PageHeader title={tr("AI Assistant")} description={tr("Specialized for Proxmox VE fleet management through Ferrum.")} icon={Sparkles} />
         <EmptyState
           icon={Bot}
-          title="No AI model configured"
+          title={tr("No AI model configured")}
           description={
             user?.isAdmin
               ? "Add an OpenAI-compatible provider and at least one model (OpenAI, Ollama, LM Studio, LocalAI, ...) in Settings to enable the assistant."
               : "Ask an admin to configure an AI provider and model in Settings to enable the assistant."
           }
-          action={user?.isAdmin ? <Button onClick={() => navigate("/settings")}>Go to Settings</Button> : undefined}
+          action={user?.isAdmin ? <Button onClick={() => navigate("/settings")}>{tr("Go to Settings")}</Button> : undefined}
         />
       </div>
     )
@@ -254,13 +255,12 @@ export function AIAssistantPage() {
   return (
     <div className="flex h-full flex-col space-y-4">
       <PageHeader
-        title="AI Assistant"
-        description="Specialized for Proxmox VE fleet management — not a general-purpose chatbot."
+        title={tr("AI Assistant")}
+        description={tr("Specialized for Proxmox VE fleet management — not a general-purpose chatbot.")}
         icon={Sparkles}
         actions={
           <Button size="sm" variant="secondary" onClick={() => setActivityOpen(true)}>
-            <Activity className="h-3.5 w-3.5" /> Activity
-          </Button>
+            <Activity className="h-3.5 w-3.5" />{tr(" Activity")}</Button>
         }
       />
       <ActivityPanel open={activityOpen} onOpenChange={setActivityOpen} />
@@ -281,8 +281,8 @@ export function AIAssistantPage() {
         <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
           <DialogContent className="max-w-sm">
             <DialogHeader>
-              <DialogTitle>Conversations</DialogTitle>
-              <DialogDescription>Stored in this browser only — they don&apos;t sync to other devices or accounts.</DialogDescription>
+              <DialogTitle>{tr("Conversations")}</DialogTitle>
+              <DialogDescription>{tr("Stored in this browser only — they don't sync to other devices or accounts.")}</DialogDescription>
             </DialogHeader>
             <ConversationPanel
               conversations={conversations}
@@ -303,7 +303,7 @@ export function AIAssistantPage() {
               onValueChange={(v) => (active ? updateConversation(active.id, { modelId: v }) : setPendingModelId(v))}
             >
               <SelectTrigger
-                aria-label="AI model"
+                aria-label={tr("AI model")}
                 className="w-auto max-w-[60%] min-w-0 gap-2 overflow-hidden sm:max-w-xs"
                 data-tip={selectedModel ? `${selectedModel.providerName} · ${selectedModel.label}` : undefined}
               >
@@ -319,9 +319,7 @@ export function AIAssistantPage() {
             </Select>
             <div className="flex shrink-0 items-center gap-2">
               {isAllowed(user, "operator") && (
-                <label className="flex items-center gap-2 text-xs text-[var(--text-muted)]" data-tip={readOnly ? "The assistant can only look things up" : "The assistant can propose changes, and asks before each one"}>
-                  Read-only
-                  <Switch checked={readOnly} onCheckedChange={toggleReadOnly} aria-label="Read-only: the assistant can't change anything" />
+                <label className="flex items-center gap-2 text-xs text-[var(--text-muted)]" data-tip={readOnly ? "The assistant can only look things up" : "The assistant can propose changes, and asks before each one"}>{tr("Read-only")}<Switch checked={readOnly} onCheckedChange={toggleReadOnly} aria-label={tr("Read-only: the assistant can't change anything")} />
                 </label>
               )}
               <Select
@@ -333,7 +331,7 @@ export function AIAssistantPage() {
                 }}
               >
                 <SelectTrigger
-                  aria-label="Reasoning effort"
+                  aria-label={tr("Reasoning effort")}
                   className="hidden w-auto gap-1.5 sm:flex"
                   data-tip="Reasoning effort — passed through as the OpenAI-compatible `reasoning_effort` field; ignored by providers/models that don't support it. When on, the model's reasoning is always shown inline as it thinks."
                 >
@@ -348,19 +346,17 @@ export function AIAssistantPage() {
                   </span>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="off">Reasoning off</SelectItem>
-                  <SelectItem value="minimal">Minimal reasoning</SelectItem>
-                  <SelectItem value="low">Low reasoning</SelectItem>
-                  <SelectItem value="medium">Medium reasoning</SelectItem>
-                  <SelectItem value="high">High reasoning</SelectItem>
+                  <SelectItem value="off">{tr("Reasoning off")}</SelectItem>
+                  <SelectItem value="minimal">{tr("Minimal reasoning")}</SelectItem>
+                  <SelectItem value="low">{tr("Low reasoning")}</SelectItem>
+                  <SelectItem value="medium">{tr("Medium reasoning")}</SelectItem>
+                  <SelectItem value="high">{tr("High reasoning")}</SelectItem>
                 </SelectContent>
               </Select>
               <Button size="sm" variant="ghost" className="lg:hidden" onClick={() => setHistoryOpen(true)}>
-                <History className="h-3.5 w-3.5" /> History
-              </Button>
+                <History className="h-3.5 w-3.5" />{tr(" History")}</Button>
               <Button size="sm" variant="ghost" className="lg:hidden" onClick={() => createConversation(modelId, reasoningEffort)}>
-                <MessageSquarePlus className="h-3.5 w-3.5" /> New
-              </Button>
+                <MessageSquarePlus className="h-3.5 w-3.5" />{tr(" New")}</Button>
             </div>
           </div>
 
@@ -382,9 +378,7 @@ export function AIAssistantPage() {
                   <div className="flex h-12 w-12 items-center justify-center rounded-md bg-gradient-to-br from-brand-500/20 to-brand-600/5 text-brand-500 shadow-sm ring-1 ring-[var(--border)]">
                     <Sparkles className="h-6 w-6" />
                   </div>
-                  <p className="max-w-sm text-sm text-[var(--text-muted)]">
-                    Ask about your Proxmox fleet — nodes, guests, storage, alerts, backups. Type <code className="rounded-sm bg-[var(--bg-muted)] px-1 py-0.5 text-xs">/</code> for quick commands.
-                  </p>
+                  <p className="max-w-sm text-sm text-[var(--text-muted)]">{tr("Ask about your Proxmox fleet — nodes, guests, storage, alerts, backups. Type ")}<code className="rounded-sm bg-[var(--bg-muted)] px-1 py-0.5 text-xs">/</code>{tr(" for quick commands.")}</p>
                   <div className="flex max-w-md flex-wrap justify-center gap-1.5">
                     {SUGGESTIONS.map((s) => (
                       <button

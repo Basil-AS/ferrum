@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { ChevronDown, ChevronUp, GripVertical, Settings2, X } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { WIDGET_CATALOG, widgetLabel, type SettingField, type WidgetSettings, type WidgetType } from "@/lib/dashboardTypes"
@@ -36,7 +37,7 @@ export function WidgetChrome({ type, editing, onRemove, settings, onSettingsChan
   function optionsFor(f: SettingField): { value: string; label: string }[] {
     if (f.dynamic !== "connections") return f.options
     return [
-      { value: "all", label: "All connections" },
+      { value: "all", label: tr("All connections") },
       ...(connections ?? []).map((c) => ({ value: c.id, label: c.name })),
     ]
   }
@@ -94,7 +95,7 @@ export function WidgetChrome({ type, editing, onRemove, settings, onSettingsChan
               "relative flex h-6 w-6 items-center justify-center rounded text-[var(--text-muted)] transition-colors before:absolute before:-inset-1.5 before:content-[''] hover:bg-[color-mix(in_oklab,var(--status-error)_12%,transparent)] hover:text-[var(--status-error)]",
               !(fields && fields.length > 0) && "ml-auto",
             )}
-            aria-label="Remove widget"
+            aria-label={tr("Remove widget")}
           >
             <X className="h-3.5 w-3.5" />
           </button>

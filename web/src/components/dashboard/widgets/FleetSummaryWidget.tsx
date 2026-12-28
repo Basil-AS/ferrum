@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Cpu, HardDrive, MemoryStick, Server } from "lucide-react"
 import { Meter } from "@/components/ui/meter"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
@@ -31,7 +32,7 @@ export function FleetSummaryWidget({ settings }: { settings: WidgetSettings }) {
 
   const cards = [
     {
-      label: "Nodes online",
+      label: tr("Nodes online"),
       value: `${nodes.filter((n) => n.status === "online").length}`,
       total: `${nodes.length}`,
       progress: nodes.length ? (nodes.filter((n) => n.status === "online").length / nodes.length) * 100 : 0,
@@ -39,7 +40,7 @@ export function FleetSummaryWidget({ settings }: { settings: WidgetSettings }) {
       icon: Server,
     },
     {
-      label: "Guests running",
+      label: tr("Guests running"),
       value: `${running.length}`,
       total: `${guests.length}`,
       progress: guests.length ? (running.length / guests.length) * 100 : 0,
@@ -47,7 +48,7 @@ export function FleetSummaryWidget({ settings }: { settings: WidgetSettings }) {
       icon: Cpu,
     },
     {
-      label: "Memory used",
+      label: tr("Memory used"),
       value: formatBytes(usedMem),
       total: formatBytes(totalMem),
       progress: totalMem ? (usedMem / totalMem) * 100 : 0,
@@ -55,7 +56,7 @@ export function FleetSummaryWidget({ settings }: { settings: WidgetSettings }) {
       icon: MemoryStick,
     },
     {
-      label: "Storage used",
+      label: tr("Storage used"),
       value: formatBytes(usedDisk),
       total: formatBytes(totalDisk),
       progress: totalDisk ? (usedDisk / totalDisk) * 100 : 0,

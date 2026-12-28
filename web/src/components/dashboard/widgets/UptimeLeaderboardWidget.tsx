@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { RankedBarChart } from "@/components/charts/RankedBarChart"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
 import { useScopedInventory } from "@/lib/fleet"
@@ -17,7 +18,7 @@ export function UptimeLeaderboardWidget({ settings }: { settings: WidgetSettings
   const rows = eligible.slice(0, 8).map((r) => ({ name: r.name ?? r.node ?? "?", value: r.uptime ?? 0 }))
 
   if (rows.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No {scope === "node" ? "online nodes" : "running guests"} yet.</p>
+    return <p className="text-sm text-[var(--text-muted)]">No {scope === "node" ? "online nodes" : "running guests"}{tr(" yet.")}</p>
   }
 
   return (

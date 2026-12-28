@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -41,15 +42,12 @@ export function NotificationsSettingsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Notifications</CardTitle>
-        <CardDescription>
-          Sends a message whenever an alert rule first triggers. Gotify and email are each optional and independent —
-          enable either, both, or neither.
-        </CardDescription>
+        <CardTitle>{tr("Notifications")}</CardTitle>
+        <CardDescription>{tr("Sends a message whenever an alert rule first triggers. Gotify and email are each optional and independent — enable either, both, or neither.")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         {query.isError ? (
-          <ErrorState title="Couldn't load notification settings" onRetry={query.refetch} />
+          <ErrorState title={tr("Couldn't load notification settings")} onRetry={query.refetch} />
         ) : query.isLoading ? (
           <div className="space-y-3" aria-busy>
             <Skeleton className="h-9 w-full" />
@@ -92,7 +90,7 @@ function NotificationsForm({ initial }: { initial: NotificationSettings }) {
         smtpUseTls: form.smtpUseTls,
       }),
     onSuccess: (data) => {
-      toast.success("Notification settings saved")
+      toast.success(tr("Notification settings saved"))
       queryClient.setQueryData(["admin", "settings", "notifications"], data)
     },
     // Failure surfaces inline via <FormError> below, not a toast.
@@ -105,7 +103,7 @@ function NotificationsForm({ initial }: { initial: NotificationSettings }) {
         gotifyUrl: form.gotifyUrl,
         ...(form.gotifyToken ? { gotifyToken: form.gotifyToken } : {}),
       }),
-    onSuccess: () => toast.success("Test notification sent to Gotify"),
+    onSuccess: () => toast.success(tr("Test notification sent to Gotify")),
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Gotify test failed"),
   })
 
@@ -121,7 +119,7 @@ function NotificationsForm({ initial }: { initial: NotificationSettings }) {
         smtpTo: form.smtpTo,
         smtpUseTls: form.smtpUseTls,
       }),
-    onSuccess: () => toast.success("Test email sent"),
+    onSuccess: () => toast.success(tr("Test email sent")),
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "SMTP test failed"),
   })
 
@@ -131,45 +129,43 @@ function NotificationsForm({ initial }: { initial: NotificationSettings }) {
         <div className="flex items-center justify-between rounded-md border border-[var(--border)] px-3 py-2.5">
           <div>
             <p className="text-sm font-medium">Gotify</p>
-            <p className="text-xs text-[var(--text-muted)]">Push notifications via a self-hosted Gotify server.</p>
+            <p className="text-xs text-[var(--text-muted)]">{tr("Push notifications via a self-hosted Gotify server.")}</p>
           </div>
           <Switch aria-label="Gotify" checked={form.gotifyEnabled} onCheckedChange={(v) => setForm({ ...form, gotifyEnabled: v })} />
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label>Server URL</Label>
+            <Label>{tr("Server URL")}</Label>
             <Input value={form.gotifyUrl} onChange={(e) => setForm({ ...form, gotifyUrl: e.target.value })} placeholder="https://gotify.example.com" />
           </div>
           <div className="space-y-1.5">
-            <Label>Application token</Label>
+            <Label>{tr("Application token")}</Label>
             <Input
               type="password"
               value={form.gotifyToken}
               onChange={(e) => setForm({ ...form, gotifyToken: e.target.value })}
-              placeholder={form.hasGotifyToken ? "•••••••• (unchanged — leave blank to keep it)" : "Application token"}
+              placeholder={form.hasGotifyToken ? "•••••••• (unchanged — leave blank to keep it)" : tr("Application token")}
             />
           </div>
         </div>
-        <Button size="sm" variant="outline" loading={testGotify.isPending} onClick={() => testGotify.mutate()} disabled={!form.gotifyUrl}>
-          Send test notification
-        </Button>
+        <Button size="sm" variant="outline" loading={testGotify.isPending} onClick={() => testGotify.mutate()} disabled={!form.gotifyUrl}>{tr("Send test notification")}</Button>
       </section>
 
       <section className="space-y-3 border-t border-[var(--border)] pt-5">
         <div className="flex items-center justify-between rounded-md border border-[var(--border)] px-3 py-2.5">
           <div>
-            <p className="text-sm font-medium">Email (SMTP)</p>
-            <p className="text-xs text-[var(--text-muted)]">Sends via any standard SMTP relay — port 465 uses implicit TLS automatically.</p>
+            <p className="text-sm font-medium">{tr("Email (SMTP)")}</p>
+            <p className="text-xs text-[var(--text-muted)]">{tr("Sends via any standard SMTP relay — port 465 uses implicit TLS automatically.")}</p>
           </div>
-          <Switch aria-label="Email (SMTP)" checked={form.smtpEnabled} onCheckedChange={(v) => setForm({ ...form, smtpEnabled: v })} />
+          <Switch aria-label={tr("Email (SMTP)")} checked={form.smtpEnabled} onCheckedChange={(v) => setForm({ ...form, smtpEnabled: v })} />
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label>Host</Label>
+            <Label>{tr("Host")}</Label>
             <Input value={form.smtpHost} onChange={(e) => setForm({ ...form, smtpHost: e.target.value })} placeholder="smtp.example.com" />
           </div>
           <div className="space-y-1.5">
-            <Label>Port</Label>
+            <Label>{tr("Port")}</Label>
             <Input
               type="number"
               value={form.smtpPort}
@@ -178,30 +174,30 @@ function NotificationsForm({ initial }: { initial: NotificationSettings }) {
             />
           </div>
           <div className="space-y-1.5">
-            <Label>Username</Label>
+            <Label>{tr("Username")}</Label>
             <Input value={form.smtpUsername} onChange={(e) => setForm({ ...form, smtpUsername: e.target.value })} />
           </div>
           <div className="space-y-1.5">
-            <Label>Password</Label>
+            <Label>{tr("Password")}</Label>
             <Input
               type="password"
               value={form.smtpPassword}
               onChange={(e) => setForm({ ...form, smtpPassword: e.target.value })}
-              placeholder={form.hasSmtpPassword ? "•••••••• (unchanged — leave blank to keep it)" : "Password"}
+              placeholder={form.hasSmtpPassword ? "•••••••• (unchanged — leave blank to keep it)" : tr("Password")}
             />
           </div>
           <div className="space-y-1.5">
-            <Label>From address</Label>
+            <Label>{tr("From address")}</Label>
             <Input value={form.smtpFrom} onChange={(e) => setForm({ ...form, smtpFrom: e.target.value })} placeholder="ferrum@example.com" />
           </div>
           <div className="space-y-1.5">
-            <Label>To (comma-separated)</Label>
+            <Label>{tr("To (comma-separated)")}</Label>
             <Input value={form.smtpTo} onChange={(e) => setForm({ ...form, smtpTo: e.target.value })} placeholder="ops@example.com, oncall@example.com" />
           </div>
         </div>
         <div className="flex items-center justify-between rounded-md border border-[var(--border)] px-3 py-2.5">
-          <p className="text-sm font-medium">Use STARTTLS</p>
-          <Switch aria-label="Use STARTTLS" checked={form.smtpUseTls} onCheckedChange={(v) => setForm({ ...form, smtpUseTls: v })} />
+          <p className="text-sm font-medium">{tr("Use STARTTLS")}</p>
+          <Switch aria-label={tr("Use STARTTLS")} checked={form.smtpUseTls} onCheckedChange={(v) => setForm({ ...form, smtpUseTls: v })} />
         </div>
         <Button
           size="sm"
@@ -209,17 +205,13 @@ function NotificationsForm({ initial }: { initial: NotificationSettings }) {
           loading={testSMTP.isPending}
           onClick={() => testSMTP.mutate()}
           disabled={!form.smtpHost || !form.smtpFrom || !form.smtpTo}
-        >
-          Send test email
-        </Button>
+        >{tr("Send test email")}</Button>
       </section>
 
       <FormError
         message={save.error instanceof ApiError ? save.error.message : save.error ? "Couldn't save notification settings — try again." : null}
       />
-      <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate()}>
-        Save notification settings
-      </Button>
+      <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate()}>{tr("Save notification settings")}</Button>
     </>
   )
 }

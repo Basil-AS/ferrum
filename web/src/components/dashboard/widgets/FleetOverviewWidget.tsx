@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Boxes, Container, Cpu, HardDrive, Loader2, MemoryStick, Network, ShieldCheck, TriangleAlert } from "lucide-react"
 import { Meter } from "@/components/ui/meter"
 import { summarizeFleet, useFleetOverview, utilizationTone } from "@/lib/fleet"
@@ -14,16 +15,16 @@ export function FleetOverviewWidget() {
   const t = summarizeFleet(overview)
 
   const primary = [
-    { label: "Proxmox servers", value: `${t.serversOnline}`, sub: `of ${t.serversTotal}`, icon: Network, tone: t.offline.length > 0 ? "warn" : "ok" },
-    { label: "Nodes online", value: `${t.nodesOnline}`, sub: `of ${t.nodesTotal}`, icon: ShieldCheck, tone: t.nodesOnline < t.nodesTotal ? "warn" : "ok" },
-    { label: "Virtual machines", value: `${t.vms}`, sub: `${t.vmsRunning} running`, icon: Boxes, tone: "default" },
-    { label: "Containers", value: `${t.lxcs}`, sub: `${t.lxcsRunning} running`, icon: Container, tone: "default" },
+    { label: tr("Proxmox servers"), value: `${t.serversOnline}`, sub: `of ${t.serversTotal}`, icon: Network, tone: t.offline.length > 0 ? "warn" : "ok" },
+    { label: tr("Nodes online"), value: `${t.nodesOnline}`, sub: `of ${t.nodesTotal}`, icon: ShieldCheck, tone: t.nodesOnline < t.nodesTotal ? "warn" : "ok" },
+    { label: tr("Virtual machines"), value: `${t.vms}`, sub: `${t.vmsRunning} running`, icon: Boxes, tone: "default" },
+    { label: tr("Containers"), value: `${t.lxcs}`, sub: `${t.lxcsRunning} running`, icon: Container, tone: "default" },
   ] as const
 
   const meters = [
-    { label: "CPU", pct: t.cpuPct, value: formatPercentFine(t.cpuPct), sub: `${t.cores} cores`, icon: Cpu },
-    { label: "Memory", pct: t.memPct, value: formatPercentFine(t.memPct), sub: `${formatBytes(t.memUsed)} / ${formatBytes(t.memTotal)}`, icon: MemoryStick },
-    { label: "Storage", pct: t.stoPct, value: formatPercentFine(t.stoPct), sub: `${formatBytes(t.stoUsed)} / ${formatBytes(t.stoTotal)}`, icon: HardDrive },
+    { label: tr("CPU"), pct: t.cpuPct, value: formatPercentFine(t.cpuPct), sub: `${t.cores} cores`, icon: Cpu },
+    { label: tr("Memory"), pct: t.memPct, value: formatPercentFine(t.memPct), sub: `${formatBytes(t.memUsed)} / ${formatBytes(t.memTotal)}`, icon: MemoryStick },
+    { label: tr("Storage"), pct: t.stoPct, value: formatPercentFine(t.stoPct), sub: `${formatBytes(t.stoUsed)} / ${formatBytes(t.stoTotal)}`, icon: HardDrive },
   ]
 
   const alertTotal = t.alertsCritical + t.alertsWarning
@@ -58,19 +59,19 @@ export function FleetOverviewWidget() {
       })}
       <div className="rounded-md border border-[var(--border)] bg-[var(--bg-muted)]/60 px-3 py-2">
         <div className="flex items-center justify-between gap-2">
-          <p className="truncate text-[10px] text-[var(--text-muted)]">Alerts</p>
+          <p className="truncate text-[10px] text-[var(--text-muted)]">{tr("Alerts")}</p>
           <TriangleAlert className={cn("h-3.5 w-3.5 shrink-0", alertTotal > 0 ? "text-[var(--status-warn)]" : "text-[var(--status-ok)]")} />
         </div>
         <p className={cn("font-display text-xl font-semibold leading-tight tabular", t.alertsCritical > 0 ? "text-[var(--status-error)]" : alertTotal > 0 ? "text-[var(--status-warn)]" : "text-[var(--status-ok)]")}>{alertTotal}</p>
-        <p className="mt-0.5 text-[10px] text-[var(--text-faint)]">{t.alertsCritical} critical · {t.alertsWarning} warning</p>
+        <p className="mt-0.5 text-[10px] text-[var(--text-faint)]">{t.alertsCritical}{tr(" critical · ")}{t.alertsWarning}{tr(" warning")}</p>
       </div>
       <div className="rounded-md border border-[var(--border)] bg-[var(--bg-muted)]/60 px-3 py-2">
         <div className="flex items-center justify-between gap-2">
-          <p className="truncate text-[10px] text-[var(--text-muted)]">Workloads</p>
+          <p className="truncate text-[10px] text-[var(--text-muted)]">{tr("Workloads")}</p>
           <Boxes className="h-3.5 w-3.5 shrink-0 text-brand-500 opacity-80" />
         </div>
         <p className="font-display text-xl font-semibold leading-tight tabular">{t.running}</p>
-        <p className="mt-0.5 text-[10px] text-[var(--text-faint)]">{t.stopped} stopped · {t.templates} templates</p>
+        <p className="mt-0.5 text-[10px] text-[var(--text-faint)]">{t.stopped}{tr(" stopped · ")}{t.templates}{tr(" templates")}</p>
       </div>
     </div>
   )

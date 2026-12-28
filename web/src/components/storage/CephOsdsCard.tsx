@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { HardDrive } from "lucide-react"
 import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -20,9 +21,9 @@ export function CephOsdsCard({ connName, osds }: { connName: string; osds: CephO
     <Card>
       <CardHeader className="flex-row items-center justify-between gap-2">
         <CardTitle className="flex items-center gap-2">
-          <HardDrive className="h-4 w-4" /> Ceph OSDs — {connName}
+          <HardDrive className="h-4 w-4" />{tr(" Ceph OSDs — ")}{connName}
         </CardTitle>
-        {osds.length > 8 && <ListSearch value={search} onChange={setSearch} placeholder="Search OSDs..." className="w-full sm:w-48" />}
+        {osds.length > 8 && <ListSearch value={search} onChange={setSearch} placeholder={tr("Search OSDs...")} className="w-full sm:w-48" />}
       </CardHeader>
       <CardContent>
         <div className={osds.length > 24 ? "flex max-h-72 flex-wrap gap-2 overflow-y-auto" : "flex flex-wrap gap-2"}>
@@ -32,11 +33,11 @@ export function CephOsdsCard({ connName, osds }: { connName: string; osds: CephO
               <span className="font-mono text-xs">osd.{osd.id}</span>
               {osd.host && <span className="text-xs text-[var(--text-muted)]">{osd.host}</span>}
               <span className="text-xs text-[var(--text-muted)]">
-                {osd.up === 1 ? "up" : "down"} · {osd.in === 1 ? "in" : "out"}
+                {osd.up === 1 ? tr("up") : tr("down")} · {osd.in === 1 ? "in" : "out"}
               </span>
             </div>
           ))}
-          {filtered.length === 0 && <p className="text-xs text-[var(--text-muted)]">No OSD matches "{search}".</p>}
+          {filtered.length === 0 && <p className="text-xs text-[var(--text-muted)]">{tr("No OSD matches \"")}{search}".</p>}
         </div>
       </CardContent>
     </Card>

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Loader2, Plus, Search } from "lucide-react"
 import { useState } from "react"
@@ -131,7 +132,7 @@ export function CreateStorageDialog({ groups }: CreateStorageDialogProps) {
     },
     onSuccess: (options) => {
       setScanOptions(options)
-      if (options.length === 0) toast.info("Scan found nothing at that address")
+      if (options.length === 0) toast.info(tr("Scan found nothing at that address"))
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Scan failed"),
   })
@@ -192,20 +193,19 @@ export function CreateStorageDialog({ groups }: CreateStorageDialogProps) {
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) reset() }}>
       <DialogTrigger asChild>
         <Button type="button" size="sm">
-          <Plus className="h-3.5 w-3.5" /> Add Storage
-        </Button>
+          <Plus className="h-3.5 w-3.5" />{tr(" Add Storage")}</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add Storage</DialogTitle>
-          <DialogDescription>Register a storage backend for a connection.</DialogDescription>
+          <DialogTitle>{tr("Add Storage")}</DialogTitle>
+          <DialogDescription>{tr("Register a storage backend for a connection.")}</DialogDescription>
         </DialogHeader>
 
         {/* Only shown once there's an actual choice — a single connection
             skips straight to the Node picker below, same as before. */}
         {groups.length > 1 && (
           <div className="space-y-1.5">
-            <Label>Connection</Label>
+            <Label>{tr("Connection")}</Label>
             <Select
               value={connId}
               onValueChange={(v) => {
@@ -213,7 +213,7 @@ export function CreateStorageDialog({ groups }: CreateStorageDialogProps) {
                 setNode(groups.find((g) => g.connId === v)?.nodes[0] ?? "")
               }}
             >
-              <SelectTrigger><SelectValue placeholder="Select a connection..." /></SelectTrigger>
+              <SelectTrigger><SelectValue placeholder={tr("Select a connection...")} /></SelectTrigger>
               <SelectContent>
                 {groups.map((g) => <SelectItem key={g.connId} value={g.connId}>{g.connName}</SelectItem>)}
               </SelectContent>
@@ -223,7 +223,7 @@ export function CreateStorageDialog({ groups }: CreateStorageDialogProps) {
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label>Type</Label>
+            <Label>{tr("Type")}</Label>
             <Select value={type} onValueChange={(v) => { setType(v as StorageType); setScanOptions([]) }}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -240,9 +240,9 @@ export function CreateStorageDialog({ groups }: CreateStorageDialogProps) {
         </div>
 
         <div className="space-y-1.5">
-          <Label>Node</Label>
+          <Label>{tr("Node")}</Label>
           <Select value={node} onValueChange={setNode}>
-            <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder={tr("Select...")} /></SelectTrigger>
             <SelectContent>
               {nodes.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}
             </SelectContent>
@@ -251,29 +251,27 @@ export function CreateStorageDialog({ groups }: CreateStorageDialogProps) {
 
         {type === "dir" && (
           <div className="space-y-1.5">
-            <Label>Path</Label>
+            <Label>{tr("Path")}</Label>
             <Input value={path} onChange={(e) => setPath(e.target.value)} placeholder="/mnt/data" />
           </div>
         )}
 
         {type === "iscsi" ? (
           <div className="space-y-1.5">
-            <Label>Portal</Label>
+            <Label>{tr("Portal")}</Label>
             <div className="flex gap-2">
               <Input value={portal} onChange={(e) => { setPortal(e.target.value); setScanOptions([]) }} placeholder="192.168.1.10" className="flex-1" />
               <Button type="button" variant="outline" disabled={!node || !needsScanTarget || scanMutation.isPending} onClick={() => scanMutation.mutate()}>
-                {scanMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />} Scan
-              </Button>
+                {scanMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}{tr(" Scan")}</Button>
             </div>
           </div>
         ) : (SCANNABLE.includes(type)) ? (
           <div className="space-y-1.5">
-            <Label>Server</Label>
+            <Label>{tr("Server")}</Label>
             <div className="flex gap-2">
               <Input value={server} onChange={(e) => { setServer(e.target.value); setScanOptions([]) }} placeholder="192.168.1.10" className="flex-1" />
               <Button type="button" variant="outline" disabled={!node || !needsScanTarget || scanMutation.isPending} onClick={() => scanMutation.mutate()}>
-                {scanMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />} Scan
-              </Button>
+                {scanMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}{tr(" Scan")}</Button>
             </div>
           </div>
         ) : null}
@@ -281,15 +279,15 @@ export function CreateStorageDialog({ groups }: CreateStorageDialogProps) {
         {type === "cifs" && (
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <Label>Username</Label>
+              <Label>{tr("Username")}</Label>
               <Input value={username} onChange={(e) => setUsername(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label>Password</Label>
+              <Label>{tr("Password")}</Label>
               <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label>Domain</Label>
+              <Label>{tr("Domain")}</Label>
               <Input value={domain} onChange={(e) => setDomain(e.target.value)} />
             </div>
           </div>
@@ -297,10 +295,10 @@ export function CreateStorageDialog({ groups }: CreateStorageDialogProps) {
 
         {type === "iscsi" ? (
           <div className="space-y-1.5">
-            <Label>Target</Label>
+            <Label>{tr("Target")}</Label>
             {scanOptions.length > 0 ? (
               <Select value={target} onValueChange={setTarget}>
-                <SelectTrigger><SelectValue placeholder="Select a discovered target..." /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={tr("Select a discovered target...")} /></SelectTrigger>
                 <SelectContent>
                   {scanOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                 </SelectContent>
@@ -314,7 +312,7 @@ export function CreateStorageDialog({ groups }: CreateStorageDialogProps) {
             <Label>{type === "cifs" ? "Share" : type === "glusterfs" ? "Volume" : "Export"}</Label>
             {scanOptions.length > 0 ? (
               <Select value={exportOrShare} onValueChange={setExportOrShare}>
-                <SelectTrigger><SelectValue placeholder="Select a discovered option..." /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={tr("Select a discovered option...")} /></SelectTrigger>
                 <SelectContent>
                   {scanOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                 </SelectContent>
@@ -327,25 +325,25 @@ export function CreateStorageDialog({ groups }: CreateStorageDialogProps) {
 
         {type === "lvm" && (
           <div className="space-y-1.5">
-            <Label>Volume group</Label>
+            <Label>{tr("Volume group")}</Label>
             <Input value={vgname} onChange={(e) => setVgname(e.target.value)} placeholder="my-vg" />
           </div>
         )}
         {type === "lvmthin" && (
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label>Volume group</Label>
+              <Label>{tr("Volume group")}</Label>
               <Input value={vgname} onChange={(e) => setVgname(e.target.value)} placeholder="my-vg" />
             </div>
             <div className="space-y-1.5">
-              <Label>Thin pool</Label>
+              <Label>{tr("Thin pool")}</Label>
               <Input value={thinpool} onChange={(e) => setThinpool(e.target.value)} placeholder="data" />
             </div>
           </div>
         )}
         {type === "zfspool" && (
           <div className="space-y-1.5">
-            <Label>ZFS pool</Label>
+            <Label>{tr("ZFS pool")}</Label>
             <Input value={pool} onChange={(e) => setPool(e.target.value)} placeholder="rpool/data" />
           </div>
         )}
@@ -354,9 +352,7 @@ export function CreateStorageDialog({ groups }: CreateStorageDialogProps) {
 
         <DialogFooter>
           <Button disabled={!canCreate || createMutation.isPending} onClick={() => createMutation.mutate()}>
-            {createMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-            Create
-          </Button>
+            {createMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}{tr("Create")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

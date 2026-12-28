@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Plus, ShieldCheck, Trash2 } from "lucide-react"
 import { useState } from "react"
@@ -100,7 +101,7 @@ export function HAPage() {
   const addResource = useMutation({
     mutationFn: () => api.post(`/connections/${form.connId}/cluster/ha/resources`, { sid, group: form.group || undefined }),
     onSuccess: () => {
-      toast.success("HA resource added")
+      toast.success(tr("HA resource added"))
       queryClient.invalidateQueries({ queryKey: ["ha-resources"] })
       setForm({ ...form, guestId: "", group: "" })
     },
@@ -111,7 +112,7 @@ export function HAPage() {
     mutationFn: ({ connId, sid }: { connId: string; sid: string }) =>
       api.delete(`/connections/${connId}/cluster/ha/resources/${encodeURIComponent(sid)}`),
     onSuccess: () => {
-      toast.success("HA resource removed")
+      toast.success(tr("HA resource removed"))
       queryClient.invalidateQueries({ queryKey: ["ha-resources"] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to remove HA resource"),
@@ -120,8 +121,8 @@ export function HAPage() {
   async function removeHA(connId: string, resSid: string) {
     const ok = await confirm({
       title: `Remove ${resSid} from HA?`,
-      description: "The guest leaves HA management — it stays running where it is, but won't be restarted automatically after a node failure.",
-      confirmLabel: "Remove from HA",
+      description: tr("The guest leaves HA management — it stays running where it is, but won't be restarted automatically after a node failure."),
+      confirmLabel: tr("Remove from HA"),
     })
     if (ok) removeResource.mutate({ connId, sid: resSid })
   }
@@ -136,7 +137,7 @@ export function HAPage() {
         nofailback: groupForm.nofailback,
       }),
     onSuccess: () => {
-      toast.success("HA group created")
+      toast.success(tr("HA group created"))
       queryClient.invalidateQueries({ queryKey: ["ha-groups"] })
       setGroupForm({ ...groupForm, group: "", nodes: "", restricted: false, nofailback: false })
     },
@@ -146,7 +147,7 @@ export function HAPage() {
     mutationFn: ({ connId, group }: { connId: string; group: string }) =>
       api.delete(`/connections/${connId}/cluster/ha/groups/${encodeURIComponent(group)}`),
     onSuccess: () => {
-      toast.success("HA group deleted")
+      toast.success(tr("HA group deleted"))
       queryClient.invalidateQueries({ queryKey: ["ha-groups"] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to delete HA group"),
@@ -154,8 +155,8 @@ export function HAPage() {
   async function removeGroup(connId: string, group: string) {
     const ok = await confirm({
       title: `Delete group ${group}?`,
-      description: "Resources assigned to this group lose their node preference until reassigned.",
-      confirmLabel: "Delete group",
+      description: tr("Resources assigned to this group lose their node preference until reassigned."),
+      confirmLabel: tr("Delete group"),
     })
     if (ok) deleteGroup.mutate({ connId, group })
   }
@@ -173,7 +174,7 @@ export function HAPage() {
         },
       }),
     onSuccess: () => {
-      toast.success("HA rule created")
+      toast.success(tr("HA rule created"))
       queryClient.invalidateQueries({ queryKey: ["ha-rules"] })
       setRuleForm({ ...ruleForm, rule: "", resources: "", nodes: "", strict: false })
     },
@@ -183,7 +184,7 @@ export function HAPage() {
     mutationFn: ({ connId, rule }: { connId: string; rule: string }) =>
       api.delete(`/connections/${connId}/cluster/ha/rules/${encodeURIComponent(rule)}`),
     onSuccess: () => {
-      toast.success("HA rule deleted")
+      toast.success(tr("HA rule deleted"))
       queryClient.invalidateQueries({ queryKey: ["ha-rules"] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to delete HA rule"),
@@ -191,8 +192,8 @@ export function HAPage() {
   async function removeRule(connId: string, rule: string) {
     const ok = await confirm({
       title: `Delete rule ${rule}?`,
-      description: "The affinity constraint is removed — HA is free to place these resources on any eligible node again.",
-      confirmLabel: "Delete rule",
+      description: tr("The affinity constraint is removed — HA is free to place these resources on any eligible node again."),
+      confirmLabel: tr("Delete rule"),
     })
     if (ok) deleteRule.mutate({ connId, rule })
   }
@@ -209,8 +210,8 @@ export function HAPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="High Availability"
-        description="Proxmox's built-in HA resources and groups."
+        title={tr("High Availability")}
+        description={tr("Proxmox's built-in HA resources and groups.")}
         icon={ShieldCheck}
         onRefresh={() => {
           void queryClient.invalidateQueries({ queryKey: ["inventory"] })
@@ -223,7 +224,7 @@ export function HAPage() {
       />
 
       {isError ? (
-        <ErrorState title="Couldn't load connections" onRetry={refetch} />
+        <ErrorState title={tr("Couldn't load connections")} onRetry={refetch} />
       ) : isLoading ? (
         <div className="space-y-3" aria-busy>
           <Skeleton className="h-32" />
@@ -232,18 +233,18 @@ export function HAPage() {
       ) : connections.length === 0 ? (
         <EmptyState
           icon={ShieldCheck}
-          title="No connections configured yet"
-          description="HA is managed per Proxmox cluster — add a connection first."
+          title={tr("No connections configured yet")}
+          description={tr("HA is managed per Proxmox cluster — add a connection first.")}
         />
       ) : (
         <>
-          <CollapsibleCard needs="manager" title="Add HA resource">
+          <CollapsibleCard needs="manager" title={tr("Add HA resource")}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="space-y-1.5">
-                  <Label>Connection</Label>
+                  <Label>{tr("Connection")}</Label>
                   <Select value={form.connId} onValueChange={(v) => setForm({ connId: v, guestId: "", group: "" })}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select..." />
+                      <SelectValue placeholder={tr("Select...")} />
                     </SelectTrigger>
                     <SelectContent>
                       {manageable.map((c) => (
@@ -253,7 +254,7 @@ export function HAPage() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Guest</Label>
+                  <Label>{tr("Guest")}</Label>
                   {/* Combobox, not Select — a cluster can hand this hundreds
                       of guests and Select has no way to search one. */}
                   <Combobox
@@ -267,10 +268,10 @@ export function HAPage() {
                       : []
                     ).map((g) => ({ value: String(g.id), label: `${g.name} #${g.vmid}` }))}
                   />
-                  {sid && <p className="text-xs text-[var(--text-faint)]">Service ID: <span className="font-mono">{sid}</span></p>}
+                  {sid && <p className="text-xs text-[var(--text-faint)]">{tr("Service ID: ")}<span className="font-mono">{sid}</span></p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Group (optional)</Label>
+                  <Label>{tr("Group (optional)")}</Label>
                   <Select value={form.group} onValueChange={(v) => setForm({ ...form, group: v })}>
                     <SelectTrigger>
                       <SelectValue placeholder={groupOptions.length ? "Any group…" : "No groups defined"} />
@@ -286,23 +287,22 @@ export function HAPage() {
                     (() => {
                       const gq = groupQueries[connections.findIndex((c) => c.connectionId === form.connId)]
                       return gq && !gq.isPending && !gq.data ? (
-                        <p className="text-xs text-[var(--text-faint)]">Group list unavailable (Proxmox 9 uses HA rules) — leaving it empty lets HA place the guest on any node.</p>
+                        <p className="text-xs text-[var(--text-faint)]">{tr("Group list unavailable (Proxmox 9 uses HA rules) — leaving it empty lets HA place the guest on any node.")}</p>
                       ) : null
                     })()}
                 </div>
               </div>
               <Button className="mt-3" size="sm" loading={addResource.isPending} disabled={!form.connId || !sid} onClick={() => addResource.mutate()}>
-                {!addResource.isPending && <Plus className="h-3.5 w-3.5" />} Add resource
-              </Button>
+                {!addResource.isPending && <Plus className="h-3.5 w-3.5" />}{tr(" Add resource")}</Button>
           </CollapsibleCard>
 
-          <CollapsibleCard needs="manager" title="Create HA group">
+          <CollapsibleCard needs="manager" title={tr("Create HA group")}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <div className="space-y-1.5">
-                  <Label>Connection</Label>
+                  <Label>{tr("Connection")}</Label>
                   <Select value={groupForm.connId} onValueChange={(v) => setGroupForm({ ...groupForm, connId: v })}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select..." />
+                      <SelectValue placeholder={tr("Select...")} />
                     </SelectTrigger>
                     <SelectContent>
                       {manageable.map((c) => (
@@ -312,23 +312,19 @@ export function HAPage() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Group name</Label>
+                  <Label>{tr("Group name")}</Label>
                   <Input value={groupForm.group} onChange={(e) => setGroupForm({ ...groupForm, group: e.target.value })} placeholder="webservers" />
                 </div>
                 <div className="space-y-1.5 sm:col-span-2">
-                  <Label>Nodes</Label>
+                  <Label>{tr("Nodes")}</Label>
                   <Input value={groupForm.nodes} onChange={(e) => setGroupForm({ ...groupForm, nodes: e.target.value })} placeholder="pve1,pve2:2" />
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-4">
                 <label className="flex items-center gap-2 text-sm">
-                  <Checkbox checked={groupForm.restricted} onCheckedChange={(v) => setGroupForm({ ...groupForm, restricted: v === true })} />
-                  Restricted
-                </label>
+                  <Checkbox checked={groupForm.restricted} onCheckedChange={(v) => setGroupForm({ ...groupForm, restricted: v === true })} />{tr("Restricted")}</label>
                 <label className="flex items-center gap-2 text-sm">
-                  <Checkbox checked={groupForm.nofailback} onCheckedChange={(v) => setGroupForm({ ...groupForm, nofailback: v === true })} />
-                  No failback
-                </label>
+                  <Checkbox checked={groupForm.nofailback} onCheckedChange={(v) => setGroupForm({ ...groupForm, nofailback: v === true })} />{tr("No failback")}</label>
               </div>
               <Button
                 className="mt-3"
@@ -337,20 +333,17 @@ export function HAPage() {
                 disabled={!groupForm.connId || !groupForm.group || !groupForm.nodes}
                 onClick={() => addGroup.mutate()}
               >
-                {!addGroup.isPending && <Plus className="h-3.5 w-3.5" />} Create group
-              </Button>
+                {!addGroup.isPending && <Plus className="h-3.5 w-3.5" />}{tr(" Create group")}</Button>
           </CollapsibleCard>
 
-          <CollapsibleCard needs="manager" title="Add node-affinity rule">
-              <p className="mb-3 text-xs text-[var(--text-muted)]">
-                Proxmox 9's HA rules — pins one or more resources to a set of nodes. Only meaningful on Proxmox 9; older clusters use groups instead.
-              </p>
+          <CollapsibleCard needs="manager" title={tr("Add node-affinity rule")}>
+              <p className="mb-3 text-xs text-[var(--text-muted)]">{tr("Proxmox 9's HA rules — pins one or more resources to a set of nodes. Only meaningful on Proxmox 9; older clusters use groups instead.")}</p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <div className="space-y-1.5">
-                  <Label>Connection</Label>
+                  <Label>{tr("Connection")}</Label>
                   <Select value={ruleForm.connId} onValueChange={(v) => setRuleForm({ ...ruleForm, connId: v })}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select..." />
+                      <SelectValue placeholder={tr("Select...")} />
                     </SelectTrigger>
                     <SelectContent>
                       {manageable.map((c) => (
@@ -360,22 +353,20 @@ export function HAPage() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Rule ID</Label>
+                  <Label>{tr("Rule ID")}</Label>
                   <Input value={ruleForm.rule} onChange={(e) => setRuleForm({ ...ruleForm, rule: e.target.value })} placeholder="pin-web" />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Resource SID(s)</Label>
+                  <Label>{tr("Resource SID(s)")}</Label>
                   <Input value={ruleForm.resources} onChange={(e) => setRuleForm({ ...ruleForm, resources: e.target.value })} placeholder="vm:100,ct:101" />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Node(s)</Label>
+                  <Label>{tr("Node(s)")}</Label>
                   <Input value={ruleForm.nodes} onChange={(e) => setRuleForm({ ...ruleForm, nodes: e.target.value })} placeholder="pve1,pve2" />
                 </div>
               </div>
               <label className="mt-3 flex items-center gap-2 text-sm">
-                <Checkbox checked={ruleForm.strict} onCheckedChange={(v) => setRuleForm({ ...ruleForm, strict: v === true })} />
-                Strict (never place on any other node)
-              </label>
+                <Checkbox checked={ruleForm.strict} onCheckedChange={(v) => setRuleForm({ ...ruleForm, strict: v === true })} />{tr("Strict (never place on any other node)")}</label>
               <Button
                 className="mt-3"
                 size="sm"
@@ -383,8 +374,7 @@ export function HAPage() {
                 disabled={!ruleForm.connId || !ruleForm.rule || !ruleForm.resources || !ruleForm.nodes}
                 onClick={() => addRule.mutate()}
               >
-                {!addRule.isPending && <Plus className="h-3.5 w-3.5" />} Add rule
-              </Button>
+                {!addRule.isPending && <Plus className="h-3.5 w-3.5" />}{tr(" Add rule")}</Button>
           </CollapsibleCard>
 
           {connections.map((c, i) => (
@@ -397,7 +387,7 @@ export function HAPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <p className="mb-2 text-xs font-medium text-[var(--text-muted)]">Live status</p>
+                  <p className="mb-2 text-xs font-medium text-[var(--text-muted)]">{tr("Live status")}</p>
                   {statusQueries[i].data && (statusQueries[i].data?.length ?? 0) > 0 ? (
                     <div className="flex flex-wrap gap-2">
                       {statusQueries[i].data!.map((s) => (
@@ -409,24 +399,24 @@ export function HAPage() {
                       ))}
                     </div>
                   ) : statusQueries[i].isPending ? (
-                    <p className="text-xs text-[var(--text-muted)]">Checking HA manager state…</p>
+                    <p className="text-xs text-[var(--text-muted)]">{tr("Checking HA manager state…")}</p>
                   ) : (
-                    <p className="text-xs text-[var(--text-muted)]">HA manager status isn't available for this connection (standalone servers have no HA stack).</p>
+                    <p className="text-xs text-[var(--text-muted)]">{tr("HA manager status isn't available for this connection (standalone servers have no HA stack).")}</p>
                   )}
                 </div>
                 <div>
-                  <p className="mb-2 text-xs font-medium text-[var(--text-muted)]">Resources</p>
+                  <p className="mb-2 text-xs font-medium text-[var(--text-muted)]">{tr("Resources")}</p>
                   {(resourceQueries[i].data?.length ?? 0) > 8 && (
                     <ListSearch
                       value={resourceFilter[c.connectionId] ?? ""}
                       onChange={(v) => setResourceFilter((f) => ({ ...f, [c.connectionId]: v }))}
-                      placeholder="Search HA resources..."
+                      placeholder={tr("Search HA resources...")}
                       className="mb-2"
                     />
                   )}
                   <div className={(resourceQueries[i].data?.length ?? 0) > 10 ? "max-h-72 space-y-1.5 overflow-y-auto pr-1" : "space-y-1.5"}>
                     {resourceQueries[i].isError && <ErrorState className="py-6" title={`Couldn't load HA resources for ${c.name}`} onRetry={resourceQueries[i].refetch} />}
-                    {resourceQueries[i].data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">No HA-managed guests.</p>}
+                    {resourceQueries[i].data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No HA-managed guests.")}</p>}
                     {(resourceQueries[i].data ?? [])
                       .filter((res) => {
                         const q = (resourceFilter[c.connectionId] ?? "").toLowerCase()
@@ -437,14 +427,14 @@ export function HAPage() {
                         <span className="truncate font-mono text-xs">{res.sid}</span>
                         <div className="flex flex-wrap items-center gap-2">
                           {res.state && <Badge variant={haStateVariant(res.state)}>{res.state}</Badge>}
-                          {res.group && <span className="text-xs text-[var(--text-muted)]">group: {res.group}</span>}
+                          {res.group && <span className="text-xs text-[var(--text-muted)]">{tr("group: ")}{res.group}</span>}
                           {(res.max_restart ?? 0) > 0 && (
                             <span className="text-xs text-[var(--text-muted)] tabular">restart×{res.max_restart}</span>
                           )}
                           {(res.max_relocate ?? 0) > 0 && (
                             <span className="text-xs text-[var(--text-muted)] tabular">relocate×{res.max_relocate}</span>
                           )}
-                          <Hint label="Remove from HA">
+                          <Hint label={tr("Remove from HA")}>
                             <Button needs="manager"
                               size="icon"
                               variant="ghost-danger"
@@ -460,9 +450,9 @@ export function HAPage() {
                   </div>
                 </div>
                 <div>
-                  <p className="mb-2 text-xs font-medium text-[var(--text-muted)]">Groups</p>
+                  <p className="mb-2 text-xs font-medium text-[var(--text-muted)]">{tr("Groups")}</p>
                   <div className="space-y-1.5">
-                    {groupQueries[i].data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">No HA groups configured.</p>}
+                    {groupQueries[i].data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No HA groups configured.")}</p>}
                     {groupQueries[i].data?.map((g) => (
                       <div key={g.group} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border)] px-3 py-2 text-sm">
                         <div className="min-w-0">
@@ -470,10 +460,10 @@ export function HAPage() {
                           {g.comment && <span className="ml-2 text-xs text-[var(--text-muted)]">{g.comment}</span>}
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                          {g.restricted === 1 && <Badge variant="warn">Restricted</Badge>}
-                          {g.nofailback === 1 && <Badge variant="default">No failback</Badge>}
+                          {g.restricted === 1 && <Badge variant="warn">{tr("Restricted")}</Badge>}
+                          {g.nofailback === 1 && <Badge variant="default">{tr("No failback")}</Badge>}
                           <span className="break-all font-mono text-xs text-[var(--text-muted)]">{g.nodes}</span>
-                          <Hint label="Delete group">
+                          <Hint label={tr("Delete group")}>
                             <Button needs="manager"
                               size="icon"
                               variant="ghost-danger"
@@ -490,18 +480,16 @@ export function HAPage() {
                       // The old groups API 500s on Proxmox 9 ("ha groups have
                       // been migrated to rules") — say so instead of rendering
                       // a silently empty section.
-                      <p className="text-xs text-[var(--text-muted)]">
-                        Group list unavailable for this connection — Proxmox 9 retired HA groups in favor of HA rules, so legacy group definitions may no longer be exposed.
-                      </p>
+                      <p className="text-xs text-[var(--text-muted)]">{tr("Group list unavailable for this connection — Proxmox 9 retired HA groups in favor of HA rules, so legacy group definitions may no longer be exposed.")}</p>
                     )}
                   </div>
                 </div>
                 <div>
-                  <p className="mb-2 text-xs font-medium text-[var(--text-muted)]">HA rules (Proxmox 9)</p>
+                  <p className="mb-2 text-xs font-medium text-[var(--text-muted)]">{tr("HA rules (Proxmox 9)")}</p>
                   <div className="space-y-1.5">
                     {ruleQueries[i].isError && <ErrorState className="py-6" title={`Couldn't load HA rules for ${c.name}`} onRetry={ruleQueries[i].refetch} />}
                     {ruleQueries[i].data?.length === 0 && (
-                      <p className="text-sm text-[var(--text-muted)]">No HA rules configured.</p>
+                      <p className="text-sm text-[var(--text-muted)]">{tr("No HA rules configured.")}</p>
                     )}
                     {ruleQueries[i].data?.map((rule) => (
                       <div key={rule.rule as string} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border)] px-3 py-2 text-sm">
@@ -511,10 +499,10 @@ export function HAPage() {
                           {rule.comment != null && <span className="ml-2 text-xs text-[var(--text-muted)]">{String(rule.comment)}</span>}
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                          {rule.disable ? <Badge variant="warn">Disabled</Badge> : null}
+                          {rule.disable ? <Badge variant="warn">{tr("Disabled")}</Badge> : null}
                           {rule.resources != null && <span className="break-all font-mono text-xs text-[var(--text-muted)]">{String(rule.resources)}</span>}
                           {rule.nodes != null && <span className="break-all font-mono text-xs text-[var(--text-muted)]">→ {String(rule.nodes)}</span>}
-                          <Hint label="Delete rule">
+                          <Hint label={tr("Delete rule")}>
                             <Button needs="manager"
                               size="icon"
                               variant="ghost-danger"

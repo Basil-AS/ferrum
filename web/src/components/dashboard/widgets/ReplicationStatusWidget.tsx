@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQueries } from "@tanstack/react-query"
 import { Loader2 } from "lucide-react"
 import { useMemo } from "react"
@@ -41,14 +42,14 @@ export function ReplicationStatusWidget({ settings }: { settings: WidgetSettings
   })
 
   if (inventoryError) return <WidgetError />
-  if (nodePairs.length === 0) return <p className="text-sm text-[var(--text-muted)]">No nodes reporting yet.</p>
+  if (nodePairs.length === 0) return <p className="text-sm text-[var(--text-muted)]">{tr("No nodes reporting yet.")}</p>
   if (repQueries.some((q) => q.isLoading)) return <Loader2 className="h-4 w-4 animate-spin text-[var(--text-muted)]" />
   if (repQueries.every((q) => q.isError)) return <WidgetError />
 
   const jobs: FleetReplication[] = nodePairs.flatMap(({ connName, node }, i) => (repQueries[i].data ?? []).map((j) => ({ ...j, connName, node })))
 
   if (jobs.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No replication jobs configured.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No replication jobs configured.")}</p>
   }
 
   const failing = jobs.filter((j) => j.error || (j.fail_count ?? 0) > 0).sort((a, b) => (b.fail_count ?? 0) - (a.fail_count ?? 0))
@@ -58,16 +59,15 @@ export function ReplicationStatusWidget({ settings }: { settings: WidgetSettings
   return (
     <div className="flex h-full flex-col gap-2">
       <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-[var(--text-muted)]">
-        <span>
-          Jobs: <span className="font-medium text-[var(--text)]">{jobs.length}</span>
+        <span>{tr("Jobs: ")}<span className="font-medium text-[var(--text)]">{jobs.length}</span>
         </span>
-        <span className="text-[var(--status-ok)]">{healthy} healthy</span>
-        {failing.length > 0 && <span className="font-medium text-[var(--status-error)]">{failing.length} failing</span>}
+        <span className="text-[var(--status-ok)]">{healthy}{tr(" healthy")}</span>
+        {failing.length > 0 && <span className="font-medium text-[var(--status-error)]">{failing.length}{tr(" failing")}</span>}
       </div>
       {failing.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
-          <p className="font-display text-2xl font-semibold text-[var(--status-ok)]">All in sync</p>
-          <p className="text-xs text-[var(--text-muted)]">Every replication job succeeded its last run.</p>
+          <p className="font-display text-2xl font-semibold text-[var(--status-ok)]">{tr("All in sync")}</p>
+          <p className="text-xs text-[var(--text-muted)]">{tr("Every replication job succeeded its last run.")}</p>
         </div>
       ) : (
         <div className="min-h-0 flex-1 space-y-1 overflow-auto">
@@ -82,7 +82,7 @@ export function ReplicationStatusWidget({ settings }: { settings: WidgetSettings
               </div>
               <p className="truncate text-[10px] text-[var(--status-error)]">
                 {j.error ?? `${j.fail_count} consecutive failure${j.fail_count === 1 ? "" : "s"}`}
-                {j.last_sync ? <> · last ok <Timestamp iso={new Date(j.last_sync * 1000).toISOString()} /></> : null}
+                {j.last_sync ? <>{tr(" · last ok ")}<Timestamp iso={new Date(j.last_sync * 1000).toISOString()} /></> : null}
               </p>
             </div>
           ))}

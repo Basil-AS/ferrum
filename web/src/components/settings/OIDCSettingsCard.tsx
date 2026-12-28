@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -39,15 +40,12 @@ export function OIDCSettingsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Single sign-on (OIDC)</CardTitle>
-        <CardDescription>
-          Let users sign in via an external identity provider (Keycloak, Authentik, Entra ID, Okta, ...). Local
-          username/password login keeps working regardless.
-        </CardDescription>
+        <CardTitle>{tr("Single sign-on (OIDC)")}</CardTitle>
+        <CardDescription>{tr("Let users sign in via an external identity provider (Keycloak, Authentik, Entra ID, Okta, ...). Local username/password login keeps working regardless.")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {query.isError ? (
-          <ErrorState title="Couldn't load SSO settings" onRetry={query.refetch} />
+          <ErrorState title={tr("Couldn't load SSO settings")} onRetry={query.refetch} />
         ) : query.isLoading ? (
           <div className="space-y-3" aria-busy>
             <Skeleton className="h-9 w-full" />
@@ -88,7 +86,7 @@ function OIDCSettingsForm({ initial }: { initial: OIDCSettings }) {
         ...(form.clientSecret ? { clientSecret: form.clientSecret } : {}),
       }),
     onSuccess: (data) => {
-      toast.success("SSO settings saved")
+      toast.success(tr("SSO settings saved"))
       queryClient.setQueryData(["admin", "settings", "oidc"], data)
     },
     // Failure surfaces inline via <FormError> below, not a toast.
@@ -98,33 +96,27 @@ function OIDCSettingsForm({ initial }: { initial: OIDCSettings }) {
     <>
       <div className="flex items-center justify-between rounded-md border border-[var(--border)] px-3 py-2.5">
         <div>
-          <p className="text-sm font-medium">Enable SSO</p>
-          <p className="text-xs text-[var(--text-muted)]">Shows a "Continue with ..." button on the login page.</p>
+          <p className="text-sm font-medium">{tr("Enable SSO")}</p>
+          <p className="text-xs text-[var(--text-muted)]">{tr("Shows a \"Continue with ...\" button on the login page.")}</p>
         </div>
-        <Switch aria-label="Enable SSO" checked={form.enabled} onCheckedChange={(v) => setForm({ ...form, enabled: v })} />
+        <Switch aria-label={tr("Enable SSO")} checked={form.enabled} onCheckedChange={(v) => setForm({ ...form, enabled: v })} />
       </div>
 
       <div className="flex items-center justify-between rounded-md border border-[var(--border)] px-3 py-2.5">
         <div>
-          <p className="text-sm font-medium">Auto-create new accounts</p>
-          <p className="text-xs text-[var(--text-muted)]">
-            When off, a first-time SSO login is refused unless a local account with a matching (verified) email already exists —
-            useful when accounts should only be provisioned by an admin.
-          </p>
+          <p className="text-sm font-medium">{tr("Auto-create new accounts")}</p>
+          <p className="text-xs text-[var(--text-muted)]">{tr("When off, a first-time SSO login is refused unless a local account with a matching (verified) email already exists — useful when accounts should only be provisioned by an admin.")}</p>
         </div>
-        <Switch aria-label="Auto-create new accounts" checked={form.allowAutoProvision} onCheckedChange={(v) => setForm({ ...form, allowAutoProvision: v })} />
+        <Switch aria-label={tr("Auto-create new accounts")} checked={form.allowAutoProvision} onCheckedChange={(v) => setForm({ ...form, allowAutoProvision: v })} />
       </div>
 
       <div className="rounded-md border border-[var(--border)] px-3 py-2.5">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium">Also sign out at the identity provider (Single Logout)</p>
-            <p className="text-xs text-[var(--text-muted)]">
-              Requires registering the URL below with your provider first — turning this on before doing so breaks sign-out
-              (the provider rejects the redirect with "invalid_redirect_uri").
-            </p>
+            <p className="text-sm font-medium">{tr("Also sign out at the identity provider (Single Logout)")}</p>
+            <p className="text-xs text-[var(--text-muted)]">{tr("Requires registering the URL below with your provider first — turning this on before doing so breaks sign-out (the provider rejects the redirect with \"invalid_redirect_uri\").")}</p>
           </div>
-          <Switch aria-label="Also sign out at the identity provider (Single Logout)" checked={form.singleLogout} onCheckedChange={(v) => setForm({ ...form, singleLogout: v })} />
+          <Switch aria-label={tr("Also sign out at the identity provider (Single Logout)")} checked={form.singleLogout} onCheckedChange={(v) => setForm({ ...form, singleLogout: v })} />
         </div>
         {form.postLogoutRedirectUrl && (
           <div className="mt-2.5 flex items-center gap-2">
@@ -137,23 +129,21 @@ function OIDCSettingsForm({ initial }: { initial: OIDCSettings }) {
               variant="outline"
               onClick={() => {
                 void copyText(form.postLogoutRedirectUrl!).then((ok) =>
-                  ok ? toast.success("Copied to clipboard") : toast.error("Could not copy to clipboard"),
+                  ok ? toast.success(tr("Copied to clipboard")) : toast.error(tr("Could not copy to clipboard")),
                 )
               }}
-            >
-              Copy
-            </Button>
+            >{tr("Copy")}</Button>
           </div>
         )}
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label>Display name</Label>
+          <Label>{tr("Display name")}</Label>
           <Input value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })} placeholder="Keycloak" />
         </div>
         <div className="space-y-1.5">
-          <Label>Issuer URL</Label>
+          <Label>{tr("Issuer URL")}</Label>
           <Input
             value={form.issuerUrl}
             onChange={(e) => setForm({ ...form, issuerUrl: e.target.value })}
@@ -161,35 +151,33 @@ function OIDCSettingsForm({ initial }: { initial: OIDCSettings }) {
           />
         </div>
         <div className="space-y-1.5">
-          <Label>Client ID</Label>
+          <Label>{tr("Client ID")}</Label>
           <Input value={form.clientId} onChange={(e) => setForm({ ...form, clientId: e.target.value })} />
         </div>
         <div className="space-y-1.5">
-          <Label>Client secret</Label>
+          <Label>{tr("Client secret")}</Label>
           <Input
             type="password"
             value={form.clientSecret}
             onChange={(e) => setForm({ ...form, clientSecret: e.target.value })}
-            placeholder={form.hasSecret ? "•••••••• (unchanged — leave blank to keep it)" : "Client secret"}
+            placeholder={form.hasSecret ? "•••••••• (unchanged — leave blank to keep it)" : tr("Client secret")}
           />
         </div>
         <div className="space-y-1.5 sm:col-span-2">
-          <Label>Redirect URL</Label>
+          <Label>{tr("Redirect URL")}</Label>
           <Input
             value={form.redirectUrl}
             onChange={(e) => setForm({ ...form, redirectUrl: e.target.value })}
             placeholder="https://ferrum.example.com/api/v1/auth/oidc/callback"
           />
-          <p className="text-xs text-[var(--text-muted)]">Register this exact URL as a redirect/callback URI with your provider.</p>
+          <p className="text-xs text-[var(--text-muted)]">{tr("Register this exact URL as a redirect/callback URI with your provider.")}</p>
         </div>
       </div>
 
       <FormError
         message={save.error instanceof ApiError ? save.error.message : save.error ? "Couldn't save SSO settings — try again." : null}
       />
-      <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate()}>
-        Save SSO settings
-      </Button>
+      <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate()}>{tr("Save SSO settings")}</Button>
     </>
   )
 }

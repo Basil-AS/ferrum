@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { StatusDot } from "@/components/ui/status-dot"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
 import { useFleetOverview, veOnly } from "@/lib/fleet"
@@ -17,20 +18,18 @@ export function HaStatusWidget({ settings: _settings }: { settings: WidgetSettin
   const haTotal = conns.reduce((s, c) => s + c.haGuests, 0)
 
   if (conns.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No connections configured.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No connections configured.")}</p>
   }
 
   return (
     <div className="flex h-full flex-col gap-2">
       <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-[var(--text-muted)]">
-        <span>
-          Clusters: <span className="font-medium text-[var(--text)]">{clustered.length}</span>
+        <span>{tr("Clusters: ")}<span className="font-medium text-[var(--text)]">{clustered.length}</span>
         </span>
-        <span>
-          HA-protected guests: <span className="font-medium text-[var(--text)]">{haTotal}</span>
+        <span>{tr("HA-protected guests: ")}<span className="font-medium text-[var(--text)]">{haTotal}</span>
         </span>
         {notQuorate.length > 0 && (
-          <span className="font-medium text-[var(--status-error)]">{notQuorate.length} cluster{notQuorate.length === 1 ? "" : "s"} lost quorum</span>
+          <span className="font-medium text-[var(--status-error)]">{notQuorate.length}{tr(" cluster")}{notQuorate.length === 1 ? "" : "s"}{tr(" lost quorum")}</span>
         )}
       </div>
       <div className="min-h-0 flex-1 space-y-1 overflow-auto">

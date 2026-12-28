@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { HardDrive, Play, Plus, RefreshCw, Trash2 } from "lucide-react"
 import { useState } from "react"
@@ -36,10 +37,10 @@ function scheduleLooksInvalid(s: string): boolean {
 }
 
 const SCHEDULE_PRESETS: { label: string; value: string }[] = [
-  { label: "Daily 02:00", value: "02:00" },
-  { label: "Sat 02:00", value: "sat 02:00" },
-  { label: "Mon–Fri 08:00", value: "mon-fri 08:00" },
-  { label: "Every 15 min", value: "*:0/15" },
+  { label: tr("Daily 02:00"), value: "02:00" },
+  { label: tr("Sat 02:00"), value: "sat 02:00" },
+  { label: tr("Mon–Fri 08:00"), value: "mon-fri 08:00" },
+  { label: tr("Every 15 min"), value: "*:0/15" },
 ]
 
 export function BackupsPage() {
@@ -73,7 +74,7 @@ export function BackupsPage() {
         vmids: form.vmid.length ? form.vmid : undefined,
       }),
     onSuccess: () => {
-      toast.success("Backup started — watch it in the Task Center")
+      toast.success(tr("Backup started — watch it in the Task Center"))
       queryClient.invalidateQueries({ queryKey: ["backup-jobs"] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to start backup"),
@@ -106,7 +107,7 @@ export function BackupsPage() {
         pigz: scheduleForm.pigz !== "" ? Number(scheduleForm.pigz) : undefined,
       }),
     onSuccess: () => {
-      toast.success("Backup job scheduled")
+      toast.success(tr("Backup job scheduled"))
       queryClient.invalidateQueries({ queryKey: ["backup-jobs"] })
       setScheduleForm(emptyScheduleForm)
     },
@@ -117,7 +118,7 @@ export function BackupsPage() {
     mutationFn: ({ connId, jobId }: { connId: string; jobId: string }) =>
       api.delete(`/connections/${connId}/cluster/backup-jobs/${encodeURIComponent(jobId)}`),
     onSuccess: () => {
-      toast.success("Backup job removed")
+      toast.success(tr("Backup job removed"))
       queryClient.invalidateQueries({ queryKey: ["backup-jobs"] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to remove backup job"),
@@ -127,7 +128,7 @@ export function BackupsPage() {
     const ok = await confirm({
       title: `Remove job ${jobId}?`,
       description: `Ferrum stops scheduling this vzdump job on ${connName}. Existing backups on the storage are not deleted.`,
-      confirmLabel: "Remove job",
+      confirmLabel: tr("Remove job"),
     })
     if (ok) deleteJob.mutate({ connId, jobId })
   }
@@ -157,8 +158,8 @@ export function BackupsPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Backups"
-        description="Scheduled vzdump jobs across every connection."
+        title={tr("Backups")}
+        description={tr("Scheduled vzdump jobs across every connection.")}
         icon={HardDrive}
         onRefresh={() => {
           void queryClient.invalidateQueries({ queryKey: ["inventory"] })
@@ -170,7 +171,7 @@ export function BackupsPage() {
       />
 
       {isError ? (
-        <ErrorState title="Couldn't load connections" onRetry={refetch} />
+        <ErrorState title={tr("Couldn't load connections")} onRetry={refetch} />
       ) : isLoading ? (
         <div className="space-y-3" aria-busy>
           <Skeleton className="h-56" />
@@ -179,15 +180,15 @@ export function BackupsPage() {
       ) : connections.length === 0 ? (
         <EmptyState
           icon={HardDrive}
-          title="No connections configured yet"
-          description="Add a Proxmox connection first — backup jobs are scheduled per cluster."
+          title={tr("No connections configured yet")}
+          description={tr("Add a Proxmox connection first — backup jobs are scheduled per cluster.")}
         />
       ) : (
         <>
-          <CollapsibleCard needs="manager" title="Schedule a backup job">
+          <CollapsibleCard needs="manager" title={tr("Schedule a backup job")}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <div className="space-y-1.5">
-                  <Label>Connection</Label>
+                  <Label>{tr("Connection")}</Label>
                   <Select
                     value={scheduleConnId}
                     onValueChange={(v) => {
@@ -196,7 +197,7 @@ export function BackupsPage() {
                     }}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select..." />
+                      <SelectValue placeholder={tr("Select...")} />
                     </SelectTrigger>
                     <SelectContent>
                       {manageable.map((c) => (
@@ -206,7 +207,7 @@ export function BackupsPage() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Schedule</Label>
+                  <Label>{tr("Schedule")}</Label>
                   <Input
                     value={scheduleForm.schedule}
                     onChange={(e) => setScheduleForm({ ...scheduleForm, schedule: e.target.value })}
@@ -215,9 +216,8 @@ export function BackupsPage() {
                   />
                   {/* PVE's schedule syntax was previously a guess-the-format
                       text box — the examples and presets make it teachable. */}
-                  <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-                    Calendar expression or cron: <span className="font-mono">sat 02:00</span>,{" "}
-                    <span className="font-mono">mon-fri 08:00</span>, <span className="font-mono">*:0/15</span>, or{" "}
+                  <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">{tr("Calendar expression or cron: ")}<span className="font-mono">sat 02:00</span>,{" "}
+                    <span className="font-mono">mon-fri 08:00</span>, <span className="font-mono">*:0/15</span>{tr(", or")}{" "}
                     <span className="font-mono">0 2 * * 6</span>.
                   </p>
                   <div className="flex flex-wrap gap-1">
@@ -233,13 +233,11 @@ export function BackupsPage() {
                     ))}
                   </div>
                   {scheduleForm.schedule !== "" && scheduleLooksInvalid(scheduleForm.schedule) && (
-                    <p className="text-xs text-[var(--status-error)]" role="alert">
-                      Doesn't look like a schedule — it needs a time (e.g. 02:00) and optional days, or a 5-field cron expression.
-                    </p>
+                    <p className="text-xs text-[var(--status-error)]" role="alert">{tr("Doesn't look like a schedule — it needs a time (e.g. 02:00) and optional days, or a 5-field cron expression.")}</p>
                   )}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Storage</Label>
+                  <Label>{tr("Storage")}</Label>
                   <Select value={scheduleForm.storage} onValueChange={(v) => setScheduleForm({ ...scheduleForm, storage: v })}>
                     <SelectTrigger>
                       <SelectValue placeholder={schedStorages.length ? "Select storage..." : "Pick a connection first"} />
@@ -252,31 +250,31 @@ export function BackupsPage() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Guests (blank = all)</Label>
+                  <Label>{tr("Guests (blank = all)")}</Label>
                   <MultiSelect
                     options={schedGuestOptions}
                     selected={scheduleForm.vmids}
                     onChange={(v) => setScheduleForm({ ...scheduleForm, vmids: v })}
                     allLabel={scheduleConnId ? "All guests" : "Pick a connection first"}
-                    label="Guests"
+                    label={tr("Guests")}
                     className="w-full"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Mode</Label>
+                  <Label>{tr("Mode")}</Label>
                   <Select value={scheduleForm.mode} onValueChange={(v) => setScheduleForm({ ...scheduleForm, mode: v })}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="snapshot">Snapshot</SelectItem>
-                      <SelectItem value="suspend">Suspend</SelectItem>
-                      <SelectItem value="stop">Stop</SelectItem>
+                      <SelectItem value="snapshot">{tr("Snapshot")}</SelectItem>
+                      <SelectItem value="suspend">{tr("Suspend")}</SelectItem>
+                      <SelectItem value="stop">{tr("Stop")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Keep last N (optional)</Label>
+                  <Label>{tr("Keep last N (optional)")}</Label>
                   <Input
                     type="number"
                     min={1}
@@ -285,17 +283,16 @@ export function BackupsPage() {
                     placeholder="7"
                     aria-invalid={pruneInvalid}
                   />
-                  {pruneInvalid && <p className="text-xs text-[var(--status-error)]">Must be a number</p>}
+                  {pruneInvalid && <p className="text-xs text-[var(--status-error)]">{tr("Must be a number")}</p>}
                 </div>
               </div>
 
               <Button variant="ghost" size="sm" className="mt-2" onClick={() => setShowAdvanced(!showAdvanced)}>
-                {showAdvanced ? "Hide" : "Show"} advanced options
-              </Button>
+                {showAdvanced ? "Hide" : tr("Show")}{tr(" advanced options")}</Button>
               {showAdvanced && (
                 <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   <div className="space-y-1.5">
-                    <Label>Notification mode</Label>
+                    <Label>{tr("Notification mode")}</Label>
                     <Select
                       value={scheduleForm.notificationMode || "default"}
                       onValueChange={(v) => setScheduleForm({ ...scheduleForm, notificationMode: v === "default" ? "" : v })}
@@ -304,16 +301,16 @@ export function BackupsPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="default">Cluster default</SelectItem>
-                        <SelectItem value="notification-system">Notification system</SelectItem>
-                        <SelectItem value="legacy-sendmail">Legacy sendmail</SelectItem>
+                        <SelectItem value="default">{tr("Cluster default")}</SelectItem>
+                        <SelectItem value="notification-system">{tr("Notification system")}</SelectItem>
+                        <SelectItem value="legacy-sendmail">{tr("Legacy sendmail")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   {scheduleForm.notificationMode === "legacy-sendmail" && (
                     <>
                       <div className="space-y-1.5">
-                        <Label>Mail to</Label>
+                        <Label>{tr("Mail to")}</Label>
                         <Input
                           value={scheduleForm.mailTo}
                           onChange={(e) => setScheduleForm({ ...scheduleForm, mailTo: e.target.value })}
@@ -321,7 +318,7 @@ export function BackupsPage() {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <Label>Mail on</Label>
+                        <Label>{tr("Mail on")}</Label>
                         <Select
                           value={scheduleForm.mailNotification || "failure"}
                           onValueChange={(v) => setScheduleForm({ ...scheduleForm, mailNotification: v })}
@@ -330,36 +327,36 @@ export function BackupsPage() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="failure">Failure only</SelectItem>
-                            <SelectItem value="always">Always</SelectItem>
+                            <SelectItem value="failure">{tr("Failure only")}</SelectItem>
+                            <SelectItem value="always">{tr("Always")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                     </>
                   )}
                   <div className="space-y-1.5">
-                    <Label>Bandwidth limit (KB/s, optional)</Label>
+                    <Label>{tr("Bandwidth limit (KB/s, optional)")}</Label>
                     <Input
                       type="number"
                       min={0}
                       value={scheduleForm.bwlimit}
                       onChange={(e) => setScheduleForm({ ...scheduleForm, bwlimit: e.target.value })}
-                      placeholder="unlimited"
+                      placeholder={tr("unlimited")}
                       aria-invalid={bwlimitInvalid}
                     />
-                    {bwlimitInvalid && <p className="text-xs text-[var(--status-error)]">Must be a number</p>}
+                    {bwlimitInvalid && <p className="text-xs text-[var(--status-error)]">{tr("Must be a number")}</p>}
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Pigz threads (optional)</Label>
+                    <Label>{tr("Pigz threads (optional)")}</Label>
                     <Input
                       type="number"
                       min={0}
                       value={scheduleForm.pigz}
                       onChange={(e) => setScheduleForm({ ...scheduleForm, pigz: e.target.value })}
-                      placeholder="off"
+                      placeholder={tr("off")}
                       aria-invalid={pigzInvalid}
                     />
-                    {pigzInvalid && <p className="text-xs text-[var(--status-error)]">Must be a number</p>}
+                    {pigzInvalid && <p className="text-xs text-[var(--status-error)]">{tr("Must be a number")}</p>}
                   </div>
                 </div>
               )}
@@ -371,17 +368,16 @@ export function BackupsPage() {
                 disabled={!scheduleConnId || !scheduleForm.storage || scheduleLooksInvalid(scheduleForm.schedule) || pruneInvalid || bwlimitInvalid || pigzInvalid}
                 onClick={() => createJob.mutate()}
               >
-                {!createJob.isPending && <Plus className="h-3.5 w-3.5" />} Schedule job
-              </Button>
+                {!createJob.isPending && <Plus className="h-3.5 w-3.5" />}{tr(" Schedule job")}</Button>
           </CollapsibleCard>
 
-          <CollapsibleCard needs="operator" title="Run a backup now">
+          <CollapsibleCard needs="operator" title={tr("Run a backup now")}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="space-y-1.5">
-                  <Label>Connection</Label>
+                  <Label>{tr("Connection")}</Label>
                   <Select value={form.connId} onValueChange={(v) => setForm({ ...form, connId: v, node: "", storage: "", vmid: [] })}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select..." />
+                      <SelectValue placeholder={tr("Select...")} />
                     </SelectTrigger>
                     <SelectContent>
                       {operable.map((c) => (
@@ -391,7 +387,7 @@ export function BackupsPage() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Node</Label>
+                  <Label>{tr("Node")}</Label>
                   <Select value={form.node} onValueChange={(v) => setForm({ ...form, node: v })}>
                     <SelectTrigger>
                       <SelectValue placeholder={runNodes.length ? "Select node..." : "Pick a connection first"} />
@@ -404,7 +400,7 @@ export function BackupsPage() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Storage</Label>
+                  <Label>{tr("Storage")}</Label>
                   <Select value={form.storage} onValueChange={(v) => setForm({ ...form, storage: v })}>
                     <SelectTrigger>
                       <SelectValue placeholder={runStorages.length ? "Select storage..." : "Pick a connection first"} />
@@ -417,13 +413,13 @@ export function BackupsPage() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Guests (blank = all)</Label>
+                  <Label>{tr("Guests (blank = all)")}</Label>
                   <MultiSelect
                     options={runGuestOptions}
                     selected={form.vmid}
                     onChange={(v) => setForm({ ...form, vmid: v })}
                     allLabel={form.connId ? "All guests" : "Pick a connection first"}
-                    label="Guests"
+                    label={tr("Guests")}
                     className="w-full"
                   />
                 </div>
@@ -435,8 +431,7 @@ export function BackupsPage() {
                 disabled={!form.connId || !form.node || !form.storage}
                 onClick={() => runNow.mutate()}
               >
-                {!runNow.isPending && <Play className="h-3.5 w-3.5" />} Run backup
-              </Button>
+                {!runNow.isPending && <Play className="h-3.5 w-3.5" />}{tr(" Run backup")}</Button>
           </CollapsibleCard>
 
           {connections.map((c, i) => {
@@ -453,19 +448,19 @@ export function BackupsPage() {
                     <ErrorState title={`Couldn't load backup jobs for ${c.name}`} onRetry={q.refetch} />
                   )}
                   {q.data?.length === 0 && (
-                    <p className="text-sm text-[var(--text-muted)]">No scheduled backup jobs.</p>
+                    <p className="text-sm text-[var(--text-muted)]">{tr("No scheduled backup jobs.")}</p>
                   )}
                   {q.data?.map((job) => (
                     <div key={job.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border)] px-3 py-2 text-sm">
                       <div className="min-w-0">
                         <p className="truncate font-medium">{job.id}</p>
                         <p className="break-words text-xs text-[var(--text-muted)]">
-                          {job.schedule ?? "manual"} · storage: {job.storage ?? "-"} · guests: {job.vmid ?? "all"}
+                          {job.schedule ?? "manual"}{tr(" · storage: ")}{job.storage ?? "-"}{tr(" · guests: ")}{job.vmid ?? "all"}
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
-                        <Badge variant={job.enabled === 0 ? "default" : "ok"}>{job.enabled === 0 ? "Disabled" : "Enabled"}</Badge>
-                        <Hint label="Remove job">
+                        <Badge variant={job.enabled === 0 ? "default" : "ok"}>{job.enabled === 0 ? tr("Disabled") : tr("Enabled")}</Badge>
+                        <Hint label={tr("Remove job")}>
                           <Button needs="manager"
                             size="icon"
                             variant="ghost-danger"
@@ -489,8 +484,8 @@ export function BackupsPage() {
       {connections.length > 0 && (
         <>
           <div className="pt-2">
-            <h2 className="font-display text-sm font-semibold">Replication</h2>
-            <p className="text-sm text-[var(--text-muted)]">Storage replication (pvesr) jobs — periodic guest-disk sync to another node.</p>
+            <h2 className="font-display text-sm font-semibold">{tr("Replication")}</h2>
+            <p className="text-sm text-[var(--text-muted)]">{tr("Storage replication (pvesr) jobs — periodic guest-disk sync to another node.")}</p>
           </div>
           {connections.map((c) => (
             <ReplicationCard key={c.connectionId} connId={c.connectionId} name={c.name} nodes={(c.resources ?? []).filter((r) => r.type === "node")} />
@@ -525,7 +520,7 @@ function ReplicationCard({ connId, name, nodes }: { connId: string; name: string
       return api.post(`/connections/${connId}/nodes/${node}/replication/${encodeURIComponent(job.id)}/run`)
     },
     onSuccess: () => {
-      toast.success("Replication started")
+      toast.success(tr("Replication started"))
       queryClient.invalidateQueries({ queryKey: ["replication-status", connId] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to start replication"),
@@ -546,21 +541,20 @@ function ReplicationCard({ connId, name, nodes }: { connId: string; name: string
             <div key={job.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[var(--bg-muted)] px-3 py-2 text-sm">
               <div className="min-w-0">
                 <p className="flex items-center gap-2 font-medium">
-                  {status?.error && <StatusDot status="error" />}
-                  Guest #{job.guest} <span className="font-mono text-xs text-[var(--text-muted)]">→ {job.target}</span>
+                  {status?.error && <StatusDot status="error" />}{tr("Guest #")}{job.guest} <span className="font-mono text-xs text-[var(--text-muted)]">→ {job.target}</span>
                 </p>
                 <p className="break-words text-xs text-[var(--text-muted)] tabular">
                   {job.schedule ?? "manual"}
-                  {status?.last_sync ? <> · last sync <Timestamp iso={new Date(status.last_sync * 1000).toISOString()} /></> : ""}
-                  {status?.next_sync ? <> · next <Timestamp iso={new Date(status.next_sync * 1000).toISOString()} /></> : ""}
+                  {status?.last_sync ? <>{tr(" · last sync ")}<Timestamp iso={new Date(status.last_sync * 1000).toISOString()} /></> : ""}
+                  {status?.next_sync ? <>{tr(" · next ")}<Timestamp iso={new Date(status.next_sync * 1000).toISOString()} /></> : ""}
                 </p>
                 {status?.error && <p className="break-words text-xs text-[var(--status-error)]">{status.error}</p>}
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                {status?.fail_count ? <Badge variant="error">{status.fail_count} failures</Badge> : null}
-                <Badge variant={job.disable === 1 ? "default" : "ok"}>{job.disable === 1 ? "Disabled" : "Enabled"}</Badge>
-                <Hint label="Run now">
-                  <Button needs="manager" size="icon" variant="ghost" connId={connId} aria-label="Run replication now" disabled={runNow.isPending} onClick={() => runNow.mutate(job)}>
+                {status?.fail_count ? <Badge variant="error">{status.fail_count}{tr(" failures")}</Badge> : null}
+                <Badge variant={job.disable === 1 ? "default" : "ok"}>{job.disable === 1 ? tr("Disabled") : tr("Enabled")}</Badge>
+                <Hint label={tr("Run now")}>
+                  <Button needs="manager" size="icon" variant="ghost" connId={connId} aria-label={tr("Run replication now")} disabled={runNow.isPending} onClick={() => runNow.mutate(job)}>
                     <RefreshCw className="h-3.5 w-3.5" />
                   </Button>
                 </Hint>

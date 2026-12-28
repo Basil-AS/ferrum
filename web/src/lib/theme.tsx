@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQuery } from "@tanstack/react-query"
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
@@ -199,7 +200,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (!user) return
     api.put("/auth/me/preferences", { theme: nextTheme, accent: nextAccent, look: nextLook, density: nextDensity }).catch((err) => {
       if (!(err instanceof ApiError && err.status === 401)) {
-        toast.error("Preference saved for this browser only — the server didn't accept the change.")
+        toast.error(tr("Preference saved for this browser only — the server didn't accept the change."))
       }
     })
   }

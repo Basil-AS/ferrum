@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 import { type ComponentProps, useRef } from "react"
@@ -37,7 +38,7 @@ export function DialogContent({ className, children, onOpenAutoFocus, onCloseAut
         {children}
         <DialogPrimitive.Close
           className="absolute right-3.5 top-3.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--text)]"
-          aria-label="Close"
+          aria-label={tr("Close")}
         >
           <X className="h-4 w-4" />
         </DialogPrimitive.Close>

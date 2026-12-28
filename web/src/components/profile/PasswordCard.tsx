@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { KeyRound } from "lucide-react"
 import { useState } from "react"
@@ -21,7 +22,7 @@ export function PasswordCard() {
     mutationFn: () =>
       api.post("/auth/me/password", { currentPassword: form.current, newPassword: form.next, revokeApiKeys: form.revokeApiKeys }),
     onSuccess: () => {
-      toast.success("Password changed. Your other devices have been signed out.")
+      toast.success(tr("Password changed. Your other devices have been signed out."))
       setForm(EMPTY)
       void queryClient.invalidateQueries({ queryKey: ["auth", "sessions"] })
       void queryClient.invalidateQueries({ queryKey: ["auth", "apikeys"] })
@@ -36,9 +37,8 @@ export function PasswordCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <KeyRound className="h-4 w-4" /> Password
-        </CardTitle>
-        <CardDescription>Changing it signs you out everywhere except here. If you use single sign-on, change your password there instead.</CardDescription>
+          <KeyRound className="h-4 w-4" />{tr(" Password")}</CardTitle>
+        <CardDescription>{tr("Changing it signs you out everywhere except here. If you use single sign-on, change your password there instead.")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -50,11 +50,11 @@ export function PasswordCard() {
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label htmlFor="current-password">Current password</Label>
+              <Label htmlFor="current-password">{tr("Current password")}</Label>
               <Input id="current-password" type="password" autoComplete="current-password" value={form.current} onChange={(e) => setForm({ ...form, current: e.target.value })} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="new-password">New password</Label>
+              <Label htmlFor="new-password">{tr("New password")}</Label>
               <Input
                 id="new-password"
                 type="password"
@@ -63,10 +63,10 @@ export function PasswordCard() {
                 value={form.next}
                 onChange={(e) => setForm({ ...form, next: e.target.value })}
               />
-              <p id="new-password-hint" className="text-xs text-[var(--text-muted)]">At least 8 characters.</p>
+              <p id="new-password-hint" className="text-xs text-[var(--text-muted)]">{tr("At least 8 characters.")}</p>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="repeat-password">Repeat new password</Label>
+              <Label htmlFor="repeat-password">{tr("Repeat new password")}</Label>
               <Input
                 id="repeat-password"
                 type="password"
@@ -76,17 +76,13 @@ export function PasswordCard() {
                 value={form.repeat}
                 onChange={(e) => setForm({ ...form, repeat: e.target.value })}
               />
-              {mismatch && <p id="repeat-password-error" className="text-xs text-[var(--status-error)]">The two passwords don't match.</p>}
+              {mismatch && <p id="repeat-password-error" className="text-xs text-[var(--status-error)]">{tr("The two passwords don't match.")}</p>}
             </div>
           </div>
           <label className="flex items-center gap-2 text-sm">
-            <Checkbox checked={form.revokeApiKeys} onCheckedChange={(v) => setForm({ ...form, revokeApiKeys: v === true })} />
-            Also revoke all my API keys (do this if someone else may have had access)
-          </label>
+            <Checkbox checked={form.revokeApiKeys} onCheckedChange={(v) => setForm({ ...form, revokeApiKeys: v === true })} />{tr("Also revoke all my API keys (do this if someone else may have had access)")}</label>
           <FormError message={change.error instanceof ApiError ? change.error.message : change.error ? "Couldn't change the password — try again." : null} />
-          <Button type="submit" size="sm" loading={change.isPending} disabled={!ready}>
-            Change password
-          </Button>
+          <Button type="submit" size="sm" loading={change.isPending} disabled={!ready}>{tr("Change password")}</Button>
         </form>
       </CardContent>
     </Card>

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { CartesianGrid, Cell, ResponsiveContainer, ReferenceLine, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
 import { useScopedInventory } from "@/lib/fleet"
@@ -30,7 +31,7 @@ export function NodeScatterWidget({ settings }: { settings: WidgetSettings }) {
     })
 
   if (nodes.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No online nodes yet.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No online nodes yet.")}</p>
   }
 
   return (
@@ -69,7 +70,7 @@ export function NodeScatterWidget({ settings }: { settings: WidgetSettings }) {
               return (
                 <div className="rounded-md border border-[var(--border)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs shadow-md">
                   <p className="font-semibold">{p.name} <span className="font-normal text-[var(--text-muted)]">· {p.conn}</span></p>
-                  <p className="text-[var(--text-muted)] tabular">CPU {p.cpu}% · Memory {p.mem}% · {p.guests} guests</p>
+                  <p className="text-[var(--text-muted)] tabular">{tr("CPU ")}{p.cpu}{tr("% · Memory ")}{p.mem}% · {p.guests}{tr(" guests")}</p>
                 </div>
               )
             }}
@@ -86,7 +87,7 @@ export function NodeScatterWidget({ settings }: { settings: WidgetSettings }) {
           </Scatter>
         </ScatterChart>
       </ResponsiveContainer>
-      <p className="pt-1 text-center text-[10px] text-[var(--text-faint)]">Bubble size = guest count · dashed lines mark the 75% load line</p>
+      <p className="pt-1 text-center text-[10px] text-[var(--text-faint)]">{tr("Bubble size = guest count · dashed lines mark the 75% load line")}</p>
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Check, LayoutList, Monitor, Moon, Rows3, Sun } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useTheme, type Accent, type Density, type Look, type ThemePreference } from "@/lib/theme"
@@ -11,9 +12,9 @@ import { cn } from "@/lib/utils"
  */
 
 const OPTIONS: { value: ThemePreference; label: string; hint: string; icon: typeof Sun }[] = [
-  { value: "light", label: "Light", hint: "Bright surfaces, for well-lit rooms", icon: Sun },
-  { value: "dark", label: "Dark", hint: "The control-room look", icon: Moon },
-  { value: "system", label: "System", hint: "Follow your OS setting automatically", icon: Monitor },
+  { value: "light", label: tr("Light"), hint: "Bright surfaces, for well-lit rooms", icon: Sun },
+  { value: "dark", label: tr("Dark"), hint: "The control-room look", icon: Moon },
+  { value: "system", label: tr("System"), hint: "Follow your OS setting automatically", icon: Monitor },
 ]
 
 function ThemePreview({ variant, active }: { variant: ThemePreference; active: boolean }) {
@@ -48,18 +49,18 @@ function ThemePreview({ variant, active }: { variant: ThemePreference; active: b
 }
 
 const LOOKS: { value: Look; label: string; hint: string }[] = [
-  { value: "enterprise", label: "Enterprise", hint: "Clean SaaS dashboard — restrained neutrals, soft shadows, one accent" },
-  { value: "proxmox", label: "Proxmox-native", hint: "Utilitarian and dense — plain system font, flat bordered panels" },
-  { value: "terminal", label: "Terminal", hint: "Quiet and dark — the whole UI in monospace, no display face" },
-  { value: "glassFlightDeck", label: "Glass Flight Deck", hint: "Aviation instrument panel — caution colors, condensed caps, corner brackets" },
-  { value: "midnight", label: "Midnight", hint: "Modern dev-tool dark — cool slate ground, soft glow, comfortable rounded" },
-  { value: "paper", label: "Paper", hint: "Ultra-minimal and warm — off-white ground, zero shadow, hairline borders" },
-  { value: "glassmorphism", label: "Glassmorphism", hint: "Frosted layered panels — translucent surfaces, blur, soft gradient glow" },
-  { value: "neumorphism", label: "Neumorphism", hint: "Soft extruded surfaces — tactile dual shadows, no hard borders" },
-  { value: "brutalist", label: "Brutalist", hint: "Raw and high-contrast — thick borders, hard offset shadows, zero radius" },
+  { value: "enterprise", label: tr("Enterprise"), hint: "Clean SaaS dashboard — restrained neutrals, soft shadows, one accent" },
+  { value: "proxmox", label: tr("Proxmox-native"), hint: "Utilitarian and dense — plain system font, flat bordered panels" },
+  { value: "terminal", label: tr("Terminal"), hint: "Quiet and dark — the whole UI in monospace, no display face" },
+  { value: "glassFlightDeck", label: tr("Glass Flight Deck"), hint: "Aviation instrument panel — caution colors, condensed caps, corner brackets" },
+  { value: "midnight", label: tr("Midnight"), hint: "Modern dev-tool dark — cool slate ground, soft glow, comfortable rounded" },
+  { value: "paper", label: tr("Paper"), hint: "Ultra-minimal and warm — off-white ground, zero shadow, hairline borders" },
+  { value: "glassmorphism", label: tr("Glassmorphism"), hint: "Frosted layered panels — translucent surfaces, blur, soft gradient glow" },
+  { value: "neumorphism", label: tr("Neumorphism"), hint: "Soft extruded surfaces — tactile dual shadows, no hard borders" },
+  { value: "brutalist", label: tr("Brutalist"), hint: "Raw and high-contrast — thick borders, hard offset shadows, zero radius" },
   { value: "solarized", label: "Solarized", hint: "The classic low-contrast editor palette — warm paper light, deep teal dark" },
-  { value: "highContrast", label: "High Contrast", hint: "Accessibility-first — pure black/white, thick hairlines, AAA-tuned status colors" },
-  { value: "aurora", label: "Aurora", hint: "Vivid and dark — neon cyan/violet glow standing in for shadow" },
+  { value: "highContrast", label: tr("High Contrast"), hint: "Accessibility-first — pure black/white, thick hairlines, AAA-tuned status colors" },
+  { value: "aurora", label: tr("Aurora"), hint: "Vivid and dark — neon cyan/violet glow standing in for shadow" },
 ]
 
 /** A real, live mockup, not a static illustration: scoping [data-look] to
@@ -91,19 +92,19 @@ function LookPreview({ variant, dark }: { variant: Look; dark: boolean }) {
 }
 
 const DENSITIES: { value: Density; label: string; hint: string; icon: typeof Rows3 }[] = [
-  { value: "comfortable", label: "Comfortable", hint: "Roomier rows — the default", icon: LayoutList },
-  { value: "compact", label: "Compact", hint: "Tighter rows across every table and list — more on screen at once", icon: Rows3 },
+  { value: "comfortable", label: tr("Comfortable"), hint: "Roomier rows — the default", icon: LayoutList },
+  { value: "compact", label: tr("Compact"), hint: "Tighter rows across every table and list — more on screen at once", icon: Rows3 },
 ]
 
 const ACCENTS: { value: Accent; label: string; swatch: string }[] = [
-  { value: "oxide", label: "Oxide", swatch: "#bd5a2c" },
-  { value: "azure", label: "Azure", swatch: "#3568b8" },
-  { value: "verdant", label: "Verdant", swatch: "#268a64" },
-  { value: "violet", label: "Violet", swatch: "#6a3fb0" },
-  { value: "slate", label: "Slate", swatch: "#5c6e82" },
-  { value: "amber", label: "Amber", swatch: "#ad741c" },
-  { value: "rose", label: "Rose", swatch: "#b23568" },
-  { value: "teal", label: "Teal", swatch: "#16847f" },
+  { value: "oxide", label: tr("Oxide"), swatch: "#bd5a2c" },
+  { value: "azure", label: tr("Azure"), swatch: "#3568b8" },
+  { value: "verdant", label: tr("Verdant"), swatch: "#268a64" },
+  { value: "violet", label: tr("Violet"), swatch: "#6a3fb0" },
+  { value: "slate", label: tr("Slate"), swatch: "#5c6e82" },
+  { value: "amber", label: tr("Amber"), swatch: "#ad741c" },
+  { value: "rose", label: tr("Rose"), swatch: "#b23568" },
+  { value: "teal", label: tr("Teal"), swatch: "#16847f" },
 ]
 
 export function AppearanceCard() {
@@ -112,18 +113,16 @@ export function AppearanceCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Appearance</CardTitle>
-        <CardDescription>
-          Saved to your account — follows you on every device you sign in from. "System" tracks your operating system's light/dark setting.
-        </CardDescription>
+        <CardTitle>{tr("Appearance")}</CardTitle>
+        <CardDescription>{tr("Saved to your account — follows you on every device you sign in from. \"System\" tracks your operating system's light/dark setting.")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         <div>
-          <p className="mb-2 text-sm font-medium">Look &amp; feel</p>
+          <p className="mb-2 text-sm font-medium">{tr("Look & feel")}</p>
           {/* Twelve presets, laid out 6/6 on wide screens and stepping down
               through 4/4/4, 3/3/3/3, then 2-per-row as the viewport narrows —
               never a lone dangling item in the last row at any width. */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6" role="radiogroup" aria-label="Look and feel">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6" role="radiogroup" aria-label={tr("Look and feel")}>
             {LOOKS.map((opt) => {
               const active = look === opt.value
               return (
@@ -142,7 +141,7 @@ export function AppearanceCard() {
                   <LookPreview variant={opt.value} dark={effectiveTheme === "dark"} />
                   <p className="mt-2.5 flex items-center gap-1.5 text-sm font-medium">
                     {opt.label}
-                    {active && <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">Active</span>}
+                    {active && <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{tr("Active")}</span>}
                   </p>
                   <p className="mt-0.5 text-xs text-[var(--text-muted)]">{opt.hint}</p>
                 </button>
@@ -152,8 +151,8 @@ export function AppearanceCard() {
         </div>
 
         <div>
-          <p className="mb-2 text-sm font-medium">Theme</p>
-          <div className="grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-label="UI theme">
+          <p className="mb-2 text-sm font-medium">{tr("Theme")}</p>
+          <div className="grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-label={tr("UI theme")}>
             {OPTIONS.map((opt) => {
               const active = theme === opt.value
               const Icon = opt.icon
@@ -173,7 +172,7 @@ export function AppearanceCard() {
                   <ThemePreview variant={opt.value} active={false} />
                   <p className="mt-2.5 flex items-center gap-1.5 text-sm font-medium">
                     <Icon className="h-3.5 w-3.5 text-[var(--text-muted)]" /> {opt.label}
-                    {active && <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">Active</span>}
+                    {active && <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{tr("Active")}</span>}
                   </p>
                   <p className="mt-0.5 text-xs text-[var(--text-muted)]">{opt.hint}</p>
                 </button>
@@ -183,8 +182,8 @@ export function AppearanceCard() {
         </div>
 
         <div>
-          <p className="mb-2 text-sm font-medium">Accent color</p>
-          <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Accent color">
+          <p className="mb-2 text-sm font-medium">{tr("Accent color")}</p>
+          <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label={tr("Accent color")}>
             {ACCENTS.map((a) => {
               const active = accent === a.value
               return (
@@ -209,8 +208,8 @@ export function AppearanceCard() {
         </div>
 
         <div>
-          <p className="mb-2 text-sm font-medium">Density</p>
-          <div className="grid max-w-md grid-cols-2 gap-3" role="radiogroup" aria-label="Density">
+          <p className="mb-2 text-sm font-medium">{tr("Density")}</p>
+          <div className="grid max-w-md grid-cols-2 gap-3" role="radiogroup" aria-label={tr("Density")}>
             {DENSITIES.map((d) => {
               const active = density === d.value
               return (
@@ -230,7 +229,7 @@ export function AppearanceCard() {
                   <span>
                     <span className="flex items-center gap-1.5 text-sm font-medium">
                       {d.label}
-                      {active && <span className="text-[10px] font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">Active</span>}
+                      {active && <span className="text-[10px] font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{tr("Active")}</span>}
                     </span>
                     <span className="mt-0.5 block text-xs text-[var(--text-muted)]">{d.hint}</span>
                   </span>

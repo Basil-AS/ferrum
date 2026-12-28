@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Badge } from "@/components/ui/badge"
 import { StatusDot } from "@/components/ui/status-dot"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
@@ -16,7 +17,7 @@ export function ServerRosterWidget({ settings: _settings }: { settings: WidgetSe
 
   const conns = connections ?? []
   if (conns.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No connections configured yet.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No connections configured yet.")}</p>
   }
 
   const overviewById = new Map((overview ?? []).map((o) => [o.connectionId, o]))
@@ -30,22 +31,21 @@ export function ServerRosterWidget({ settings: _settings }: { settings: WidgetSe
           <div key={c.id} className="flex items-center justify-between gap-2 rounded-sm px-1.5 py-1.5 text-xs hover:bg-[var(--bg-muted)]">
             <span className="flex min-w-0 items-center gap-2">
               <StatusDot status={online ? "ok" : "error"} />
-              <span className="sr-only">{online ? "Online" : "Offline"}</span>
+              <span className="sr-only">{online ? tr("Online") : tr("Offline")}</span>
               <span className="truncate font-medium text-[var(--text)]">{c.name}</span>
               <Badge variant="outline" className="shrink-0 text-[10px]">{c.type === "pbs" ? "PBS" : "PVE"}</Badge>
             </span>
             <span className="flex shrink-0 items-center gap-2.5 text-[var(--text-muted)]">
               {!online ? (
-                <span className="text-[var(--status-error)]" data-tip={ov?.error}>{ov?.slow ? "no answer yet" : "unreachable"}</span>
+                <span className="text-[var(--status-error)]" data-tip={ov?.error}>{ov?.slow ? "no answer yet" : tr("unreachable")}</span>
               ) : c.type === "pbs" ? (
                 <span>{ov?.latencyMs !== undefined ? `${ov.latencyMs} ms` : "online"}</span>
               ) : (
                 <>
-                  <span>{ov?.nodes.online ?? 0}/{ov?.nodes.total ?? 0} nodes</span>
-                  <span>{(ov?.vms.running ?? 0) + (ov?.lxcs.running ?? 0)} running</span>
+                  <span>{ov?.nodes.online ?? 0}/{ov?.nodes.total ?? 0}{tr(" nodes")}</span>
+                  <span>{(ov?.vms.running ?? 0) + (ov?.lxcs.running ?? 0)}{tr(" running")}</span>
                   <span className={((ov?.cpu.pct ?? 0) >= 90) ? "text-[var(--status-error)]" : ((ov?.cpu.pct ?? 0) >= 75) ? "text-[var(--status-warn)]" : ""}>
-                    {(ov?.cpu.pct ?? 0).toFixed(0)}% cpu
-                  </span>
+                    {(ov?.cpu.pct ?? 0).toFixed(0)}{tr("% cpu")}</span>
                 </>
               )}
             </span>

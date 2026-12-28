@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { chartTooltip } from "@/components/charts/tooltipTheme"
 
@@ -17,7 +18,7 @@ interface HistogramProps {
  * "how many guests sit in each CPU-utilization bracket"). */
 export function Histogram({ bins, height = 160, valueLabel = "resources" }: HistogramProps) {
   if (bins.length === 0 || bins.every((b) => b.count === 0)) {
-    return <p className="pt-6 text-center text-sm text-[var(--text-muted)]">No samples to distribute yet.</p>
+    return <p className="pt-6 text-center text-sm text-[var(--text-muted)]">{tr("No samples to distribute yet.")}</p>
   }
 
   return (

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQueries } from "@tanstack/react-query"
 import { Loader2 } from "lucide-react"
 import { useMemo } from "react"
@@ -33,7 +34,7 @@ export function NodeVersionsWidget({ settings }: { settings: WidgetSettings }) {
   })
 
   if (inventoryError) return <WidgetError />
-  if (nodePairs.length === 0) return <p className="text-sm text-[var(--text-muted)]">No nodes reporting yet.</p>
+  if (nodePairs.length === 0) return <p className="text-sm text-[var(--text-muted)]">{tr("No nodes reporting yet.")}</p>
   if (statusQueries.some((q) => q.isLoading)) return <Loader2 className="h-4 w-4 animate-spin text-[var(--text-muted)]" />
   if (statusQueries.every((q) => q.isError)) return <WidgetError />
 
@@ -57,13 +58,13 @@ export function NodeVersionsWidget({ settings }: { settings: WidgetSettings }) {
             </span>
             <span className="flex shrink-0 items-center gap-2 text-[10px] text-[var(--text-muted)]">
               <span className={drift ? "text-[var(--status-warn)]" : ""}>{r.status.pveversion}</span>
-              <span>up {formatUptime(r.status.uptime)}</span>
+              <span>{tr("up ")}{formatUptime(r.status.uptime)}</span>
             </span>
           </div>
         )
       })}
       {majority !== undefined && counts.size > 1 && (
-        <p className="pt-1 text-center text-[10px] text-[var(--status-warn)]">Version drift across {counts.size} PVE builds</p>
+        <p className="pt-1 text-center text-[10px] text-[var(--status-warn)]">{tr("Version drift across ")}{counts.size}{tr(" PVE builds")}</p>
       )}
     </div>
   )

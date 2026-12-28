@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Download, Network, Pencil, Plus, Trash2, Wifi } from "lucide-react"
 import { useState } from "react"
@@ -130,7 +131,7 @@ export function ConnectionsPage() {
   const createMutation = useMutation({
     mutationFn: () => api.post<{ warning?: string }>("/connections/", form),
     onSuccess: (res) => {
-      toast.success("Connection added")
+      toast.success(tr("Connection added"))
       if (res?.warning) toast.warning(res.warning)
       queryClient.invalidateQueries({ queryKey: ["connections"] })
       queryClient.invalidateQueries({ queryKey: ["inventory"] })
@@ -171,7 +172,7 @@ export function ConnectionsPage() {
       return api.put<{ warning?: string }>(`/connections/${editingId}`, body)
     },
     onSuccess: (res) => {
-      toast.success("Connection updated")
+      toast.success(tr("Connection updated"))
       if (res?.warning) toast.warning(res.warning)
       queryClient.invalidateQueries({ queryKey: ["connections"] })
       queryClient.invalidateQueries({ queryKey: ["inventory"] })
@@ -186,7 +187,7 @@ export function ConnectionsPage() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/connections/${id}`),
     onSuccess: () => {
-      toast.success("Connection removed")
+      toast.success(tr("Connection removed"))
       queryClient.invalidateQueries({ queryKey: ["connections"] })
       queryClient.invalidateQueries({ queryKey: ["inventory"] })
     },
@@ -216,8 +217,8 @@ export function ConnectionsPage() {
   async function removeConnection(conn: Connection) {
     const ok = await confirm({
       title: `Remove ${conn.name}?`,
-      description: "Ferrum stops managing this host or cluster. Its stored credentials are deleted; your Proxmox server itself is untouched.",
-      confirmLabel: "Remove",
+      description: tr("Ferrum stops managing this host or cluster. Its stored credentials are deleted; your Proxmox server itself is untouched."),
+      confirmLabel: tr("Remove"),
     })
     if (ok) deleteMutation.mutate(conn.id)
   }
@@ -228,8 +229,8 @@ export function ConnectionsPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Connections"
-        description="Proxmox clusters and standalone hosts."
+        title={tr("Connections")}
+        description={tr("Proxmox clusters and standalone hosts.")}
         icon={Network}
         onRefresh={() => {
           void queryClient.invalidateQueries({ queryKey: ["connections"] })
@@ -238,24 +239,23 @@ export function ConnectionsPage() {
         refreshing={isRefetching}
         actions={
           <Button onClick={() => (showForm ? setShowForm(false) : startCreate())}>
-            <Plus className="h-4 w-4" /> Add connection
-          </Button>
+            <Plus className="h-4 w-4" />{tr(" Add connection")}</Button>
         }
       />
 
       {showForm && (
         <Card>
           <CardHeader>
-            <CardTitle>{editingId ? "Edit connection" : "New connection"}</CardTitle>
+            <CardTitle>{editingId ? tr("Edit connection") : "New connection"}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label>Name</Label>
+                <Label>{tr("Name")}</Label>
                 <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               </div>
               <div className="space-y-1.5">
-                <Label>Type</Label>
+                <Label>{tr("Type")}</Label>
                 <Select
                   value={form.type}
                   onValueChange={(v) => {
@@ -272,13 +272,13 @@ export function ConnectionsPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="pve">Proxmox VE (cluster or host)</SelectItem>
+                    <SelectItem value="pve">{tr("Proxmox VE (cluster or host)")}</SelectItem>
                     <SelectItem value="pbs">Proxmox Backup Server</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>Host</Label>
+                <Label>{tr("Host")}</Label>
                 <Input
                   placeholder="10.0.0.5 or pve.example.com"
                   value={form.host}
@@ -286,7 +286,7 @@ export function ConnectionsPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Port</Label>
+                <Label>{tr("Port")}</Label>
                 <Input
                   type="number"
                   min={1}
@@ -300,14 +300,14 @@ export function ConnectionsPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Auth type</Label>
+                <Label>{tr("Auth type")}</Label>
                 <Select value={form.authType} onValueChange={(v) => setForm({ ...form, authType: v as FormState["authType"] })}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="token">API Token</SelectItem>
-                    <SelectItem value="password">Username / Password</SelectItem>
+                    <SelectItem value="token">{tr("API Token")}</SelectItem>
+                    <SelectItem value="password">{tr("Username / Password")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -315,7 +315,7 @@ export function ConnectionsPage() {
               {form.authType === "token" ? (
                 <>
                   <div className="space-y-1.5">
-                    <Label>Token ID</Label>
+                    <Label>{tr("Token ID")}</Label>
                     <Input
                       placeholder="root@pam!ferrum"
                       autoComplete="off"
@@ -336,7 +336,7 @@ export function ConnectionsPage() {
               ) : (
                 <>
                   <div className="space-y-1.5">
-                    <Label>Username</Label>
+                    <Label>{tr("Username")}</Label>
                     <Input
                       placeholder="root@pam"
                       autoComplete="off"
@@ -345,7 +345,7 @@ export function ConnectionsPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>{editingId ? "Password (leave blank to keep current)" : "Password"}</Label>
+                    <Label>{editingId ? "Password (leave blank to keep current)" : tr("Password")}</Label>
                     <Input
                       type="password"
                       autoComplete="new-password"
@@ -359,43 +359,37 @@ export function ConnectionsPage() {
 
             <div className="flex flex-wrap items-center gap-4 text-sm">
               <label className="flex items-center gap-2">
-                <Checkbox checked={form.verifyTls} onCheckedChange={(v) => setForm({ ...form, verifyTls: v === true })} />
-                Verify TLS certificate
-              </label>
+                <Checkbox checked={form.verifyTls} onCheckedChange={(v) => setForm({ ...form, verifyTls: v === true })} />{tr("Verify TLS certificate")}</label>
               <label className="flex items-center gap-2">
                 <Checkbox
                   checked={form.behindReverseProxy}
                   onCheckedChange={(v) => setForm({ ...form, behindReverseProxy: v === true })}
-                />
-                Behind reverse proxy
-              </label>
+                />{tr("Behind reverse proxy")}</label>
             </div>
 
             <div className="space-y-3 rounded-md border border-[var(--border)] p-3">
               <div className="space-y-1.5">
-                <Label>SSH access (optional)</Label>
-                <p className="text-xs text-[var(--text-muted)]">
-                  Lets "SSH Shell" in Inventory connect straight to this host without retyping a password every time.
-                </p>
+                <Label>{tr("SSH access (optional)")}</Label>
+                <p className="text-xs text-[var(--text-muted)]">{tr("Lets \"SSH Shell\" in Inventory connect straight to this host without retyping a password every time.")}</p>
                 <Select value={form.sshAuthType || "none"} onValueChange={(v) => setForm({ ...form, sshAuthType: v === "none" ? "" : (v as FormState["sshAuthType"]) })}>
                   <SelectTrigger className="max-w-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">Not configured</SelectItem>
-                    <SelectItem value="password">Username / password</SelectItem>
-                    <SelectItem value="key">Username / private key</SelectItem>
+                    <SelectItem value="none">{tr("Not configured")}</SelectItem>
+                    <SelectItem value="password">{tr("Username / password")}</SelectItem>
+                    <SelectItem value="key">{tr("Username / private key")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               {form.sshAuthType && (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label>SSH username</Label>
+                    <Label>{tr("SSH username")}</Label>
                     <Input placeholder="root" autoComplete="off" value={form.sshUsername} onChange={(e) => setForm({ ...form, sshUsername: e.target.value })} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>SSH port</Label>
+                    <Label>{tr("SSH port")}</Label>
                     <Input type="number" min={1} max={65535} value={form.sshPort} onChange={(e) => setForm({ ...form, sshPort: Number(e.target.value) })} />
                   </div>
                   {form.sshAuthType === "password" ? (
@@ -413,7 +407,7 @@ export function ConnectionsPage() {
                         value={form.sshPrivateKey}
                         onChange={(e) => setForm({ ...form, sshPrivateKey: e.target.value })}
                       />
-                      <p className="text-xs text-[var(--text-muted)]">Unencrypted (no passphrase) keys only, for now.</p>
+                      <p className="text-xs text-[var(--text-muted)]">{tr("Unencrypted (no passphrase) keys only, for now.")}</p>
                     </div>
                   )}
                 </div>
@@ -424,7 +418,7 @@ export function ConnectionsPage() {
             {formError instanceof ApiError && formError.detail && <ConnectionProblem message="Need more to go on?" detail={formError.detail} />}
 
             {(!form.name.trim() || !form.host.trim()) && (
-              <p className="text-xs text-[var(--text-muted)]">Name and host are required.</p>
+              <p className="text-xs text-[var(--text-muted)]">{tr("Name and host are required.")}</p>
             )}
             <div className="flex flex-wrap gap-2">
               <Button
@@ -433,15 +427,13 @@ export function ConnectionsPage() {
                 loading={testMutation.isPending}
                 disabled={!form.host.trim()}
               >
-                {!testMutation.isPending && <Wifi className="h-4 w-4" />}
-                Test connection
-              </Button>
+                {!testMutation.isPending && <Wifi className="h-4 w-4" />}{tr("Test connection")}</Button>
               <Button
                 onClick={() => (editingId ? updateMutation.mutate() : createMutation.mutate())}
                 loading={saving}
                 disabled={!formDirty || !form.name.trim() || !form.host.trim()}
               >
-                {editingId ? "Save changes" : "Save connection"}
+                {editingId ? tr("Save changes") : "Save connection"}
               </Button>
               <Button
                 variant="ghost"
@@ -449,16 +441,14 @@ export function ConnectionsPage() {
                   setShowForm(false)
                   setEditingId(null)
                 }}
-              >
-                Cancel
-              </Button>
+              >{tr("Cancel")}</Button>
             </div>
           </CardContent>
         </Card>
       )}
 
       <div className="space-y-2">
-        {isError && <ErrorState title="Couldn't load connections" onRetry={refetch} />}
+        {isError && <ErrorState title={tr("Couldn't load connections")} onRetry={refetch} />}
         {!isError && isLoading && (
           <div className="space-y-2" aria-busy>
             {[0, 1, 2].map((i) => (
@@ -469,8 +459,8 @@ export function ConnectionsPage() {
         {!isError && !isLoading && (data ?? []).length === 0 && !showForm && (
           <EmptyState
             icon={Network}
-            title="No connections yet"
-            description="Add your first Proxmox host or cluster — Ferrum reaches it over HTTPS with an API token or a username/password."
+            title={tr("No connections yet")}
+            description={tr("Add your first Proxmox host or cluster — Ferrum reaches it over HTTPS with an API token or a username/password.")}
           />
         )}
         {!isError && data?.map((conn) => {
@@ -500,7 +490,7 @@ export function ConnectionsPage() {
                   <Badge variant={conn.verifyTls ? "ok" : "default"}>{conn.verifyTls ? "TLS verified" : "TLS insecure"}</Badge>
                   {conn.type === "pve" && (
                     <DropdownMenu>
-                      <Hint label="Export inventory as IaC">
+                      <Hint label={tr("Export inventory as IaC")}>
                         <DropdownMenuTrigger asChild>
                           <Button size="icon" variant="ghost" aria-label={`Export ${conn.name} inventory`}>
                             <Download className="h-4 w-4" />
@@ -509,18 +499,16 @@ export function ConnectionsPage() {
                       </Hint>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onSelect={() => downloadExport(conn.id, "terraform", `${conn.name}.tf`)}>Terraform (.tf)</DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => downloadExport(conn.id, "ansible", `${conn.name}-inventory.yml`)}>
-                          Ansible inventory (.yml)
-                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => downloadExport(conn.id, "ansible", `${conn.name}-inventory.yml`)}>{tr("Ansible inventory (.yml)")}</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   )}
-                  <Hint label="Edit connection">
+                  <Hint label={tr("Edit connection")}>
                     <Button size="icon" variant="ghost" onClick={() => startEdit(conn)} aria-label={`Edit ${conn.name}`}>
                       <Pencil className="h-4 w-4" />
                     </Button>
                   </Hint>
-                  <Hint label="Remove connection">
+                  <Hint label={tr("Remove connection")}>
                     <Button
                       size="icon"
                       variant="ghost-danger"

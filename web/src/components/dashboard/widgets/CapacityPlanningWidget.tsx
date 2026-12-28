@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
 import { useScopedInventory, utilizationTone } from "@/lib/fleet"
 import { cn, formatBytes } from "@/lib/utils"
@@ -34,7 +35,7 @@ export function CapacityPlanningWidget({ settings }: { settings: WidgetSettings 
   }
 
   if (cores === 0 && memTotal === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No online nodes yet.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No online nodes yet.")}</p>
   }
 
   const rows: Row[] = [
@@ -70,9 +71,7 @@ export function CapacityPlanningWidget({ settings }: { settings: WidgetSettings 
           <div key={row.label} className="space-y-1.5">
             <div className="flex items-baseline justify-between gap-2">
               <p className="text-xs font-medium">{row.label}</p>
-              <p className={cn("text-[10px] tabular", overcommit > 1 ? "font-medium text-[var(--status-warn)]" : "text-[var(--text-faint)]")}>
-                allocated {row.unit(row.allocated)} / {row.unit(row.physical)} physical
-                {overcommit > 1 ? ` · ${overcommit.toFixed(2)}× overcommit` : ""}
+              <p className={cn("text-[10px] tabular", overcommit > 1 ? "font-medium text-[var(--status-warn)]" : "text-[var(--text-faint)]")}>{tr("allocated ")}{row.unit(row.allocated)} / {row.unit(row.physical)}{tr(" physical")}{overcommit > 1 ? ` · ${overcommit.toFixed(2)}× overcommit` : ""}
               </p>
             </div>
             {/* Physical capacity rail with allocated + used overlays */}
@@ -101,14 +100,14 @@ export function CapacityPlanningWidget({ settings }: { settings: WidgetSettings 
               )}
             </div>
             <div className="flex gap-4 text-[10px] text-[var(--text-faint)]">
-              <span className="flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-full bg-brand-500" /> actual use {row.unit(row.used)}</span>
-              <span className="flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-full bg-brand-300" /> guest allocation</span>
-              <span className="flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-full bg-[var(--track)] ring-1 ring-[var(--border)]" /> physical</span>
+              <span className="flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-full bg-brand-500" />{tr(" actual use ")}{row.unit(row.used)}</span>
+              <span className="flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-full bg-brand-300" />{tr(" guest allocation")}</span>
+              <span className="flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-full bg-[var(--track)] ring-1 ring-[var(--border)]" />{tr(" physical")}</span>
             </div>
           </div>
         )
       })}
-      <p className="mt-auto text-center text-[10px] text-[var(--text-faint)]">Allocation counts running guests at their configured size — ballooning may reclaim memory.</p>
+      <p className="mt-auto text-center text-[10px] text-[var(--text-faint)]">{tr("Allocation counts running guests at their configured size — ballooning may reclaim memory.")}</p>
     </div>
   )
 }

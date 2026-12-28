@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { CheckCircle2, ChevronDown, Copy, Pencil, Plus, Send, Trash2, Webhook as WebhookIcon, XCircle } from "lucide-react"
 import { useState } from "react"
@@ -44,13 +45,13 @@ interface WebhookDelivery {
 }
 
 const EVENT_TYPES = [
-  { value: "alert.triggered", label: "Alert triggered" },
-  { value: "alert.resolved", label: "Alert resolved" },
-  { value: "connection.up", label: "Connection reachable" },
-  { value: "connection.down", label: "Connection unreachable" },
-  { value: "guest.power_changed", label: "Guest power state changed" },
-  { value: "task.completed", label: "Task completed" },
-  { value: "ha.status_changed", label: "HA status changed" },
+  { value: "alert.triggered", label: tr("Alert triggered") },
+  { value: "alert.resolved", label: tr("Alert resolved") },
+  { value: "connection.up", label: tr("Connection reachable") },
+  { value: "connection.down", label: tr("Connection unreachable") },
+  { value: "guest.power_changed", label: tr("Guest power state changed") },
+  { value: "task.completed", label: tr("Task completed") },
+  { value: "ha.status_changed", label: tr("HA status changed") },
 ]
 
 interface FormState {
@@ -100,7 +101,7 @@ export function WebhooksPage() {
         active: body.active,
       }),
     onSuccess: () => {
-      toast.success("Webhook updated")
+      toast.success(tr("Webhook updated"))
       queryClient.invalidateQueries({ queryKey: ["webhooks"] })
       setDialogOpen(false)
       setForm(emptyForm)
@@ -124,7 +125,7 @@ export function WebhooksPage() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/settings/webhooks/${id}/`),
     onSuccess: () => {
-      toast.success("Webhook deleted")
+      toast.success(tr("Webhook deleted"))
       queryClient.invalidateQueries({ queryKey: ["webhooks"] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to delete webhook"),
@@ -134,7 +135,7 @@ export function WebhooksPage() {
     mutationFn: (id: string) => api.post<{ delivered: boolean; error?: string }>(`/settings/webhooks/${id}/test`, {}),
     onSuccess: (res, id) => {
       queryClient.invalidateQueries({ queryKey: ["webhook-deliveries", id] })
-      if (res.delivered) toast.success("Test event delivered")
+      if (res.delivered) toast.success(tr("Test event delivered"))
       else toast.error(res.error ?? "Delivery failed")
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to send test event"),
@@ -150,14 +151,13 @@ export function WebhooksPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Webhooks"
-        description="Fan events (alerts, connection status, guest lifecycle) out to any HTTP endpoint — Slack, PagerDuty, n8n, or your own automation, signed with HMAC-SHA256 so receivers can verify authenticity."
+        title={tr("Webhooks")}
+        description={tr("Fan events (alerts, connection status, guest lifecycle) out to any HTTP endpoint — Slack, PagerDuty, n8n, or your own automation, signed with HMAC-SHA256 so receivers can verify authenticity.")}
         onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["webhooks"] })}
         refreshing={webhooksQuery.isRefetching}
         actions={
           <Button onClick={() => { setForm(emptyForm); setFormError(null); setDialogOpen(true) }}>
-            <Plus className="h-4 w-4" /> Add webhook
-          </Button>
+            <Plus className="h-4 w-4" />{tr(" Add webhook")}</Button>
         }
       />
 
@@ -171,8 +171,8 @@ export function WebhooksPage() {
       {webhooksQuery.data && webhooksQuery.data.length === 0 && (
         <EmptyState
           icon={WebhookIcon}
-          title="No webhooks configured"
-          description="Add one to get notified the moment an alert fires, a connection drops, or a guest changes power state."
+          title={tr("No webhooks configured")}
+          description={tr("Add one to get notified the moment an alert fires, a connection drops, or a guest changes power state.")}
         />
       )}
 
@@ -187,7 +187,7 @@ export function WebhooksPage() {
             onTest={() => testMutation.mutate(hook.id)}
             onEdit={() => editHook(hook)}
             onDelete={async () => {
-              if (await confirm({ title: "Delete webhook?", description: `"${hook.name}" will stop receiving events immediately.`, destructive: true })) {
+              if (await confirm({ title: tr("Delete webhook?"), description: `"${hook.name}" will stop receiving events immediately.`, destructive: true })) {
                 deleteMutation.mutate(hook.id)
               }
             }}
@@ -199,7 +199,7 @@ export function WebhooksPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{form.id ? `Edit "${form.name}"` : "Add webhook"}</DialogTitle>
+            <DialogTitle>{form.id ? `Edit "${form.name}"` : tr("Add webhook")}</DialogTitle>
             <DialogDescription>
               {form.id
                 ? "Changes apply to future deliveries — the signing secret stays the same."
@@ -208,15 +208,15 @@ export function WebhooksPage() {
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="wh-name">Name</Label>
-              <Input id="wh-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Slack alerts channel" />
+              <Label htmlFor="wh-name">{tr("Name")}</Label>
+              <Input id="wh-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={tr("Slack alerts channel")} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="wh-url">Endpoint URL</Label>
+              <Label htmlFor="wh-url">{tr("Endpoint URL")}</Label>
               <Input id="wh-url" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://example.com/webhooks/ferrum" />
             </div>
             <div className="space-y-1.5">
-              <Label>Event types</Label>
+              <Label>{tr("Event types")}</Label>
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {EVENT_TYPES.map((t) => (
                   <label key={t.value} className="flex items-center gap-2 text-sm">
@@ -227,23 +227,17 @@ export function WebhooksPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Switch aria-label="Active" checked={form.active} onCheckedChange={(active) => setForm({ ...form, active })} />
-              <Label>Active</Label>
+              <Switch aria-label={tr("Active")} checked={form.active} onCheckedChange={(active) => setForm({ ...form, active })} />
+              <Label>{tr("Active")}</Label>
             </div>
             <FormError message={formError} />
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setDialogOpen(false)}>
-              Cancel
-            </Button>
+            <Button variant="ghost" onClick={() => setDialogOpen(false)}>{tr("Cancel")}</Button>
             {form.id ? (
-              <Button loading={updateMutation.isPending} disabled={!form.name || !form.url} onClick={() => updateMutation.mutate(form)}>
-                Save changes
-              </Button>
+              <Button loading={updateMutation.isPending} disabled={!form.name || !form.url} onClick={() => updateMutation.mutate(form)}>{tr("Save changes")}</Button>
             ) : (
-              <Button loading={createMutation.isPending} disabled={!form.name || !form.url} onClick={() => createMutation.mutate(form)}>
-                Create webhook
-              </Button>
+              <Button loading={createMutation.isPending} disabled={!form.name || !form.url} onClick={() => createMutation.mutate(form)}>{tr("Create webhook")}</Button>
             )}
           </DialogFooter>
         </DialogContent>
@@ -252,22 +246,19 @@ export function WebhooksPage() {
       <Dialog open={!!revealedSecret} onOpenChange={(open) => !open && setRevealedSecret(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>"{revealedSecret?.name}" created</DialogTitle>
-            <DialogDescription>
-              This signing secret won't be shown again. Use it to verify the <code className="font-mono text-xs">X-Ferrum-Signature</code> header (hex
-              HMAC-SHA256 of the raw request body).
-            </DialogDescription>
+            <DialogTitle>"{revealedSecret?.name}{tr("\" created")}</DialogTitle>
+            <DialogDescription>{tr("This signing secret won't be shown again. Use it to verify the ")}<code className="font-mono text-xs">X-Ferrum-Signature</code>{tr(" header (hex HMAC-SHA256 of the raw request body).")}</DialogDescription>
           </DialogHeader>
           <div className="flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg-muted)] px-3 py-2">
             <code className="min-w-0 flex-1 truncate font-mono text-xs">{revealedSecret?.secret}</code>
             <Button
               size="sm"
               variant="ghost"
-              aria-label="Copy signing secret"
+              aria-label={tr("Copy signing secret")}
               onClick={() => {
                 if (!revealedSecret?.secret) return
                 void copyText(revealedSecret.secret).then((ok) =>
-                  ok ? toast.success("Copied to clipboard") : toast.error("Could not copy to clipboard"),
+                  ok ? toast.success(tr("Copied to clipboard")) : toast.error(tr("Could not copy to clipboard")),
                 )
               }}
             >
@@ -275,7 +266,7 @@ export function WebhooksPage() {
             </Button>
           </div>
           <DialogFooter>
-            <Button onClick={() => setRevealedSecret(null)}>Done</Button>
+            <Button onClick={() => setRevealedSecret(null)}>{tr("Done")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -332,14 +323,13 @@ function WebhookRow({
             ))}
             {hook.eventTypes.length > 3 && <Badge variant="outline" className="text-[10px]">+{hook.eventTypes.length - 3}</Badge>}
           </div>
-          <Badge variant={hook.active ? "default" : "outline"}>{hook.active ? "Active" : "Paused"}</Badge>
+          <Badge variant={hook.active ? "default" : "outline"}>{hook.active ? tr("Active") : "Paused"}</Badge>
           <Switch checked={hook.active} onCheckedChange={onToggleActive} aria-label={hook.active ? "Pause webhook" : "Activate webhook"} />
           <Button size="sm" variant="ghost" onClick={onEdit} aria-label={`Edit ${hook.name}`}>
             <Pencil className="h-3.5 w-3.5" />
           </Button>
           <Button size="sm" variant="ghost" onClick={onTest} loading={testPending}>
-            {!testPending && <Send className="h-3.5 w-3.5" />} Test
-          </Button>
+            {!testPending && <Send className="h-3.5 w-3.5" />}{tr(" Test")}</Button>
           <Button size="sm" variant="ghost" onClick={onDelete} aria-label={`Delete ${hook.name}`}>
             <Trash2 className="h-3.5 w-3.5 text-[var(--status-error)]" />
           </Button>
@@ -349,7 +339,7 @@ function WebhookRow({
           <div className="mt-3 border-t border-[var(--border)] pt-3">
             {deliveriesQuery.isLoading && <Skeleton className="h-10 w-full" />}
             {deliveriesQuery.data && deliveriesQuery.data.length === 0 && (
-              <p className="text-xs text-[var(--text-muted)]">No deliveries yet.</p>
+              <p className="text-xs text-[var(--text-muted)]">{tr("No deliveries yet.")}</p>
             )}
             <ul className="space-y-1.5">
               {deliveriesQuery.data?.slice(0, 20).map((d) => (
@@ -360,7 +350,7 @@ function WebhookRow({
                     <XCircle className="h-3.5 w-3.5 shrink-0 text-[var(--status-error)]" />
                   )}
                   <span className="font-mono text-[var(--text-muted)]">{d.eventType}</span>
-                  <span className="text-[var(--text-faint)]">attempt {d.attempt}</span>
+                  <span className="text-[var(--text-faint)]">{tr("attempt ")}{d.attempt}</span>
                   {d.statusCode !== undefined && <span className="text-[var(--text-faint)]">HTTP {d.statusCode}</span>}
                   {d.error && <span className="min-w-0 flex-1 truncate text-[var(--status-error)]">{d.error}</span>}
                   <Timestamp iso={d.createdAt} mode="absolute" className="ml-auto shrink-0 text-[var(--text-faint)]" />
@@ -368,7 +358,7 @@ function WebhookRow({
               ))}
             </ul>
             {(deliveriesQuery.data?.length ?? 0) > 20 && (
-              <p className="text-xs text-[var(--text-faint)]">Showing the 20 most recent deliveries.</p>
+              <p className="text-xs text-[var(--text-faint)]">{tr("Showing the 20 most recent deliveries.")}</p>
             )}
           </div>
         )}

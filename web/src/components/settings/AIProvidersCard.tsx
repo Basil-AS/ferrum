@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Bot, Check, CheckCircle2, Pencil, Plug, Plus, RefreshCw, Star, Trash2, X } from "lucide-react"
 import { useState } from "react"
@@ -102,7 +103,7 @@ export function AIProvidersCard() {
     onSuccess: async (res) => {
       if (editingId) {
         invalidate()
-        toast.success("Provider updated")
+        toast.success(tr("Provider updated"))
         return
       }
       const providerId = (res as { id: string }).id
@@ -115,10 +116,10 @@ export function AIProvidersCard() {
           discoveredModels.map((modelId, i) =>
             api.post(`/admin/settings/ai/providers/${providerId}/models/`, { label: modelId, modelId, isDefault: i === 0 }),
           ),
-        ).catch(() => toast.error("Provider saved, but adding some discovered models failed — add them below"))
+        ).catch(() => toast.error(tr("Provider saved, but adding some discovered models failed — add them below")))
         toast.success(`Provider added with ${discoveredModels.length} model${discoveredModels.length === 1 ? "" : "s"}`)
       } else {
-        toast.success("Provider added — now add a model below")
+        toast.success(tr("Provider added — now add a model below"))
       }
       invalidate()
       setEditingId(providerId)
@@ -129,7 +130,7 @@ export function AIProvidersCard() {
   const remove = useMutation({
     mutationFn: (id: string) => api.delete(`/admin/settings/ai/providers/${id}`),
     onSuccess: () => {
-      toast.success("Provider removed")
+      toast.success(tr("Provider removed"))
       invalidate()
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to remove provider"),
@@ -138,7 +139,7 @@ export function AIProvidersCard() {
   const test = useMutation({
     mutationFn: (id: string) => api.post<{ ok: boolean; via: string }>(`/admin/settings/ai/providers/${id}/test`),
     onMutate: (id) => setTestingId(id),
-    onSuccess: () => toast.success("Provider reachable"),
+    onSuccess: () => toast.success(tr("Provider reachable")),
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Test failed"),
     onSettled: () => setTestingId(null),
   })
@@ -165,24 +166,22 @@ export function AIProvidersCard() {
       <CardHeader className="flex-row items-center justify-between space-y-0">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <Bot className="h-4 w-4" /> AI providers &amp; models
-          </CardTitle>
-          <CardDescription>OpenAI-compatible endpoints for the AI Assistant — OpenAI, Ollama, LM Studio, LocalAI, or any other 3rd-party API.</CardDescription>
+            <Bot className="h-4 w-4" />{tr(" AI providers & models")}</CardTitle>
+          <CardDescription>{tr("OpenAI-compatible endpoints for the AI Assistant — OpenAI, Ollama, LM Studio, LocalAI, or any other 3rd-party API.")}</CardDescription>
         </div>
         <Button size="sm" onClick={startCreate}>
-          <Plus className="h-3.5 w-3.5" /> Add provider
-        </Button>
+          <Plus className="h-3.5 w-3.5" />{tr(" Add provider")}</Button>
       </CardHeader>
       <CardContent>
         {query.isError ? (
-          <ErrorState title="Couldn't load AI providers" onRetry={query.refetch} />
+          <ErrorState title={tr("Couldn't load AI providers")} onRetry={query.refetch} />
         ) : query.isLoading ? (
           <div className="space-y-2" aria-busy>
             <Skeleton className="h-16 w-full" />
             <Skeleton className="h-16 w-full" />
           </div>
         ) : providers.length === 0 ? (
-          <p className="text-sm text-[var(--text-muted)]">No AI providers configured yet — add one so users can use the AI Assistant.</p>
+          <p className="text-sm text-[var(--text-muted)]">{tr("No AI providers configured yet — add one so users can use the AI Assistant.")}</p>
         ) : (
           <div className="space-y-2">
             {providers.map((p) => (
@@ -191,10 +190,10 @@ export function AIProvidersCard() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="truncate text-sm font-medium">{p.name}</span>
-                      <Badge variant={p.isEnabled ? "ok" : "default"}>{p.isEnabled ? "Enabled" : "Disabled"}</Badge>
+                      <Badge variant={p.isEnabled ? "ok" : "default"}>{p.isEnabled ? tr("Enabled") : tr("Disabled")}</Badge>
                     </div>
                     <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
-                      {p.baseUrl}{p.hasApiKey ? " · API key set" : ""} · updated {formatRelativeTime(p.updatedAt)}
+                      {p.baseUrl}{p.hasApiKey ? " · API key set" : ""}{tr(" · updated ")}{formatRelativeTime(p.updatedAt)}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
@@ -219,7 +218,7 @@ export function AIProvidersCard() {
                     ))}
                   </div>
                 ) : (
-                  <p className="mt-2 text-xs text-[var(--status-warn)]">No models added yet — click edit to add one.</p>
+                  <p className="mt-2 text-xs text-[var(--status-warn)]">{tr("No models added yet — click edit to add one.")}</p>
                 )}
               </div>
             ))}
@@ -231,9 +230,7 @@ export function AIProvidersCard() {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>{editingId ? "Edit provider" : "Add AI provider"}</DialogTitle>
-            <DialogDescription>
-              Any server speaking OpenAI's chat-completions API. The models you add here are what users pick from in the AI Assistant.
-            </DialogDescription>
+            <DialogDescription>{tr("Any server speaking OpenAI's chat-completions API. The models you add here are what users pick from in the AI Assistant.")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             {!editingId && (
@@ -251,11 +248,11 @@ export function AIProvidersCard() {
               </div>
             )}
             <div className="space-y-1.5">
-              <Label htmlFor="ai-name">Name</Label>
-              <Input id="ai-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. OpenAI, Home Ollama" autoFocus />
+              <Label htmlFor="ai-name">{tr("Name")}</Label>
+              <Input id="ai-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={tr("e.g. OpenAI, Home Ollama")} autoFocus />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="ai-base-url">Base URL</Label>
+              <Label htmlFor="ai-base-url">{tr("Base URL")}</Label>
               <Input
                 id="ai-base-url"
                 value={form.baseUrl}
@@ -267,46 +264,43 @@ export function AIProvidersCard() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="ai-key">API key {editingId && <span className="text-[var(--text-muted)]">(leave blank to keep current)</span>}</Label>
+              <Label htmlFor="ai-key">{tr("API key ")}{editingId && <span className="text-[var(--text-muted)]">{tr("(leave blank to keep current)")}</span>}</Label>
               <Input
                 id="ai-key"
                 type="password"
                 value={form.apiKey}
                 onChange={(e) => setForm({ ...form, apiKey: e.target.value })}
-                placeholder="Not required for most local runtimes"
+                placeholder={tr("Not required for most local runtimes")}
               />
             </div>
             <div className="flex items-center justify-between rounded-md border border-[var(--border)] px-3 py-2.5">
               <div>
-                <p className="text-sm font-medium">Enabled</p>
-                <p className="text-xs text-[var(--text-muted)]">Visible to users in the AI Assistant picker.</p>
+                <p className="text-sm font-medium">{tr("Enabled")}</p>
+                <p className="text-xs text-[var(--text-muted)]">{tr("Visible to users in the AI Assistant picker.")}</p>
               </div>
-              <Switch aria-label="Enabled" checked={form.isEnabled} onCheckedChange={(v) => setForm({ ...form, isEnabled: v })} />
+              <Switch aria-label={tr("Enabled")} checked={form.isEnabled} onCheckedChange={(v) => setForm({ ...form, isEnabled: v })} />
             </div>
 
             <div className="flex items-center justify-between">
-              <Label>Models</Label>
+              <Label>{tr("Models")}</Label>
               <Button type="button" size="sm" variant="ghost" className="h-6 px-2 text-xs" disabled={!form.baseUrl.trim()} loading={discover.isPending} onClick={() => discover.mutate()}>
-                {!discover.isPending && <RefreshCw className="h-3 w-3" />} Discover
-              </Button>
+                {!discover.isPending && <RefreshCw className="h-3 w-3" />}{tr(" Discover")}</Button>
             </div>
             {!editingId ? (
-              <p className="text-xs text-[var(--text-muted)]">Save the provider first, then add its models below.</p>
+              <p className="text-xs text-[var(--text-muted)]">{tr("Save the provider first, then add its models below.")}</p>
             ) : (
               <ModelsEditor providerId={editingId} models={editingProvider?.models ?? []} discovered={discoveredModels} onChanged={invalidate} />
             )}
           </div>
           <DialogFooter>
-            <Button variant="secondary" onClick={() => setOpen(false)}>{editingId ? "Done" : "Cancel"}</Button>
+            <Button variant="secondary" onClick={() => setOpen(false)}>{editingId ? tr("Done") : tr("Cancel")}</Button>
             {!editingId && (
               <Button loading={save.isPending} disabled={!form.name.trim() || !form.baseUrl.trim()} onClick={() => save.mutate()}>
-                <CheckCircle2 className="h-3.5 w-3.5" /> Save &amp; continue
-              </Button>
+                <CheckCircle2 className="h-3.5 w-3.5" />{tr(" Save & continue")}</Button>
             )}
             {editingId && (
               <Button loading={save.isPending} onClick={() => save.mutate()}>
-                <CheckCircle2 className="h-3.5 w-3.5" /> Save changes
-              </Button>
+                <CheckCircle2 className="h-3.5 w-3.5" />{tr(" Save changes")}</Button>
             )}
           </DialogFooter>
         </DialogContent>
@@ -344,7 +338,7 @@ function ModelsEditor({ providerId, models, discovered, onChanged }: { providerI
   })
 
   async function handleRemove(m: AIModel) {
-    if (await confirm({ title: `Remove "${m.label}"?`, description: "Users won't be able to select this model anymore." })) {
+    if (await confirm({ title: `Remove "${m.label}"?`, description: tr("Users won't be able to select this model anymore.") })) {
       remove.mutate(m.id)
     }
   }
@@ -399,11 +393,11 @@ function ModelsEditor({ providerId, models, discovered, onChanged }: { providerI
 
       <div className="flex items-end gap-2">
         <div className="flex-1 space-y-1">
-          <Label htmlFor="model-label" className="text-xs">Display name</Label>
+          <Label htmlFor="model-label" className="text-xs">{tr("Display name")}</Label>
           <Input id="model-label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="GPT-4o mini" className="h-8 text-sm" />
         </div>
         <div className="flex-1 space-y-1">
-          <Label htmlFor="model-id" className="text-xs">Model ID</Label>
+          <Label htmlFor="model-id" className="text-xs">{tr("Model ID")}</Label>
           <Input id="model-id" value={modelId} onChange={(e) => setModelId(e.target.value)} placeholder="gpt-4o-mini" className="h-8 font-mono text-sm" />
         </div>
         <Button
@@ -412,8 +406,7 @@ function ModelsEditor({ providerId, models, discovered, onChanged }: { providerI
           disabled={!label.trim() || !modelId.trim()}
           onClick={() => add.mutate({ label, modelId, isDefault: models.length === 0 })}
         >
-          <Check className="h-3.5 w-3.5" /> Add
-        </Button>
+          <Check className="h-3.5 w-3.5" />{tr(" Add")}</Button>
       </div>
     </div>
   )

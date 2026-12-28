@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
@@ -99,13 +100,13 @@ function ListField({
       {manual ? (
         <>
           <Input value={value} onChange={(e) => onChange(e.target.value)} />
-          {showFallbackHint && <p className="text-xs text-[var(--text-muted)]">Couldn't load the list — enter it manually.</p>}
+          {showFallbackHint && <p className="text-xs text-[var(--text-muted)]">{tr("Couldn't load the list — enter it manually.")}</p>}
         </>
       ) : (
         <Combobox
           value={value}
           onChange={onChange}
-          placeholder={isLoading ? "Loading..." : "Select..."}
+          placeholder={isLoading ? tr("Loading...") : tr("Select...")}
           searchPlaceholder={searchPlaceholder}
           // Keep the current value visible even when the loaded list doesn't
           // contain it (e.g. the blank-state defaults) — showing the bare
@@ -154,7 +155,7 @@ export function CreateGuestDialog({ connId, nodes, open, onOpenChange }: CreateG
   const createVM = useMutation({
     mutationFn: () => api.post(`/connections/${connId}/vms`, { ...vmForm, extraText: undefined, extra: parseExtraLines(vmForm.extraText) }),
     onSuccess: () => {
-      toast.success("VM creation started")
+      toast.success(tr("VM creation started"))
       queryClient.invalidateQueries({ queryKey: ["inventory"] })
       onOpenChange(false)
       setVmForm(vmDefaults)
@@ -165,7 +166,7 @@ export function CreateGuestDialog({ connId, nodes, open, onOpenChange }: CreateG
   const createLXC = useMutation({
     mutationFn: () => api.post(`/connections/${connId}/lxc`, { ...lxcForm, extraText: undefined, extra: parseExtraLines(lxcForm.extraText) }),
     onSuccess: () => {
-      toast.success("Container creation started")
+      toast.success(tr("Container creation started"))
       queryClient.invalidateQueries({ queryKey: ["inventory"] })
       onOpenChange(false)
       setLxcForm(lxcDefaults)
@@ -176,9 +177,9 @@ export function CreateGuestDialog({ connId, nodes, open, onOpenChange }: CreateG
   async function confirmDangerousExtra(keys: string[]) {
     if (keys.length === 0) return true
     return confirm({
-      title: "Advanced option runs on the host",
+      title: tr("Advanced option runs on the host"),
       description: `"${keys.join(", ")}" ${keys.length > 1 ? "are" : "is"} not sandboxed like normal guest config — it can run arbitrary code on the Proxmox host or weaken this guest's isolation. Only continue if you trust this configuration.`,
-      confirmLabel: "Create anyway",
+      confirmLabel: tr("Create anyway"),
     })
   }
 
@@ -194,20 +195,20 @@ export function CreateGuestDialog({ connId, nodes, open, onOpenChange }: CreateG
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Create guest</DialogTitle>
-          <DialogDescription>Provision a new VM or container on this connection.</DialogDescription>
+          <DialogTitle>{tr("Create guest")}</DialogTitle>
+          <DialogDescription>{tr("Provision a new VM or container on this connection.")}</DialogDescription>
         </DialogHeader>
 
         <Tabs defaultValue="vm">
           <TabsList>
-            <TabsTrigger value="vm">Virtual Machine</TabsTrigger>
-            <TabsTrigger value="lxc">Container</TabsTrigger>
+            <TabsTrigger value="vm">{tr("Virtual Machine")}</TabsTrigger>
+            <TabsTrigger value="lxc">{tr("Container")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="vm" className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Node</Label>
+                <Label>{tr("Node")}</Label>
                 <Combobox
                   value={vmForm.node}
                   onChange={(v) => setVmForm({ ...vmForm, node: v })}
@@ -215,19 +216,19 @@ export function CreateGuestDialog({ connId, nodes, open, onOpenChange }: CreateG
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Name</Label>
+                <Label>{tr("Name")}</Label>
                 <Input value={vmForm.name} onChange={(e) => setVmForm({ ...vmForm, name: e.target.value })} />
               </div>
               <div className="space-y-1.5">
-                <Label>Cores</Label>
+                <Label>{tr("Cores")}</Label>
                 <Input type="number" min={1} value={vmForm.cores} onChange={(e) => setVmForm({ ...vmForm, cores: Number(e.target.value) })} />
               </div>
               <div className="space-y-1.5">
-                <Label>Memory (MB)</Label>
+                <Label>{tr("Memory (MB)")}</Label>
                 <Input type="number" min={16} value={vmForm.memoryMb} onChange={(e) => setVmForm({ ...vmForm, memoryMb: Number(e.target.value) })} />
               </div>
               <ListField
-                label="Storage"
+                label={tr("Storage")}
                 value={vmForm.storage}
                 onChange={(v) => setVmForm({ ...vmForm, storage: v })}
                 options={storagesFor(vmLists.storage.data, "images")}
@@ -236,11 +237,11 @@ export function CreateGuestDialog({ connId, nodes, open, onOpenChange }: CreateG
                 showFallbackHint={!!vmForm.node}
               />
               <div className="space-y-1.5">
-                <Label>Disk (GB)</Label>
+                <Label>{tr("Disk (GB)")}</Label>
                 <Input type="number" min={1} value={vmForm.diskGb} onChange={(e) => setVmForm({ ...vmForm, diskGb: Number(e.target.value) })} />
               </div>
               <ListField
-                label="Network bridge"
+                label={tr("Network bridge")}
                 value={vmForm.bridge}
                 onChange={(v) => setVmForm({ ...vmForm, bridge: v })}
                 options={bridgesFor(vmLists.network.data)}
@@ -250,40 +251,38 @@ export function CreateGuestDialog({ connId, nodes, open, onOpenChange }: CreateG
               />
               <div className="col-span-2 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <Label>Boot ISO (optional — omit when cloning a cloud-init template)</Label>
+                  <Label>{tr("Boot ISO (optional — omit when cloning a cloud-init template)")}</Label>
                   <UploadTemplateDialog connId={connId} nodes={nodes} content="iso" />
                 </div>
                 <Combobox
                   value={vmForm.iso}
                   onChange={(v) => setVmForm({ ...vmForm, iso: v })}
-                  placeholder={templatesQuery.isLoading ? "Loading..." : "None"}
+                  placeholder={templatesQuery.isLoading ? tr("Loading...") : "None"}
                   searchPlaceholder="Search ISOs..."
                   emptyText="No ISOs found on this connection"
                   options={isos.map((t) => ({ value: t.volid, label: `${t.volid.split("/").pop()} (${t.node})` }))}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>IP config (cloud-init)</Label>
+                <Label>{tr("IP config (cloud-init)")}</Label>
                 <Input value={vmForm.ipConfig} onChange={(e) => setVmForm({ ...vmForm, ipConfig: e.target.value })} />
               </div>
               <div className="space-y-1.5">
-                <Label>Cloud-init user</Label>
-                <Input value={vmForm.ciUser} onChange={(e) => setVmForm({ ...vmForm, ciUser: e.target.value })} placeholder="optional" />
+                <Label>{tr("Cloud-init user")}</Label>
+                <Input value={vmForm.ciUser} onChange={(e) => setVmForm({ ...vmForm, ciUser: e.target.value })} placeholder={tr("optional")} />
               </div>
               <div className="space-y-1.5">
-                <Label>Cloud-init password</Label>
-                <Input type="password" value={vmForm.ciPassword} onChange={(e) => setVmForm({ ...vmForm, ciPassword: e.target.value })} placeholder="optional" />
+                <Label>{tr("Cloud-init password")}</Label>
+                <Input type="password" value={vmForm.ciPassword} onChange={(e) => setVmForm({ ...vmForm, ciPassword: e.target.value })} placeholder={tr("optional")} />
               </div>
               <div className="col-span-2 space-y-1.5">
-                <Label>SSH public key (optional)</Label>
+                <Label>{tr("SSH public key (optional)")}</Label>
                 <Input value={vmForm.sshPublicKey} onChange={(e) => setVmForm({ ...vmForm, sshPublicKey: e.target.value })} />
               </div>
             </div>
-            <p className="text-xs text-[var(--text-muted)]">
-              Cloud-init fields only take effect when cloning from a cloud-init-capable template.
-            </p>
+            <p className="text-xs text-[var(--text-muted)]">{tr("Cloud-init fields only take effect when cloning from a cloud-init-capable template.")}</p>
             <div className="space-y-1.5">
-              <Label>Advanced: extra disks/NICs/hardware (one key=value per line)</Label>
+              <Label>{tr("Advanced: extra disks/NICs/hardware (one key=value per line)")}</Label>
               <Textarea
                 className="text-xs"
                 rows={2}
@@ -295,20 +294,18 @@ export function CreateGuestDialog({ connId, nodes, open, onOpenChange }: CreateG
             <FormError message={createVM.error instanceof ApiError ? createVM.error.message : createVM.error ? "Failed to create VM" : undefined} />
             <DialogFooter className="flex-col items-end gap-1">
               {!vmForm.node ? (
-                <p className="text-xs text-[var(--text-muted)]">Select a node to continue.</p>
+                <p className="text-xs text-[var(--text-muted)]">{tr("Select a node to continue.")}</p>
               ) : vmInvalid ? (
-                <p className="text-xs text-[var(--text-muted)]">Cores, memory (min 16 MB) and disk (min 1 GB) must be at least 1.</p>
+                <p className="text-xs text-[var(--text-muted)]">{tr("Cores, memory (min 16 MB) and disk (min 1 GB) must be at least 1.")}</p>
               ) : null}
-              <Button loading={createVM.isPending} disabled={!vmForm.node || vmInvalid} onClick={() => void submitVM()}>
-                Create VM
-              </Button>
+              <Button loading={createVM.isPending} disabled={!vmForm.node || vmInvalid} onClick={() => void submitVM()}>{tr("Create VM")}</Button>
             </DialogFooter>
           </TabsContent>
 
           <TabsContent value="lxc" className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Node</Label>
+                <Label>{tr("Node")}</Label>
                 <Combobox
                   value={lxcForm.node}
                   onChange={(v) => setLxcForm({ ...lxcForm, node: v })}
@@ -316,33 +313,33 @@ export function CreateGuestDialog({ connId, nodes, open, onOpenChange }: CreateG
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Hostname</Label>
+                <Label>{tr("Hostname")}</Label>
                 <Input value={lxcForm.hostname} onChange={(e) => setLxcForm({ ...lxcForm, hostname: e.target.value })} />
               </div>
               <div className="col-span-2 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <Label>Container template</Label>
+                  <Label>{tr("Container template")}</Label>
                   <UploadTemplateDialog connId={connId} nodes={nodes} content="vztmpl" />
                 </div>
                 <Combobox
                   value={lxcForm.template}
                   onChange={(v) => setLxcForm({ ...lxcForm, template: v })}
-                  placeholder={templatesQuery.isLoading ? "Loading..." : "Select a template..."}
+                  placeholder={templatesQuery.isLoading ? tr("Loading...") : "Select a template..."}
                   searchPlaceholder="Search templates..."
                   emptyText="No container templates found — add one above"
                   options={vztmpls.map((t) => ({ value: t.volid, label: `${t.volid.split("/").pop()} (${t.node})` }))}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Cores</Label>
+                <Label>{tr("Cores")}</Label>
                 <Input type="number" min={1} value={lxcForm.cores} onChange={(e) => setLxcForm({ ...lxcForm, cores: Number(e.target.value) })} />
               </div>
               <div className="space-y-1.5">
-                <Label>Memory (MB)</Label>
+                <Label>{tr("Memory (MB)")}</Label>
                 <Input type="number" min={16} value={lxcForm.memoryMb} onChange={(e) => setLxcForm({ ...lxcForm, memoryMb: Number(e.target.value) })} />
               </div>
               <ListField
-                label="Storage"
+                label={tr("Storage")}
                 value={lxcForm.storage}
                 onChange={(v) => setLxcForm({ ...lxcForm, storage: v })}
                 options={storagesFor(lxcLists.storage.data, "rootdir")}
@@ -351,11 +348,11 @@ export function CreateGuestDialog({ connId, nodes, open, onOpenChange }: CreateG
                 showFallbackHint={!!lxcForm.node}
               />
               <div className="space-y-1.5">
-                <Label>Disk (GB)</Label>
+                <Label>{tr("Disk (GB)")}</Label>
                 <Input type="number" min={1} value={lxcForm.diskGb} onChange={(e) => setLxcForm({ ...lxcForm, diskGb: Number(e.target.value) })} />
               </div>
               <ListField
-                label="Network bridge"
+                label={tr("Network bridge")}
                 value={lxcForm.bridge}
                 onChange={(v) => setLxcForm({ ...lxcForm, bridge: v })}
                 options={bridgesFor(lxcLists.network.data)}
@@ -364,16 +361,14 @@ export function CreateGuestDialog({ connId, nodes, open, onOpenChange }: CreateG
                 showFallbackHint={!!lxcForm.node}
               />
               <div className="space-y-1.5">
-                <Label>Root password</Label>
+                <Label>{tr("Root password")}</Label>
                 <Input type="password" value={lxcForm.password} onChange={(e) => setLxcForm({ ...lxcForm, password: e.target.value })} />
               </div>
             </div>
             <label className="flex items-center gap-2 text-sm">
-              <Switch checked={lxcForm.unprivileged} onCheckedChange={(v) => setLxcForm({ ...lxcForm, unprivileged: v })} />
-              Unprivileged container (recommended)
-            </label>
+              <Switch checked={lxcForm.unprivileged} onCheckedChange={(v) => setLxcForm({ ...lxcForm, unprivileged: v })} />{tr("Unprivileged container (recommended)")}</label>
             <div className="space-y-1.5">
-              <Label>Advanced: extra mount points/NICs/hardware (one key=value per line)</Label>
+              <Label>{tr("Advanced: extra mount points/NICs/hardware (one key=value per line)")}</Label>
               <Textarea
                 className="text-xs"
                 rows={2}
@@ -385,15 +380,13 @@ export function CreateGuestDialog({ connId, nodes, open, onOpenChange }: CreateG
             <FormError message={createLXC.error instanceof ApiError ? createLXC.error.message : createLXC.error ? "Failed to create container" : undefined} />
             <DialogFooter className="flex-col items-end gap-1">
               {!lxcForm.node ? (
-                <p className="text-xs text-[var(--text-muted)]">Select a node to continue.</p>
+                <p className="text-xs text-[var(--text-muted)]">{tr("Select a node to continue.")}</p>
               ) : !lxcForm.template ? (
-                <p className="text-xs text-[var(--text-muted)]">Select a container template to continue.</p>
+                <p className="text-xs text-[var(--text-muted)]">{tr("Select a container template to continue.")}</p>
               ) : lxcInvalid ? (
-                <p className="text-xs text-[var(--text-muted)]">Cores, memory (min 16 MB) and disk (min 1 GB) must be at least 1.</p>
+                <p className="text-xs text-[var(--text-muted)]">{tr("Cores, memory (min 16 MB) and disk (min 1 GB) must be at least 1.")}</p>
               ) : null}
-              <Button loading={createLXC.isPending} disabled={!lxcForm.node || !lxcForm.template || lxcInvalid} onClick={() => void submitLXC()}>
-                Create Container
-              </Button>
+              <Button loading={createLXC.isPending} disabled={!lxcForm.node || !lxcForm.template || lxcInvalid} onClick={() => void submitLXC()}>{tr("Create Container")}</Button>
             </DialogFooter>
           </TabsContent>
         </Tabs>

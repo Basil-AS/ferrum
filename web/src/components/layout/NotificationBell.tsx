@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { Bell, Loader2 } from "lucide-react"
 import { useState } from "react"
@@ -58,7 +59,7 @@ export function NotificationBell() {
             : "/alerts"
         const what = payload.silenceExpired ? "Silence ended, still critical" : "Critical alert"
         toast.error(payload.resourceName ? `${what}: ${payload.resourceName}` : "New critical alert", {
-          action: { label: "View", onClick: () => navigate(target) },
+          action: { label: tr("View"), onClick: () => navigate(target) },
         })
       }
     }
@@ -88,14 +89,14 @@ export function NotificationBell() {
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
-        <DropdownMenuLabel>Active alerts</DropdownMenuLabel>
+        <DropdownMenuLabel>{tr("Active alerts")}</DropdownMenuLabel>
         {activeAlertsQuery.isLoading && (
           <div className="flex justify-center px-2.5 py-4">
             <Loader2 className="h-4 w-4 animate-spin text-[var(--text-muted)]" />
           </div>
         )}
         {!activeAlertsQuery.isLoading && (activeAlertsQuery.data?.length ?? 0) === 0 && (
-          <div className="px-2.5 py-4 text-center text-xs text-[var(--text-muted)]">Nothing needs attention.</div>
+          <div className="px-2.5 py-4 text-center text-xs text-[var(--text-muted)]">{tr("Nothing needs attention.")}</div>
         )}
         {activeAlertsQuery.data?.slice(0, 8).map((a) => (
           <DropdownMenuItem key={a.id} onSelect={() => navigate(alertUrl(a))} className="items-start gap-2.5">
@@ -109,14 +110,12 @@ export function NotificationBell() {
           </DropdownMenuItem>
         ))}
         {activeAlertsQuery.data && activeAlertsQuery.data.length > 8 && (
-          <p className="px-2.5 pb-1 text-center text-[10px] text-[var(--text-faint)]">+{activeAlertsQuery.data.length - 8} more</p>
+          <p className="px-2.5 pb-1 text-center text-[10px] text-[var(--text-faint)]">+{activeAlertsQuery.data.length - 8}{tr(" more")}</p>
         )}
         {(activeAlertsQuery.data?.length ?? 0) > 0 && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => navigate("/alerts")} className="justify-center text-xs font-medium text-brand-600 dark:text-brand-400">
-              View all alerts
-            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => navigate("/alerts")} className="justify-center text-xs font-medium text-brand-600 dark:text-brand-400">{tr("View all alerts")}</DropdownMenuItem>
           </>
         )}
       </DropdownMenuContent>

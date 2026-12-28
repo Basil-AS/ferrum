@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Search, X } from "lucide-react"
 import { type InputHTMLAttributes, forwardRef } from "react"
 import { cn } from "@/lib/utils"
@@ -52,7 +53,7 @@ export const ListSearch = forwardRef<HTMLInputElement, ListSearchProps>(
           <button
             type="button"
             onClick={() => onChange("")}
-            aria-label="Clear search"
+            aria-label={tr("Clear search")}
             className={cn(
               "absolute right-1 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-sm text-[var(--text-faint)] transition-colors",
               "hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",

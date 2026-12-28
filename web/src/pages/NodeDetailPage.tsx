@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Activity, ChevronDown, Cpu, HardDrive, MemoryStick, Network, Play, Power, RefreshCw, Server, SquareTerminal, Square, Terminal, Thermometer, Upload, Zap } from "lucide-react"
 import { useMemo, useState } from "react"
@@ -125,18 +126,18 @@ export function NodeDetailPage() {
 
   const rebootMutation = useMutation({
     mutationFn: () => api.post(`${base}/reboot`),
-    onSuccess: () => toast.success("Reboot scheduled"),
+    onSuccess: () => toast.success(tr("Reboot scheduled")),
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Reboot failed"),
   })
   const shutdownMutation = useMutation({
     mutationFn: () => api.post(`${base}/shutdown`),
-    onSuccess: () => toast.success("Shutdown scheduled"),
+    onSuccess: () => toast.success(tr("Shutdown scheduled")),
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Shutdown failed"),
   })
   const upgradeMutation = useMutation({
     mutationFn: () => api.post(`${base}/apt/upgrade`),
     onSuccess: () => {
-      toast.success("Upgrade started")
+      toast.success(tr("Upgrade started"))
       queryClient.invalidateQueries({ queryKey: ["node-apt", connId, node] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Upgrade failed"),
@@ -144,24 +145,24 @@ export function NodeDetailPage() {
   const aptRefreshMutation = useMutation({
     mutationFn: () => api.post(`${base}/apt/refresh`),
     onSuccess: () => {
-      toast.success("Package index refresh started")
+      toast.success(tr("Package index refresh started"))
       queryClient.invalidateQueries({ queryKey: ["node-apt", connId, node] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Couldn't refresh the package index"),
   })
   const wakeOnLanMutation = useMutation({
     mutationFn: () => api.post(`${base}/wakeonlan`),
-    onSuccess: () => toast.success("Wake-on-LAN packet sent"),
+    onSuccess: () => toast.success(tr("Wake-on-LAN packet sent")),
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Wake-on-LAN failed"),
   })
   const startAllMutation = useMutation({
     mutationFn: () => api.post(`${base}/startall`),
-    onSuccess: () => toast.success("Starting all guests on this node"),
+    onSuccess: () => toast.success(tr("Starting all guests on this node")),
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Bulk start failed"),
   })
   const stopAllMutation = useMutation({
     mutationFn: () => api.post(`${base}/stopall`),
-    onSuccess: () => toast.success("Stopping all guests on this node"),
+    onSuccess: () => toast.success(tr("Stopping all guests on this node")),
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Bulk stop failed"),
   })
   // Ticket minting happens inside openConsolePopup, after the popup signals
@@ -182,24 +183,24 @@ export function NodeDetailPage() {
   async function rebootNode() {
     const ok = await confirm({
       title: `Reboot ${node}?`,
-      description: "All guests on this node restart with it (HA-managed guests migrate away if possible).",
-      confirmLabel: "Reboot",
+      description: tr("All guests on this node restart with it (HA-managed guests migrate away if possible)."),
+      confirmLabel: tr("Reboot"),
     })
     if (ok) rebootMutation.mutate()
   }
   async function shutdownNode() {
     const ok = await confirm({
       title: `Shut down ${node}?`,
-      description: "All guests on this node shut down with it. The host stays off until someone powers it back on.",
-      confirmLabel: "Shut down",
+      description: tr("All guests on this node shut down with it. The host stays off until someone powers it back on."),
+      confirmLabel: tr("Shut down"),
     })
     if (ok) shutdownMutation.mutate()
   }
   async function stopAllGuests() {
     const ok = await confirm({
       title: `Stop all guests on ${node}?`,
-      description: "Every running VM and container on this node shuts down.",
-      confirmLabel: "Stop all",
+      description: tr("Every running VM and container on this node shuts down."),
+      confirmLabel: tr("Stop all"),
     })
     if (ok) stopAllMutation.mutate()
   }
@@ -211,7 +212,7 @@ export function NodeDetailPage() {
     const ok = await confirm({
       title: `Upgrade all packages on ${node}?`,
       description: `${aptQuery.data?.length ?? 0} update${(aptQuery.data?.length ?? 0) === 1 ? "" : "s"} will be installed. Services with updated packages may restart, and a reboot may be required afterwards.`,
-      confirmLabel: "Upgrade all",
+      confirmLabel: tr("Upgrade all"),
     })
     if (ok) upgradeMutation.mutate()
   }
@@ -288,8 +289,7 @@ export function NodeDetailPage() {
           <>
             {actionable && (
               <Button variant="secondary" size="sm" onClick={handleOpenShell} loading={openShellMutation.isPending}>
-                {!openShellMutation.isPending && <SquareTerminal className="h-3.5 w-3.5" />} Shell
-              </Button>
+                {!openShellMutation.isPending && <SquareTerminal className="h-3.5 w-3.5" />}{tr(" Shell")}</Button>
             )}
             {actionable && <AdminOnly><SSHShellDialog defaultHost={node} connId={connId} /></AdminOnly>}
             {/* Guest and host power actions live behind one menu: six
@@ -300,31 +300,27 @@ export function NodeDetailPage() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="secondary" size="sm" loading={powerPending}>
-                  {!powerPending && <Power className="h-3.5 w-3.5" />} Power <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden />
+                  {!powerPending && <Power className="h-3.5 w-3.5" />}{tr(" Power ")}<ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-52">
-                <DropdownMenuLabel>Guests on {node}</DropdownMenuLabel>
+                <DropdownMenuLabel>{tr("Guests on ")}{node}</DropdownMenuLabel>
                 <DropdownMenuItem onSelect={() => startAllMutation.mutate()}>
-                  <Play className="h-3.5 w-3.5 text-[var(--text-muted)]" /> Start all guests
-                </DropdownMenuItem>
+                  <Play className="h-3.5 w-3.5 text-[var(--text-muted)]" />{tr(" Start all guests")}</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => void stopAllGuests()}>
-                  <Square className="h-3.5 w-3.5 text-[var(--text-muted)]" /> Stop all guests
-                </DropdownMenuItem>
+                  <Square className="h-3.5 w-3.5 text-[var(--text-muted)]" />{tr(" Stop all guests")}</DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>Host</DropdownMenuLabel>
+                <DropdownMenuLabel>{tr("Host")}</DropdownMenuLabel>
                 <DropdownMenuItem onSelect={() => wakeOnLanMutation.mutate()}>
                   <Zap className="h-3.5 w-3.5 text-[var(--text-muted)]" /> Wake-on-LAN
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => void rebootNode()}>
-                  <RefreshCw className="h-3.5 w-3.5 text-[var(--text-muted)]" /> Reboot host…
-                </DropdownMenuItem>
+                  <RefreshCw className="h-3.5 w-3.5 text-[var(--text-muted)]" />{tr(" Reboot host…")}</DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={() => void shutdownNode()}
                   className="text-[var(--status-error)] data-[highlighted]:bg-[color-mix(in_oklab,var(--status-error)_10%,transparent)]"
                 >
-                  <Power className="h-3.5 w-3.5" /> Shut down host…
-                </DropdownMenuItem>
+                  <Power className="h-3.5 w-3.5" />{tr(" Shut down host…")}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             )}
@@ -333,7 +329,7 @@ export function NodeDetailPage() {
       />
 
       {statusQuery.isError && (
-        <ErrorState title="Couldn't load node status" onRetry={statusQuery.refetch} />
+        <ErrorState title={tr("Couldn't load node status")} onRetry={statusQuery.refetch} />
       )}
 
       {/* --- KPI strip: immediate-read metrics, each with its own trend --- */}
@@ -342,12 +338,12 @@ export function NodeDetailPage() {
           Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-[104px]" />)
         ) : (
           <>
-            <KpiCard label="CPU" value={cpuPct !== undefined ? formatPercentFine(cpuPct) : "-"} sub={status ? `${status.cpuinfo.cores} cores` : undefined} progress={cpuPct} tone={toneFor(cpuPct)} spark={sparkOf("cpu")} icon={Cpu} sparkColor="var(--chart-1)" />
-            <KpiCard label="Memory" value={memPct !== undefined ? formatPercentFine(memPct) : "-"} sub={status ? `${formatBytes(status.memory.used)} / ${formatBytes(status.memory.total)}` : undefined} progress={memPct} tone={toneFor(memPct)} spark={sparkOf("mem")} icon={MemoryStick} sparkColor="var(--chart-2)" />
-            <KpiCard label="Swap" value={swapPct !== undefined ? formatPercentFine(swapPct) : "none"} sub={status && status.swap.total > 0 ? `${formatBytes(status.swap.used)} / ${formatBytes(status.swap.total)}` : undefined} progress={swapPct} tone={toneFor(swapPct)} spark={sparkOf("swap")} icon={MemoryStick} sparkColor="var(--chart-4)" />
-            <KpiCard label="Root disk" value={rootPct !== undefined ? formatPercentFine(rootPct) : "-"} sub={status ? `${formatBytes(status.rootfs.used)} / ${formatBytes(status.rootfs.total)}` : undefined} progress={rootPct} tone={toneFor(rootPct)} icon={HardDrive} />
-            <KpiCard label="Load (1m)" value={loadNow !== undefined && !Number.isNaN(loadNow) ? loadNow.toFixed(2) : "-"} sub={status ? `of ${status.cpuinfo.cores}` : undefined} spark={sparkOf("loadavg")} sparkVariant="line" icon={Activity} sparkColor="var(--chart-6)" />
-            <KpiCard label="Network I/O" value={formatRate(netNow)} sub={lastOf("netin") !== undefined ? `in ${formatRate(lastOf("netin") ?? 0)}` : undefined} spark={netSpark} icon={Network} sparkColor="var(--chart-3)" />
+            <KpiCard label={tr("CPU")} value={cpuPct !== undefined ? formatPercentFine(cpuPct) : "-"} sub={status ? `${status.cpuinfo.cores} cores` : undefined} progress={cpuPct} tone={toneFor(cpuPct)} spark={sparkOf("cpu")} icon={Cpu} sparkColor="var(--chart-1)" />
+            <KpiCard label={tr("Memory")} value={memPct !== undefined ? formatPercentFine(memPct) : "-"} sub={status ? `${formatBytes(status.memory.used)} / ${formatBytes(status.memory.total)}` : undefined} progress={memPct} tone={toneFor(memPct)} spark={sparkOf("mem")} icon={MemoryStick} sparkColor="var(--chart-2)" />
+            <KpiCard label={tr("Swap")} value={swapPct !== undefined ? formatPercentFine(swapPct) : "none"} sub={status && status.swap.total > 0 ? `${formatBytes(status.swap.used)} / ${formatBytes(status.swap.total)}` : undefined} progress={swapPct} tone={toneFor(swapPct)} spark={sparkOf("swap")} icon={MemoryStick} sparkColor="var(--chart-4)" />
+            <KpiCard label={tr("Root disk")} value={rootPct !== undefined ? formatPercentFine(rootPct) : "-"} sub={status ? `${formatBytes(status.rootfs.used)} / ${formatBytes(status.rootfs.total)}` : undefined} progress={rootPct} tone={toneFor(rootPct)} icon={HardDrive} />
+            <KpiCard label={tr("Load (1m)")} value={loadNow !== undefined && !Number.isNaN(loadNow) ? loadNow.toFixed(2) : "-"} sub={status ? `of ${status.cpuinfo.cores}` : undefined} spark={sparkOf("loadavg")} sparkVariant="line" icon={Activity} sparkColor="var(--chart-6)" />
+            <KpiCard label={tr("Network I/O")} value={formatRate(netNow)} sub={lastOf("netin") !== undefined ? `in ${formatRate(lastOf("netin") ?? 0)}` : undefined} spark={netSpark} icon={Network} sparkColor="var(--chart-3)" />
           </>
         )}
       </div>
@@ -355,22 +351,20 @@ export function NodeDetailPage() {
       {/* --- Historical charts, one unit family per chart --- */}
       <Card>
         <CardHeader className="flex-row items-center justify-between space-y-0">
-          <CardTitle>Resource history</CardTitle>
+          <CardTitle>{tr("Resource history")}</CardTitle>
           <div className="flex items-center gap-3">
-            <label className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-              Peaks
-              <Switch checked={peaks} onCheckedChange={setPeaks} aria-label="Show peak envelope" />
+            <label className="flex items-center gap-2 text-xs text-[var(--text-muted)]">{tr("Peaks")}<Switch checked={peaks} onCheckedChange={setPeaks} aria-label={tr("Show peak envelope")} />
             </label>
             <Select value={timeframe} onValueChange={(v) => setTimeframe(v as (typeof TIMEFRAMES)[number])}>
-              <SelectTrigger aria-label="Time range" className="w-32">
+              <SelectTrigger aria-label={tr("Time range")} className="w-32">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="hour">Last hour</SelectItem>
-                <SelectItem value="day">Last day</SelectItem>
-                <SelectItem value="week">Last week</SelectItem>
-                <SelectItem value="month">Last month</SelectItem>
-                <SelectItem value="year">Last year</SelectItem>
+                <SelectItem value="hour">{tr("Last hour")}</SelectItem>
+                <SelectItem value="day">{tr("Last day")}</SelectItem>
+                <SelectItem value="week">{tr("Last week")}</SelectItem>
+                <SelectItem value="month">{tr("Last month")}</SelectItem>
+                <SelectItem value="year">{tr("Last year")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -378,12 +372,12 @@ export function NodeDetailPage() {
         <CardContent className="grid gap-6 lg:grid-cols-2">
           {rrdAvgQuery.isLoading && <Skeleton className="h-40 lg:col-span-2" />}
           {!rrdAvgQuery.isLoading && rows.length === 0 && (
-            <p className="text-sm text-[var(--text-muted)] lg:col-span-2">No historical data available yet.</p>
+            <p className="text-sm text-[var(--text-muted)] lg:col-span-2">{tr("No historical data available yet.")}</p>
           )}
           {rows.length > 0 && (
             <>
               <div>
-                <p className="mb-1 text-xs font-medium text-[var(--text-muted)]">CPU utilization</p>
+                <p className="mb-1 text-xs font-medium text-[var(--text-muted)]">{tr("CPU utilization")}</p>
                 <ResourceAreaChart
                   data={rows}
                   series={NODE_SERIES.cpu(peaks)}
@@ -395,7 +389,7 @@ export function NodeDetailPage() {
                 />
               </div>
               <div>
-                <p className="mb-1 text-xs font-medium text-[var(--text-muted)]">Memory & swap</p>
+                <p className="mb-1 text-xs font-medium text-[var(--text-muted)]">{tr("Memory & swap")}</p>
                 <ResourceAreaChart
                   data={rows}
                   series={NODE_SERIES.memory(peaks)}
@@ -406,7 +400,7 @@ export function NodeDetailPage() {
                 />
               </div>
               <div>
-                <p className="mb-1 text-xs font-medium text-[var(--text-muted)]">Network traffic</p>
+                <p className="mb-1 text-xs font-medium text-[var(--text-muted)]">{tr("Network traffic")}</p>
                 <ResourceAreaChart
                   data={rows}
                   series={NODE_SERIES.network(peaks)}
@@ -417,7 +411,7 @@ export function NodeDetailPage() {
                 />
               </div>
               <div>
-                <p className="mb-1 text-xs font-medium text-[var(--text-muted)]">Load average (1 min)</p>
+                <p className="mb-1 text-xs font-medium text-[var(--text-muted)]">{tr("Load average (1 min)")}</p>
                 <ResourceAreaChart
                   data={rows}
                   series={NODE_SERIES.loadavg(peaks)}
@@ -428,8 +422,7 @@ export function NodeDetailPage() {
               </div>
               {(hasIOWait || psiIO || psiMem) && (
                 <div className="lg:col-span-2">
-                  <p className="mb-1 text-xs font-medium text-[var(--text-muted)]">
-                    IO wait{psiIO ? " · IO pressure" : ""}{psiMem ? " · memory pressure" : ""} <span className="font-normal">(% of time resources are contended)</span>
+                  <p className="mb-1 text-xs font-medium text-[var(--text-muted)]">{tr("IO wait")}{psiIO ? " · IO pressure" : ""}{psiMem ? " · memory pressure" : ""} <span className="font-normal">{tr("(% of time resources are contended)")}</span>
                   </p>
                   <ResourceAreaChart
                     data={rows}
@@ -454,22 +447,22 @@ export function NodeDetailPage() {
       {status && (
         <Card>
           <CardContent className="grid gap-x-8 gap-y-1 py-4 text-sm sm:grid-cols-2">
-            <span className="text-[var(--text-muted)]">CPU model</span>
+            <span className="text-[var(--text-muted)]">{tr("CPU model")}</span>
             <span className="truncate">
               {status.cpuinfo.model}
               {status.cpuinfo.mhz ? ` @ ${status.cpuinfo.mhz}` : ""}
             </span>
-            <span className="text-[var(--text-muted)]">Cores / Sockets</span>
+            <span className="text-[var(--text-muted)]">{tr("Cores / Sockets")}</span>
             <span className="tabular">{status.cpuinfo.cores} / {status.cpuinfo.sockets}</span>
-            <span className="text-[var(--text-muted)]">IO wait (live)</span>
+            <span className="text-[var(--text-muted)]">{tr("IO wait (live)")}</span>
             <span className="tabular">{status.wait !== undefined ? formatPercentFine(status.wait * 100) : "-"}</span>
             {status.ksm?.shared ? (
               <>
-                <span className="text-[var(--text-muted)]">KSM shared</span>
-                <span className="tabular">{formatBytes(status.ksm.shared)} saved by page merging</span>
+                <span className="text-[var(--text-muted)]">{tr("KSM shared")}</span>
+                <span className="tabular">{formatBytes(status.ksm.shared)}{tr(" saved by page merging")}</span>
               </>
             ) : null}
-            <span className="text-[var(--text-muted)]">Kernel</span>
+            <span className="text-[var(--text-muted)]">{tr("Kernel")}</span>
             <span className="truncate font-mono text-xs">{status.kversion}</span>
           </CardContent>
         </Card>
@@ -477,19 +470,19 @@ export function NodeDetailPage() {
 
       <Tabs defaultValue="storage">
         <TabsList>
-          <TabsTrigger value="storage">Storage</TabsTrigger>
-          <TabsTrigger value="disks">Disks {disksQuery.data?.length ? `(${disksQuery.data.length})` : ""}</TabsTrigger>
-          <TabsTrigger value="network">Network</TabsTrigger>
-          <TabsTrigger value="updates">Updates {aptQuery.data?.length ? `(${aptQuery.data.length})` : ""}</TabsTrigger>
-          {canManage && <TabsTrigger value="syslog">Journal</TabsTrigger>}
-          {canManage && <TabsTrigger value="system">System</TabsTrigger>}
+          <TabsTrigger value="storage">{tr("Storage")}</TabsTrigger>
+          <TabsTrigger value="disks">{tr("Disks ")}{disksQuery.data?.length ? `(${disksQuery.data.length})` : ""}</TabsTrigger>
+          <TabsTrigger value="network">{tr("Network")}</TabsTrigger>
+          <TabsTrigger value="updates">{tr("Updates ")}{aptQuery.data?.length ? `(${aptQuery.data.length})` : ""}</TabsTrigger>
+          {canManage && <TabsTrigger value="syslog">{tr("Journal")}</TabsTrigger>}
+          {canManage && <TabsTrigger value="system">{tr("System")}</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="storage">
           <Card>
             <CardContent className="space-y-4 pt-4">
               {storageQuery.isError ? (
-                <ErrorState title="Couldn't load storage" onRetry={storageQuery.refetch} />
+                <ErrorState title={tr("Couldn't load storage")} onRetry={storageQuery.refetch} />
               ) : storageQuery.isLoading ? (
                 <div className="space-y-2" aria-busy>
                   <Skeleton className="h-8 w-full" />
@@ -503,7 +496,7 @@ export function NodeDetailPage() {
                         <DonutChart data={typeSlices} height={130} centerValue={formatBytes(typeSlices.reduce((s, t) => s + t.value, 0))} centerLabel="stored" formatValue={formatBytes} />
                       </div>
                       <DonutLegend data={typeSlices} formatValue={formatBytes} />
-                      <p className="text-center text-xs text-[var(--text-faint)] sm:hidden">Usage by storage type</p>
+                      <p className="text-center text-xs text-[var(--text-faint)] sm:hidden">{tr("Usage by storage type")}</p>
                     </div>
                   )}
                   <div className="space-y-2">
@@ -520,15 +513,15 @@ export function NodeDetailPage() {
                           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                             <span className="truncate font-medium">{s.storage}</span>
                             <Badge>{s.type}</Badge>
-                            {s.shared === 1 && <Badge variant="ok">Shared</Badge>}
-                            <Badge variant={s.active === 0 ? "error" : "default"}>{s.active === 0 ? "Inactive" : "Active"}</Badge>
+                            {s.shared === 1 && <Badge variant="ok">{tr("Shared")}</Badge>}
+                            <Badge variant={s.active === 0 ? "error" : "default"}>{s.active === 0 ? tr("Inactive") : tr("Active")}</Badge>
                           </div>
                           <Meter value={pct} label={`${s.storage} usage`} className="min-w-16" />
                           <span className="shrink-0 whitespace-nowrap text-right text-xs text-[var(--text-muted)] tabular">{formatBytes(s.used ?? 0)} / {formatBytes(s.total ?? 0)}</span>
                         </div>
                       )
                     })}
-                    {storageQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">No storage found.</p>}
+                    {storageQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No storage found.")}</p>}
                   </div>
                 </>
               )}
@@ -540,14 +533,14 @@ export function NodeDetailPage() {
           <Card>
             <CardContent className="space-y-2 pt-4">
               {disksQuery.isError ? (
-                <ErrorState title="Couldn't load disks" onRetry={disksQuery.refetch} />
+                <ErrorState title={tr("Couldn't load disks")} onRetry={disksQuery.refetch} />
               ) : disksQuery.isLoading ? (
                 <div className="space-y-2" aria-busy>
                   <Skeleton className="h-12 w-full" />
                   <Skeleton className="h-12 w-full" />
                 </div>
               ) : disksQuery.data?.length === 0 ? (
-                <p className="text-sm text-[var(--text-muted)]">No disks reported.</p>
+                <p className="text-sm text-[var(--text-muted)]">{tr("No disks reported.")}</p>
               ) : (
                 disksQuery.data?.map((d) => (
                   <div key={d.devpath} className="flex flex-wrap items-center gap-3 rounded-md border border-[var(--border)] px-3 py-2 text-sm">
@@ -572,7 +565,7 @@ export function NodeDetailPage() {
                           aria-valuenow={Math.round(d.wearout)}
                           aria-valuemin={0}
                           aria-valuemax={100}
-                          aria-label="Estimated life remaining"
+                          aria-label={tr("Estimated life remaining")}
                         >
                           <div
                             className={d.wearout <= 10 ? "h-full bg-[var(--status-error)]" : d.wearout <= 25 ? "h-full bg-[var(--status-warn)]" : "h-full bg-brand-500"}
@@ -601,9 +594,9 @@ export function NodeDetailPage() {
                     })()}
                     <span className="shrink-0 text-xs text-[var(--text-muted)] tabular">{formatBytes(d.size)}</span>
                     {!d.used && (
-                      <Button needs="manager" connId={connId} size="sm" variant="outline" onClick={() => setProvisionDisk(d)}>Provision</Button>
+                      <Button needs="manager" connId={connId} size="sm" variant="outline" onClick={() => setProvisionDisk(d)}>{tr("Provision")}</Button>
                     )}
-                    <Button size="sm" variant="outline" onClick={() => setSmartDisk(d)}>View SMART</Button>
+                    <Button size="sm" variant="outline" onClick={() => setSmartDisk(d)}>{tr("View SMART")}</Button>
                   </div>
                 ))
               )}
@@ -615,7 +608,7 @@ export function NodeDetailPage() {
           <Card>
             <CardContent className="space-y-2 pt-4">
               {networkQuery.isError ? (
-                <ErrorState title="Couldn't load network interfaces" onRetry={networkQuery.refetch} />
+                <ErrorState title={tr("Couldn't load network interfaces")} onRetry={networkQuery.refetch} />
               ) : networkQuery.isLoading ? (
                 <div className="space-y-2" aria-busy>
                   <Skeleton className="h-12 w-full" />
@@ -628,9 +621,9 @@ export function NodeDetailPage() {
                       <div className="flex min-w-0 flex-wrap items-center gap-2">
                         <span className="shrink-0 font-mono">{n.iface}</span>
                         <Badge>{n.type}</Badge>
-                        {n.active === 1 && <Badge variant="ok">Active</Badge>}
-                        {n.autostart === 1 && <span className="shrink-0 text-xs text-[var(--text-muted)]">autostart</span>}
-                        {n.bridge_ports && <span className="break-all font-mono text-xs text-[var(--text-muted)]">ports: {n.bridge_ports}</span>}
+                        {n.active === 1 && <Badge variant="ok">{tr("Active")}</Badge>}
+                        {n.autostart === 1 && <span className="shrink-0 text-xs text-[var(--text-muted)]">{tr("autostart")}</span>}
+                        {n.bridge_ports && <span className="break-all font-mono text-xs text-[var(--text-muted)]">{tr("ports: ")}{n.bridge_ports}</span>}
                       </div>
                       <span className="shrink-0 font-mono text-xs text-[var(--text-muted)]">
                         {n.address ? `${n.address}${n.netmask ? `/${n.netmask}` : ""}` : "no IP"}
@@ -638,7 +631,7 @@ export function NodeDetailPage() {
                       </span>
                     </div>
                   ))}
-                  {networkQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">No interfaces found.</p>}
+                  {networkQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No interfaces found.")}</p>}
                 </>
               )}
             </CardContent>
@@ -648,30 +641,26 @@ export function NodeDetailPage() {
         <TabsContent value="updates">
           <Card>
             <CardHeader className="flex-row items-center justify-between space-y-0">
-              <CardTitle>Pending updates</CardTitle>
+              <CardTitle>{tr("Pending updates")}</CardTitle>
               <div className="flex items-center gap-2">
-                <Hint label="Re-fetch the package index (apt update)">
+                <Hint label={tr("Re-fetch the package index (apt update)")}>
                   <Button needs="manager" connId={connId}
                     size="sm"
                     variant="ghost"
                     loading={aptRefreshMutation.isPending}
                     onClick={() => aptRefreshMutation.mutate()}
                   >
-                    {!aptRefreshMutation.isPending && <RefreshCw className="h-3.5 w-3.5" />}
-                    Refresh index
-                  </Button>
+                    {!aptRefreshMutation.isPending && <RefreshCw className="h-3.5 w-3.5" />}{tr("Refresh index")}</Button>
                 </Hint>
                 {(aptQuery.data?.length ?? 0) > 0 && (
                   <Button needs="manager" connId={connId} size="sm" onClick={() => void upgradeAll()} loading={upgradeMutation.isPending}>
-                    {!upgradeMutation.isPending && <Upload className="h-3.5 w-3.5" />}
-                    Upgrade all
-                  </Button>
+                    {!upgradeMutation.isPending && <Upload className="h-3.5 w-3.5" />}{tr("Upgrade all")}</Button>
                 )}
               </div>
             </CardHeader>
             <CardContent className="space-y-1.5">
               {aptQuery.isError ? (
-                <ErrorState title="Couldn't load pending updates" onRetry={aptQuery.refetch} />
+                <ErrorState title={tr("Couldn't load pending updates")} onRetry={aptQuery.refetch} />
               ) : aptQuery.isLoading ? (
                 <div className="space-y-1.5" aria-busy>
                   <Skeleton className="h-6 w-full" />
@@ -688,7 +677,7 @@ export function NodeDetailPage() {
                       <span className="shrink-0 truncate font-mono text-xs text-[var(--text-muted)]">{u.OldVersion} → {u.Version}</span>
                     </div>
                   ))}
-                  {aptQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">System is up to date.</p>}
+                  {aptQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("System is up to date.")}</p>}
                 </>
               )}
             </CardContent>
@@ -699,7 +688,7 @@ export function NodeDetailPage() {
           <Card>
             <CardContent className="pt-4">
               {journalQuery.isError ? (
-                <ErrorState title="Couldn't load the journal" onRetry={journalQuery.refetch} />
+                <ErrorState title={tr("Couldn't load the journal")} onRetry={journalQuery.refetch} />
               ) : journalQuery.isLoading ? (
                 <Skeleton className="h-96 w-full" />
               ) : (
@@ -714,7 +703,7 @@ export function NodeDetailPage() {
                       <span className="whitespace-pre-wrap">{entry.t}</span>
                     </div>
                   ))}
-                  {journalQuery.data?.length === 0 && <p className="text-[var(--text-muted)]">No log entries.</p>}
+                  {journalQuery.data?.length === 0 && <p className="text-[var(--text-muted)]">{tr("No log entries.")}</p>}
                 </div>
               )}
             </CardContent>
@@ -733,7 +722,7 @@ export function NodeDetailPage() {
             <DialogDescription>{smartDisk?.devpath}{smartDisk?.serial ? ` · S/N ${smartDisk.serial}` : ""}</DialogDescription>
           </DialogHeader>
           {smartQuery.isError ? (
-            <ErrorState title="Couldn't load SMART data" onRetry={smartQuery.refetch} />
+            <ErrorState title={tr("Couldn't load SMART data")} onRetry={smartQuery.refetch} />
           ) : smartQuery.isLoading ? (
             <Skeleton className="h-48 w-full" />
           ) : smartQuery.data?.attributes && smartQuery.data.attributes.length > 0 ? (
@@ -741,11 +730,11 @@ export function NodeDetailPage() {
               <table className="w-full text-left text-xs">
                 <thead className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   <tr>
-                    <th className="py-1 pr-2">Attribute</th>
-                    <th className="py-1 pr-2">Value</th>
-                    <th className="py-1 pr-2">Worst</th>
-                    <th className="py-1 pr-2">Threshold</th>
-                    <th className="py-1">Raw</th>
+                    <th className="py-1 pr-2">{tr("Attribute")}</th>
+                    <th className="py-1 pr-2">{tr("Value")}</th>
+                    <th className="py-1 pr-2">{tr("Worst")}</th>
+                    <th className="py-1 pr-2">{tr("Threshold")}</th>
+                    <th className="py-1">{tr("Raw")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -764,7 +753,7 @@ export function NodeDetailPage() {
           ) : smartQuery.data?.text ? (
             <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap rounded-md bg-[var(--bg-muted)] p-3 font-mono text-[11px]">{smartQuery.data.text}</pre>
           ) : (
-            <p className="text-sm text-[var(--text-muted)]">No SMART data reported for this disk.</p>
+            <p className="text-sm text-[var(--text-muted)]">{tr("No SMART data reported for this disk.")}</p>
           )}
         </DialogContent>
       </Dialog>

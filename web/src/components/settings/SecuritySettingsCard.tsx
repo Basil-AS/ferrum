@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -33,12 +34,12 @@ export function SecuritySettingsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Security</CardTitle>
-        <CardDescription>Session lifetime, login lockout policy, and org-wide 2FA requirements.</CardDescription>
+        <CardTitle>{tr("Security")}</CardTitle>
+        <CardDescription>{tr("Session lifetime, login lockout policy, and org-wide 2FA requirements.")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {query.isError ? (
-          <ErrorState title="Couldn't load security settings" onRetry={query.refetch} />
+          <ErrorState title={tr("Couldn't load security settings")} onRetry={query.refetch} />
         ) : query.isLoading ? (
           <div className="space-y-3" aria-busy>
             <Skeleton className="h-9 w-full" />
@@ -62,7 +63,7 @@ function SecuritySettingsForm({ initial }: { initial: SecuritySettings }) {
   const save = useMutation({
     mutationFn: () => api.put<SecuritySettings>("/admin/settings/security", form),
     onSuccess: (data) => {
-      toast.success("Security settings saved")
+      toast.success(tr("Security settings saved"))
       queryClient.setQueryData(["admin", "settings", "security"], data)
     },
     // Failure surfaces inline via <FormError> below, not a toast — the error
@@ -73,16 +74,16 @@ function SecuritySettingsForm({ initial }: { initial: SecuritySettings }) {
     <>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="space-y-1.5">
-          <Label>Session lifetime (hours)</Label>
+          <Label>{tr("Session lifetime (hours)")}</Label>
           <Input
             type="number"
             value={form.sessionTtlHours}
             onChange={(e) => setForm({ ...form, sessionTtlHours: Number(e.target.value) || 0 })}
           />
-          <p className="text-xs text-[var(--text-muted)]">720 = 30 days. Applies to sessions created after saving.</p>
+          <p className="text-xs text-[var(--text-muted)]">{tr("720 = 30 days. Applies to sessions created after saving.")}</p>
         </div>
         <div className="space-y-1.5">
-          <Label>Max failed logins</Label>
+          <Label>{tr("Max failed logins")}</Label>
           <Input
             type="number"
             value={form.loginMaxFailures}
@@ -90,7 +91,7 @@ function SecuritySettingsForm({ initial }: { initial: SecuritySettings }) {
           />
         </div>
         <div className="space-y-1.5">
-          <Label>Lockout window (minutes)</Label>
+          <Label>{tr("Lockout window (minutes)")}</Label>
           <Input
             type="number"
             value={form.loginLockoutMinutes}
@@ -101,21 +102,17 @@ function SecuritySettingsForm({ initial }: { initial: SecuritySettings }) {
 
       <div className="flex items-center justify-between rounded-md border border-[var(--border)] px-3 py-2.5">
         <div>
-          <p className="text-sm font-medium">Require 2FA for admins</p>
-          <p className="text-xs text-[var(--text-muted)]">
-            Admin accounts without two-factor authentication are blocked from everything except enrolling, on their next request.
-          </p>
+          <p className="text-sm font-medium">{tr("Require 2FA for admins")}</p>
+          <p className="text-xs text-[var(--text-muted)]">{tr("Admin accounts without two-factor authentication are blocked from everything except enrolling, on their next request.")}</p>
         </div>
-        <Switch aria-label="Require 2FA for admins" checked={form.require2faAdmins} onCheckedChange={(v) => setForm({ ...form, require2faAdmins: v })} />
+        <Switch aria-label={tr("Require 2FA for admins")} checked={form.require2faAdmins} onCheckedChange={(v) => setForm({ ...form, require2faAdmins: v })} />
       </div>
 
       <FormError
         message={save.error instanceof ApiError ? save.error.message : save.error ? "Couldn't save security settings — try again." : null}
       />
 
-      <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate()}>
-        Save security settings
-      </Button>
+      <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate()}>{tr("Save security settings")}</Button>
     </>
   )
 }

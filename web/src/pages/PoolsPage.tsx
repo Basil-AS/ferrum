@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { ChevronRight, Layers, Minus, Plus, Trash2 } from "lucide-react"
 import { useState } from "react"
@@ -51,7 +52,7 @@ export function PoolsPage() {
   const createPool = useMutation({
     mutationFn: () => api.post(`/connections/${connId}/pools/`, { poolId, comment }),
     onSuccess: () => {
-      toast.success("Pool created")
+      toast.success(tr("Pool created"))
       queryClient.invalidateQueries({ queryKey: ["pools"] })
       setPoolId("")
       setComment("")
@@ -62,7 +63,7 @@ export function PoolsPage() {
   const deletePool = useMutation({
     mutationFn: ({ conn, id }: { conn: string; id: string }) => api.delete(`/connections/${conn}/pools/${encodeURIComponent(id)}`),
     onSuccess: () => {
-      toast.success("Pool deleted")
+      toast.success(tr("Pool deleted"))
       queryClient.invalidateQueries({ queryKey: ["pools"] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to delete pool (remove its members first)"),
@@ -71,8 +72,8 @@ export function PoolsPage() {
   async function removePool(connId: string, poolId: string) {
     const ok = await confirm({
       title: `Delete pool ${poolId}?`,
-      description: "The pool is removed from Proxmox. Guests and storages themselves stay — they just lose this grouping.",
-      confirmLabel: "Delete pool",
+      description: tr("The pool is removed from Proxmox. Guests and storages themselves stay — they just lose this grouping."),
+      confirmLabel: tr("Delete pool"),
     })
     if (ok) deletePool.mutate({ conn: connId, id: poolId })
   }
@@ -89,8 +90,8 @@ export function PoolsPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Resource Pools"
-        description="Group guests and storage by team, project, or tenant — independent of which node or connection they live on."
+        title={tr("Resource Pools")}
+        description={tr("Group guests and storage by team, project, or tenant — independent of which node or connection they live on.")}
         icon={Layers}
         onRefresh={() => {
           void queryClient.invalidateQueries({ queryKey: ["inventory"] })
@@ -101,7 +102,7 @@ export function PoolsPage() {
       />
 
       {isError ? (
-        <ErrorState title="Couldn't load connections" onRetry={refetch} />
+        <ErrorState title={tr("Couldn't load connections")} onRetry={refetch} />
       ) : isLoading ? (
         <div className="space-y-3" aria-busy>
           <Skeleton className="h-32" />
@@ -110,18 +111,18 @@ export function PoolsPage() {
       ) : connections.length === 0 ? (
         <EmptyState
           icon={Layers}
-          title="No connections configured yet"
-          description="Pools live on your Proxmox clusters — add a connection first."
+          title={tr("No connections configured yet")}
+          description={tr("Pools live on your Proxmox clusters — add a connection first.")}
         />
       ) : (
         <>
-          <CollapsibleCard needs="manager" title="New pool">
+          <CollapsibleCard needs="manager" title={tr("New pool")}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="space-y-1.5">
-                  <Label>Connection</Label>
+                  <Label>{tr("Connection")}</Label>
                   <Select value={connId} onValueChange={setConnId}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select..." />
+                      <SelectValue placeholder={tr("Select...")} />
                     </SelectTrigger>
                     <SelectContent>
                       {manageable.map((c) => (
@@ -131,17 +132,16 @@ export function PoolsPage() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Pool ID</Label>
+                  <Label>{tr("Pool ID")}</Label>
                   <Input value={poolId} onChange={(e) => setPoolId(e.target.value)} placeholder="team-web" />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Comment (optional)</Label>
+                  <Label>{tr("Comment (optional)")}</Label>
                   <Input value={comment} onChange={(e) => setComment(e.target.value)} />
                 </div>
               </div>
               <Button className="mt-3" size="sm" loading={createPool.isPending} disabled={!connId || !poolId} onClick={() => createPool.mutate()}>
-                {!createPool.isPending && <Plus className="h-3.5 w-3.5" />} Create pool
-              </Button>
+                {!createPool.isPending && <Plus className="h-3.5 w-3.5" />}{tr(" Create pool")}</Button>
           </CollapsibleCard>
 
           {connections.map((c, i) => {
@@ -154,8 +154,8 @@ export function PoolsPage() {
                   <CardTitle>{c.name}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-1">
-                  {q.isError && <ErrorState title="Couldn't load pools" onRetry={q.refetch} />}
-                  {q.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">No resource pools yet.</p>}
+                  {q.isError && <ErrorState title={tr("Couldn't load pools")} onRetry={q.refetch} />}
+                  {q.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No resource pools yet.")}</p>}
                   {q.data?.map((pool) => {
                     const key = `${c.connectionId}/${pool.poolid}`
                     return (
@@ -215,7 +215,7 @@ function PoolRow({
   const addMember = useMutation({
     mutationFn: () => api.put(`/connections/${connId}/pools/${encodeURIComponent(pool.poolid)}/members`, { vmids: [Number(vmid)], remove: false }),
     onSuccess: () => {
-      toast.success("Guest added to pool")
+      toast.success(tr("Guest added to pool"))
       setVmid("")
       queryClient.invalidateQueries({ queryKey: ["pool-detail", connId, pool.poolid] })
     },
@@ -225,7 +225,7 @@ function PoolRow({
   const removeMember = useMutation({
     mutationFn: (id: number) => api.put(`/connections/${connId}/pools/${encodeURIComponent(pool.poolid)}/members`, { vmids: [id], remove: true }),
     onSuccess: () => {
-      toast.success("Guest removed from pool")
+      toast.success(tr("Guest removed from pool"))
       queryClient.invalidateQueries({ queryKey: ["pool-detail", connId, pool.poolid] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to remove guest from pool"),
@@ -240,7 +240,7 @@ function PoolRow({
           <span className="truncate text-sm font-medium">{pool.poolid}</span>
           {pool.comment && <span className="truncate text-xs text-[var(--text-muted)]">{pool.comment}</span>}
         </button>
-        <Hint label="Delete pool">
+        <Hint label={tr("Delete pool")}>
           <Button needs="manager"
             size="icon"
             variant="ghost-danger"
@@ -260,13 +260,13 @@ function PoolRow({
               <Skeleton className="h-5 w-52" />
             </div>
           )}
-          {detailQuery.isError && <ErrorState className="py-6" title="Couldn't load this pool's members" onRetry={detailQuery.refetch} />}
-          {detailQuery.data?.members?.length === 0 && <p className="text-xs text-[var(--text-muted)]">No members yet — add a guest below.</p>}
+          {detailQuery.isError && <ErrorState className="py-6" title={tr("Couldn't load this pool's members")} onRetry={detailQuery.refetch} />}
+          {detailQuery.data?.members?.length === 0 && <p className="text-xs text-[var(--text-muted)]">{tr("No members yet — add a guest below.")}</p>}
           {(detailQuery.data?.members?.length ?? 0) > 8 && (
-            <ListSearch value={memberFilter} onChange={setMemberFilter} placeholder="Search members..." className="mb-1.5" />
+            <ListSearch value={memberFilter} onChange={setMemberFilter} placeholder={tr("Search members...")} className="mb-1.5" />
           )}
           {(detailQuery.data?.members?.length ?? 0) > 0 && members.length === 0 && (
-            <p className="text-xs text-[var(--text-muted)]">No members match "{memberFilter}".</p>
+            <p className="text-xs text-[var(--text-muted)]">{tr("No members match \"")}{memberFilter}".</p>
           )}
           {/* Past a screenful, this scrolls internally instead of growing the
               whole page — search narrows the list, but clearing it (or a
@@ -278,13 +278,13 @@ function PoolRow({
                 <span>{m.name ?? m.id}</span>
                 {m.vmid && <span className="font-mono text-[var(--text-muted)] tabular">#{m.vmid}</span>}
                 {m.vmid && (
-                  <Hint label="Remove from pool">
+                  <Hint label={tr("Remove from pool")}>
                     <Button needs="manager"
                       size="icon-sm"
                       variant="ghost-danger"
                       aria-label={`Remove ${m.name ?? m.vmid} from pool`}
                       onClick={async () => {
-                        if (await confirm({ title: `Remove ${m.name ?? m.vmid} from pool?`, destructive: false, confirmLabel: "Remove" })) {
+                        if (await confirm({ title: `Remove ${m.name ?? m.vmid} from pool?`, destructive: false, confirmLabel: tr("Remove") })) {
                           removeMember.mutate(m.vmid!)
                         }
                       }}
@@ -305,14 +305,13 @@ function PoolRow({
             <Combobox
               value={vmid}
               onChange={setVmid}
-              placeholder="Pick a guest to add…"
+              placeholder={tr("Pick a guest to add…")}
               searchPlaceholder="Search guests..."
               className="h-7 w-56 text-xs"
               options={guestOptions.map((g) => ({ value: String(g.vmid), label: `${g.name} #${g.vmid}` }))}
             />
             <Button size="sm" variant="secondary" loading={addMember.isPending} disabled={!vmid} onClick={() => addMember.mutate()}>
-              {!addMember.isPending && <Plus className="h-3 w-3" />} Add
-            </Button>
+              {!addMember.isPending && <Plus className="h-3 w-3" />}{tr(" Add")}</Button>
           </div>
           </Allowed>
         </div>

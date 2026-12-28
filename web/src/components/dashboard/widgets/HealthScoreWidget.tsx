@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQuery } from "@tanstack/react-query"
 import { api, type FleetHealthScore, type HealthScoreResult } from "@/lib/api"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
@@ -17,7 +18,7 @@ function ScoreCard({ result }: { result: HealthScoreResult }) {
     <div className="flex h-full flex-col justify-center gap-3">
       <div className="text-center">
         <p className={cn("font-display text-4xl font-semibold tabular", scoreTone(result.score))}>{result.score}</p>
-        <p className="text-xs text-[var(--text-muted)]">{result.connectionName ?? "Fleet health"} · out of 100</p>
+        <p className="text-xs text-[var(--text-muted)]">{result.connectionName ?? "Fleet health"}{tr(" · out of 100")}</p>
       </div>
       <div className="space-y-1.5">
         {result.components.map((c) => {
@@ -74,18 +75,17 @@ export function HealthScoreWidget({ settings }: { settings: WidgetSettings }) {
   const fleet = fleetQuery.data
   if (!fleet) return <Skeleton className="h-24" />
   if (fleet.connections.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No connections configured yet.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No connections configured yet.")}</p>
   }
 
   return (
     <div className="flex h-full flex-col gap-2 overflow-auto">
       <div className="text-center">
         <p className={cn("font-display text-4xl font-semibold tabular", scoreTone(fleet.score))}>{fleet.score}</p>
-        <p className="text-xs text-[var(--text-muted)]">Fleet average · out of 100</p>
+        <p className="text-xs text-[var(--text-muted)]">{tr("Fleet average · out of 100")}</p>
       </div>
       {fleet.worst && fleet.worst.score < 100 && (
-        <p className="text-center text-[10px] text-[var(--text-faint)]">
-          Lowest: <span className="font-medium text-[var(--text)]">{fleet.worst.connectionName}</span> at {fleet.worst.score}
+        <p className="text-center text-[10px] text-[var(--text-faint)]">{tr("Lowest: ")}<span className="font-medium text-[var(--text)]">{fleet.worst.connectionName}</span>{tr(" at ")}{fleet.worst.score}
         </p>
       )}
       <div className="mt-1 space-y-1 border-t border-[var(--border)] pt-2">

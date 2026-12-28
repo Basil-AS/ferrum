@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Plus, Server, Trash2 } from "lucide-react"
 import { toast } from "sonner"
@@ -39,7 +40,7 @@ export function CephDaemonsCard({ connId, connName, nodes }: CephDaemonsCardProp
   const removeMon = useMutation({
     mutationFn: (name: string) => api.delete(`${base}/ceph/mon/${encodeURIComponent(name)}`),
     onSuccess: () => {
-      toast.success("Monitor removed")
+      toast.success(tr("Monitor removed"))
       queryClient.invalidateQueries({ queryKey: ["ceph-mons", connId] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to remove monitor"),
@@ -54,7 +55,7 @@ export function CephDaemonsCard({ connId, connName, nodes }: CephDaemonsCardProp
   })
 
   async function confirmRemoveMon(name: string) {
-    const ok = await confirm({ title: `Remove monitor "${name}"?`, description: "Ceph needs a majority of monitors up to stay quorate — don't remove one below that threshold.", confirmLabel: "Remove monitor" })
+    const ok = await confirm({ title: `Remove monitor "${name}"?`, description: tr("Ceph needs a majority of monitors up to stay quorate — don't remove one below that threshold."), confirmLabel: tr("Remove monitor") })
     if (ok) removeMon.mutate(name)
   }
 
@@ -64,15 +65,15 @@ export function CephDaemonsCard({ connId, connName, nodes }: CephDaemonsCardProp
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Server className="h-4 w-4" /> Ceph Daemons — {connName}
+          <Server className="h-4 w-4" />{tr(" Ceph Daemons — ")}{connName}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <p className="text-xs font-medium text-[var(--text-muted)]">Monitors</p>
+            <p className="text-xs font-medium text-[var(--text-muted)]">{tr("Monitors")}</p>
             <Button needs="manager" connId={connId} size="sm" variant="ghost" disabled={addMon.isPending} onClick={() => addMon.mutate()}>
-              <Plus className="h-3.5 w-3.5" /> Add on {node}
+              <Plus className="h-3.5 w-3.5" />{tr(" Add on ")}{node}
             </Button>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -85,15 +86,15 @@ export function CephDaemonsCard({ connId, connName, nodes }: CephDaemonsCardProp
                 </Button>
               </div>
             ))}
-            {monsQuery.data?.length === 0 && <p className="text-xs text-[var(--text-muted)]">No monitors reported.</p>}
+            {monsQuery.data?.length === 0 && <p className="text-xs text-[var(--text-muted)]">{tr("No monitors reported.")}</p>}
           </div>
         </div>
 
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <p className="text-xs font-medium text-[var(--text-muted)]">Managers</p>
+            <p className="text-xs font-medium text-[var(--text-muted)]">{tr("Managers")}</p>
             <Button needs="manager" connId={connId} size="sm" variant="ghost" disabled={addMgr.isPending} onClick={() => addMgr.mutate()}>
-              <Plus className="h-3.5 w-3.5" /> Add on {node}
+              <Plus className="h-3.5 w-3.5" />{tr(" Add on ")}{node}
             </Button>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -101,16 +102,16 @@ export function CephDaemonsCard({ connId, connName, nodes }: CephDaemonsCardProp
               <div key={`${m.host}-${i}`} className="flex items-center gap-2 rounded-md bg-[var(--bg-muted)] px-3 py-1.5 text-sm">
                 <StatusDot status={m.active ? "ok" : "muted"} />
                 <span className="font-mono text-xs">{m.host ?? "unknown"}</span>
-                {m.active ? <Badge variant="ok">active</Badge> : <Badge>standby</Badge>}
+                {m.active ? <Badge variant="ok">{tr("active")}</Badge> : <Badge>{tr("standby")}</Badge>}
               </div>
             ))}
-            {mgrsQuery.data?.length === 0 && <p className="text-xs text-[var(--text-muted)]">No managers reported.</p>}
+            {mgrsQuery.data?.length === 0 && <p className="text-xs text-[var(--text-muted)]">{tr("No managers reported.")}</p>}
           </div>
         </div>
 
         {(fsQuery.data?.length ?? 0) > 0 && (
           <div>
-            <p className="mb-1.5 text-xs font-medium text-[var(--text-muted)]">CephFS filesystems</p>
+            <p className="mb-1.5 text-xs font-medium text-[var(--text-muted)]">{tr("CephFS filesystems")}</p>
             <div className="flex flex-wrap gap-2">
               {(fsQuery.data ?? []).map((f) => (
                 <Badge key={f.name}>{f.name}</Badge>

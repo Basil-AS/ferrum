@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Suspense, useEffect, type ReactNode, type ReactElement } from "react"
 import { Compass } from "lucide-react"
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom"
@@ -112,14 +113,14 @@ function NotFoundPage() {
   const { pathname } = useLocation()
   return (
     <div className="space-y-4">
-      <PageHeader title="Page not found" icon={Compass} />
+      <PageHeader title={tr("Page not found")} icon={Compass} />
       <EmptyState
         icon={Compass}
         title={`Nothing in Ferrum lives at ${pathname}`}
-        description="The link may be old or mistyped."
+        description={tr("The link may be old or mistyped.")}
         action={
           <Link to="/">
-            <Button>Go to Fleet Overview</Button>
+            <Button>{tr("Go to Fleet Overview")}</Button>
           </Link>
         }
       />
@@ -137,7 +138,7 @@ function useEnforceTOTPEnrollment() {
     () =>
       onErrorCode((code) => {
         if (code === "totp_required" && location.pathname !== "/profile") {
-          toast.error("Your administrator requires two-factor authentication — enable it below to continue.")
+          toast.error(tr("Your administrator requires two-factor authentication — enable it below to continue."))
           navigate("/profile")
         }
       }),

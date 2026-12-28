@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { AlertTriangle, Bot, RotateCcw, User as UserIcon } from "lucide-react"
 import { toast } from "sonner"
 import { formatTimestamp, formatUsage, type ToolActivity, type ToolApproval } from "@/components/ai/chatStream"
@@ -18,7 +19,7 @@ export interface LiveAnswer {
 }
 
 function copyMessage(content: string) {
-  void copyText(content).then((ok) => (ok ? toast.success("Copied to clipboard") : toast.error("Could not copy to clipboard")))
+  void copyText(content).then((ok) => (ok ? toast.success(tr("Copied to clipboard")) : toast.error(tr("Could not copy to clipboard"))))
 }
 
 /** One message with everything that belongs to it: reasoning, tool calls, a
@@ -128,7 +129,7 @@ export function ChatMessage({
               {m.content && <CopyMessageButton content={m.content} onCopy={copyMessage} />}
               {onRegenerate && (
                 <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={onRegenerate}>
-                  <RotateCcw className="h-3 w-3" /> {m.error ? "Retry" : "Regenerate"}
+                  <RotateCcw className="h-3 w-3" /> {m.error ? tr("Retry") : "Regenerate"}
                 </Button>
               )}
             </div>

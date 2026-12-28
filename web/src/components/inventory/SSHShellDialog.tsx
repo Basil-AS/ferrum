@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { KeyRound, Terminal } from "lucide-react"
 import { useState } from "react"
@@ -78,55 +79,51 @@ export function SSHShellDialog({ defaultHost = "", connId }: SSHShellDialogProps
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setPassword(""); setPrivateKey("") } }}>
       <DialogTrigger asChild>
         <Button size="sm" variant="secondary">
-          <Terminal className="h-3.5 w-3.5" /> SSH Shell
-        </Button>
+          <Terminal className="h-3.5 w-3.5" />{tr(" SSH Shell")}</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>SSH Shell</DialogTitle>
-          <DialogDescription>Connect directly over SSH — bypasses Proxmox's own console entirely.</DialogDescription>
+          <DialogTitle>{tr("SSH Shell")}</DialogTitle>
+          <DialogDescription>{tr("Connect directly over SSH — bypasses Proxmox's own console entirely.")}</DialogDescription>
         </DialogHeader>
 
         {savedConn && (
           <div className="space-y-2 rounded-md border border-[var(--border)] bg-[var(--bg-surface)] p-3">
-            <p className="text-sm">
-              Use <span className="font-medium">{savedConn.sshUsername}</span>@{savedConn.host} — saved on this connection
-            </p>
+            <p className="text-sm">{tr("Use ")}<span className="font-medium">{savedConn.sshUsername}</span>@{savedConn.host}{tr(" — saved on this connection")}</p>
             <Button size="sm" loading={connectWithSavedMutation.isPending} onClick={connectWithSaved}>
-              <KeyRound className="h-3.5 w-3.5" /> Connect
-            </Button>
+              <KeyRound className="h-3.5 w-3.5" />{tr(" Connect")}</Button>
           </div>
         )}
 
         <div className="space-y-4">
-          {savedConn && <p className="text-xs text-[var(--text-muted)]">Or connect to a different host manually:</p>}
+          {savedConn && <p className="text-xs text-[var(--text-muted)]">{tr("Or connect to a different host manually:")}</p>}
           <div className="space-y-1.5">
-            <Label>Host</Label>
+            <Label>{tr("Host")}</Label>
             <Input value={host} onChange={(e) => setHost(e.target.value)} placeholder="10.0.0.5" />
           </div>
           <div className="space-y-1.5">
-            <Label>Port</Label>
+            <Label>{tr("Port")}</Label>
             <Input value={port} onChange={(e) => setPort(e.target.value)} placeholder="22" />
           </div>
           <div className="space-y-1.5">
-            <Label>Username</Label>
+            <Label>{tr("Username")}</Label>
             <Input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="root" />
           </div>
           <div className="space-y-1.5">
-            <Label>Authenticate with</Label>
+            <Label>{tr("Authenticate with")}</Label>
             <Select value={authType} onValueChange={(v) => setAuthType(v as "password" | "key")}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="password">Password</SelectItem>
-                <SelectItem value="key">Private key</SelectItem>
+                <SelectItem value="password">{tr("Password")}</SelectItem>
+                <SelectItem value="key">{tr("Private key")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           {authType === "password" ? (
             <div className="space-y-1.5">
-              <Label>Password</Label>
+              <Label>{tr("Password")}</Label>
               <Input
                 type="password"
                 value={password}
@@ -136,7 +133,7 @@ export function SSHShellDialog({ defaultHost = "", connId }: SSHShellDialogProps
             </div>
           ) : (
             <div className="space-y-1.5">
-              <Label>Private key</Label>
+              <Label>{tr("Private key")}</Label>
               <Textarea
                 rows={4}
                 placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
@@ -144,14 +141,13 @@ export function SSHShellDialog({ defaultHost = "", connId }: SSHShellDialogProps
                 value={privateKey}
                 onChange={(e) => setPrivateKey(e.target.value)}
               />
-              <p className="text-xs text-[var(--text-muted)]">Unencrypted (no passphrase) keys only, for now.</p>
+              <p className="text-xs text-[var(--text-muted)]">{tr("Unencrypted (no passphrase) keys only, for now.")}</p>
             </div>
           )}
         </div>
         <DialogFooter>
           <Button size="sm" variant="secondary" disabled={!host || !username || !secret} onClick={connect}>
-            <Terminal className="h-3.5 w-3.5" /> Connect
-          </Button>
+            <Terminal className="h-3.5 w-3.5" />{tr(" Connect")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

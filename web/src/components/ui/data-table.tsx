@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import {
   type ColumnDef,
   flexRender,
@@ -199,16 +200,14 @@ export function DataTable<T>({
           {toolbar}
           {exportName && (
             <Button size="sm" variant="outline" className="ml-auto" disabled={loading || filteredCount === 0} onClick={exportCsv}>
-              <Download className="h-3.5 w-3.5" /> Export CSV
-            </Button>
+              <Download className="h-3.5 w-3.5" />{tr(" Export CSV")}</Button>
           )}
           {selection && selection.selected.size > 0 && (
             <div className="flex flex-1 flex-wrap items-center gap-2 rounded-md border border-[color-mix(in_oklab,var(--color-brand-500)_35%,var(--border))] bg-[color-mix(in_oklab,var(--color-brand-500)_8%,var(--bg-surface))] px-3 py-1.5">
-              <span className="text-xs font-semibold text-brand-600 dark:text-brand-400">{selection.selected.size} selected</span>
+              <span className="text-xs font-semibold text-brand-600 dark:text-brand-400">{selection.selected.size}{tr(" selected")}</span>
               {selection.bulkActions?.(Array.from(selection.selected))}
               <Button size="sm" variant="ghost" className="ml-auto text-xs" onClick={() => selection.onSelectedChange(new Set())}>
-                <X className="h-3.5 w-3.5" /> Clear
-              </Button>
+                <X className="h-3.5 w-3.5" />{tr(" Clear")}</Button>
             </div>
           )}
         </div>
@@ -221,7 +220,7 @@ export function DataTable<T>({
               <tr key={hg.id} className="border-b border-[var(--border)] bg-[var(--bg-muted)]/50 backdrop-blur-xs">
                 {selection && (
                   <th className="dt-cell w-8 px-3.5 py-2.5">
-                    <Checkbox checked={allFilteredSelected} onCheckedChange={toggleAll} aria-label="Select all rows" />
+                    <Checkbox checked={allFilteredSelected} onCheckedChange={toggleAll} aria-label={tr("Select all rows")} />
                   </th>
                 )}
                 {hg.headers.map((header) => {
@@ -243,7 +242,7 @@ export function DataTable<T>({
                       )}
                     >
                       {header.isPlaceholder ? null : header.column.columnDef.header === "" ? (
-                        <span className="sr-only">Actions</span>
+                        <span className="sr-only">{tr("Actions")}</span>
                       ) : sortable ? (
                         <button
                           // `uppercase` repeated here: the browser/preflight reset
@@ -300,7 +299,7 @@ export function DataTable<T>({
                   >
                     {selection && id && (
                       <td className="dt-cell px-3.5 py-2.5">
-                        <Checkbox checked={checked} onCheckedChange={() => toggleRow(id)} aria-label="Select row" />
+                        <Checkbox checked={checked} onCheckedChange={() => toggleRow(id)} aria-label={tr("Select row")} />
                       </td>
                     )}
                     {row.getVisibleCells().map((cell) => (
@@ -334,14 +333,13 @@ export function DataTable<T>({
           fits everything on one page. */}
       {!loading && filteredCount > Math.min(pageSize, pageSizeOptions[0]) && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-muted)]">
-          <span className="tabular">
-            Page {pageIndex + 1} of {Math.max(1, pageCount)} ·{" "}
+          <span className="tabular">{tr("Page ")}{pageIndex + 1}{tr(" of ")}{Math.max(1, pageCount)} ·{" "}
             {filteredCount === data.length ? `${data.length} rows` : `${filteredCount} of ${data.length} rows`}
           </span>
           <div className="flex items-center gap-2">
-            <span className="hidden sm:inline">Rows per page</span>
+            <span className="hidden sm:inline">{tr("Rows per page")}</span>
             <Select value={String(currentPageSize)} onValueChange={(v) => table.setPageSize(Number(v))}>
-              <SelectTrigger className="h-8 w-[4.5rem] px-2 text-xs" aria-label="Rows per page">
+              <SelectTrigger className="h-8 w-[4.5rem] px-2 text-xs" aria-label={tr("Rows per page")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -354,7 +352,7 @@ export function DataTable<T>({
               <Button
                 size="icon-sm"
                 variant="ghost"
-                aria-label="Previous page"
+                aria-label={tr("Previous page")}
                 className={cn(!table.getCanPreviousPage() && "opacity-40")}
                 disabled={!table.getCanPreviousPage()}
                 onClick={() => table.previousPage()}
@@ -364,7 +362,7 @@ export function DataTable<T>({
               <Button
                 size="icon-sm"
                 variant="ghost"
-                aria-label="Next page"
+                aria-label={tr("Next page")}
                 className={cn(!table.getCanNextPage() && "opacity-40")}
                 disabled={!table.getCanNextPage()}
                 onClick={() => table.nextPage()}

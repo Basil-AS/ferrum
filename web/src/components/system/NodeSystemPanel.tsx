@@ -1,3 +1,4 @@
+import { formatLocale, t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Play, RotateCw, ShieldCheck, Square, Trash2, Upload } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
@@ -53,7 +54,7 @@ export function NodeSystemPanel({ connId, node }: NodeSystemPanelProps) {
   const saveDns = useMutation({
     mutationFn: () => api.put(`${base}/dns`, dnsForm),
     onSuccess: () => {
-      toast.success("DNS config updated")
+      toast.success(tr("DNS config updated"))
       queryClient.invalidateQueries({ queryKey: ["node-dns", connId, node] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to update DNS"),
@@ -72,7 +73,7 @@ export function NodeSystemPanel({ connId, node }: NodeSystemPanelProps) {
   const saveTimezone = useMutation({
     mutationFn: () => api.put(`${base}/time`, { timezone }),
     onSuccess: () => {
-      toast.success("Timezone updated")
+      toast.success(tr("Timezone updated"))
       queryClient.invalidateQueries({ queryKey: ["node-time", connId, node] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to update timezone"),
@@ -96,7 +97,7 @@ export function NodeSystemPanel({ connId, node }: NodeSystemPanelProps) {
   const saveHosts = useMutation({
     mutationFn: () => api.put(`${base}/hosts`, { data: hostsData, digest: hostsDigest }),
     onSuccess: () => {
-      toast.success("/etc/hosts updated")
+      toast.success(tr("/etc/hosts updated"))
       hostsSyncedFor.current = null // re-sync text + digest from the refetch below
       queryClient.invalidateQueries({ queryKey: ["node-hosts", connId, node] })
     },
@@ -126,7 +127,7 @@ export function NodeSystemPanel({ connId, node }: NodeSystemPanelProps) {
         description: critical
           ? `${action === "restart" ? "Restarting" : "Stopping"} ${service} may disconnect this app from the node and disrupt cluster membership.`
           : `This will ${action} the ${service} service on ${node}.`,
-        confirmLabel: action === "restart" ? "Restart" : "Stop",
+        confirmLabel: action === "restart" ? tr("Restart") : tr("Stop"),
         destructive: true,
       })
       if (!ok) return
@@ -141,7 +142,7 @@ export function NodeSystemPanel({ connId, node }: NodeSystemPanelProps) {
   const uploadCert = useMutation({
     mutationFn: () => api.post(`${base}/certificates`, { certificate: certPem, key: keyPem || undefined, force: true }),
     onSuccess: () => {
-      toast.success("Certificate uploaded")
+      toast.success(tr("Certificate uploaded"))
       setCertPem("")
       setKeyPem("")
       queryClient.invalidateQueries({ queryKey: ["node-certificates", connId, node] })
@@ -151,20 +152,20 @@ export function NodeSystemPanel({ connId, node }: NodeSystemPanelProps) {
   const deleteCert = useMutation({
     mutationFn: () => api.delete(`${base}/certificates`),
     onSuccess: () => {
-      toast.success("Custom certificate removed")
+      toast.success(tr("Custom certificate removed"))
       queryClient.invalidateQueries({ queryKey: ["node-certificates", connId, node] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to remove certificate"),
   })
   const orderAcme = useMutation({
     mutationFn: () => api.post(`${base}/certificates/acme`),
-    onSuccess: () => toast.success("ACME certificate order started — this node's pveproxy restarts once it completes"),
+    onSuccess: () => toast.success(tr("ACME certificate order started — this node's pveproxy restarts once it completes")),
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "ACME order failed — configure an ACME account/domain on this node first"),
   })
   const revokeAcme = useMutation({
     mutationFn: () => api.delete(`${base}/certificates/acme`),
     onSuccess: () => {
-      toast.success("ACME certificate revoked")
+      toast.success(tr("ACME certificate revoked"))
       queryClient.invalidateQueries({ queryKey: ["node-certificates", connId, node] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "ACME revoke failed"),
@@ -172,18 +173,18 @@ export function NodeSystemPanel({ connId, node }: NodeSystemPanelProps) {
 
   async function revokeAcmeCert() {
     const ok = await confirm({
-      title: "Revoke ACME certificate?",
-      description: "Tells the CA to revoke it and reverts this node's pveproxy to its self-signed certificate.",
-      confirmLabel: "Revoke",
+      title: tr("Revoke ACME certificate?"),
+      description: tr("Tells the CA to revoke it and reverts this node's pveproxy to its self-signed certificate."),
+      confirmLabel: tr("Revoke"),
     })
     if (ok) revokeAcme.mutate()
   }
 
   async function removeCert() {
     const ok = await confirm({
-      title: "Remove custom certificate?",
-      description: "pveproxy reverts to its self-signed certificate for this node.",
-      confirmLabel: "Remove",
+      title: tr("Remove custom certificate?"),
+      description: tr("pveproxy reverts to its self-signed certificate for this node."),
+      confirmLabel: tr("Remove"),
     })
     if (ok) deleteCert.mutate()
   }
@@ -198,7 +199,7 @@ export function NodeSystemPanel({ connId, node }: NodeSystemPanelProps) {
           ) : (
             <>
               <div className="space-y-1.5">
-                <Label>Search domain</Label>
+                <Label>{tr("Search domain")}</Label>
                 <Input readOnly={!canManage} value={dnsForm.search ?? ""} onChange={(e) => setDnsForm((f) => ({ ...f, search: e.target.value }))} />
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -209,31 +210,26 @@ export function NodeSystemPanel({ connId, node }: NodeSystemPanelProps) {
                   </div>
                 ))}
               </div>
-              <Button needs="manager" connId={connId} size="sm" loading={saveDns.isPending} onClick={() => saveDns.mutate()}>
-                Save DNS
-              </Button>
+              <Button needs="manager" connId={connId} size="sm" loading={saveDns.isPending} onClick={() => saveDns.mutate()}>{tr("Save DNS")}</Button>
             </>
           )}
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-sm">Time</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-sm">{tr("Time")}</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           {timeQuery.isLoading ? (
             <Skeleton className="h-16" />
           ) : (
             <>
-              <p className="text-xs text-[var(--text-muted)]">
-                Node clock: {timeQuery.data ? new Date(timeQuery.data.localtime * 1000).toLocaleString() : "-"}
+              <p className="text-xs text-[var(--text-muted)]">{tr("Node clock: ")}{timeQuery.data ? new Date(timeQuery.data.localtime * 1000).toLocaleString(formatLocale()) : "-"}
               </p>
               <div className="space-y-1.5">
-                <Label>Timezone (e.g. UTC, America/New_York)</Label>
+                <Label>{tr("Timezone (e.g. UTC, America/New_York)")}</Label>
                 <div className="flex gap-2">
                   <Input readOnly={!canManage} value={timezone} onChange={(e) => setTimezone(e.target.value)} />
-                  <Button needs="manager" connId={connId} size="sm" disabled={!timezone || saveTimezone.isPending} onClick={() => saveTimezone.mutate()}>
-                    Save
-                  </Button>
+                  <Button needs="manager" connId={connId} size="sm" disabled={!timezone || saveTimezone.isPending} onClick={() => saveTimezone.mutate()}>{tr("Save")}</Button>
                 </div>
               </div>
             </>
@@ -249,16 +245,14 @@ export function NodeSystemPanel({ connId, node }: NodeSystemPanelProps) {
           ) : (
             <>
               <Textarea readOnly={!canManage} aria-label="/etc/hosts" className="text-xs" rows={6} value={hostsData} onChange={(e) => setHostsData(e.target.value)} />
-              <Button needs="manager" connId={connId} size="sm" loading={saveHosts.isPending} onClick={() => saveHosts.mutate()}>
-                Save hosts file
-              </Button>
+              <Button needs="manager" connId={connId} size="sm" loading={saveHosts.isPending} onClick={() => saveHosts.mutate()}>{tr("Save hosts file")}</Button>
             </>
           )}
         </CardContent>
       </Card>
 
       <Card className="lg:col-span-2">
-        <CardHeader><CardTitle className="text-sm">Services</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-sm">{tr("Services")}</CardTitle></CardHeader>
         <CardContent className="space-y-1.5">
           {servicesQuery.isLoading ? (
             <Skeleton className="h-32" />
@@ -271,35 +265,30 @@ export function NodeSystemPanel({ connId, node }: NodeSystemPanelProps) {
                   <div className="min-w-0">
                     <p className="flex items-center gap-1.5 truncate font-medium">
                       {svc.name || svc.service}
-                      {CRITICAL_SERVICES.has(svc.service) && <Badge variant="warn">critical</Badge>}
+                      {CRITICAL_SERVICES.has(svc.service) && <Badge variant="warn">{tr("critical")}</Badge>}
                     </p>
                     <p className="truncate text-xs text-[var(--text-muted)]">{svc.desc || svc.service}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge variant={running ? "ok" : "default"}>{svc.state}</Badge>
                     <Button needs="manager" connId={connId} size="sm" variant="secondary" disabled={running || busy} onClick={() => runServiceAction(svc.service, "start")}>
-                      <Play className="h-3.5 w-3.5" /> Start
-                    </Button>
+                      <Play className="h-3.5 w-3.5" />{tr(" Start")}</Button>
                     <Button needs="manager" connId={connId} size="sm" variant="secondary" disabled={busy} onClick={() => runServiceAction(svc.service, "restart")}>
-                      <RotateCw className="h-3.5 w-3.5" /> Restart
-                    </Button>
-                    <Button needs="manager" connId={connId} size="sm" variant="secondary" disabled={busy} onClick={() => runServiceAction(svc.service, "reload")}>
-                      Reload
-                    </Button>
+                      <RotateCw className="h-3.5 w-3.5" />{tr(" Restart")}</Button>
+                    <Button needs="manager" connId={connId} size="sm" variant="secondary" disabled={busy} onClick={() => runServiceAction(svc.service, "reload")}>{tr("Reload")}</Button>
                     <Button needs="manager" connId={connId} size="sm" variant="destructive" disabled={!running || busy} onClick={() => runServiceAction(svc.service, "stop")}>
-                      <Square className="h-3.5 w-3.5" /> Stop
-                    </Button>
+                      <Square className="h-3.5 w-3.5" />{tr(" Stop")}</Button>
                   </div>
                 </div>
               )
             })
           )}
-          {servicesQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">No services reported.</p>}
+          {servicesQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No services reported.")}</p>}
         </CardContent>
       </Card>
 
       <Card className="lg:col-span-2">
-        <CardHeader><CardTitle className="text-sm">Certificates</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-sm">{tr("Certificates")}</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           {certsQuery.isLoading ? (
             <Skeleton className="h-20" />
@@ -316,31 +305,25 @@ export function NodeSystemPanel({ connId, node }: NodeSystemPanelProps) {
                     // the panel re-renders on every certificates refetch, so a
                     // mounted badge never needs to re-evaluate on a timer.
                     // eslint-disable-next-line react/purity
-                    <Badge variant={c.notafter * 1000 < Date.now() ? "error" : "default"}>
-                      Expires {new Date(c.notafter * 1000).toLocaleDateString()}
+                    <Badge variant={c.notafter * 1000 < Date.now() ? "error" : "default"}>{tr("Expires ")}{new Date(c.notafter * 1000).toLocaleDateString(formatLocale())}
                     </Badge>
                   )}
                 </div>
               ))}
-              {certsQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">No certificates reported.</p>}
+              {certsQuery.data?.length === 0 && <p className="text-sm text-[var(--text-muted)]">{tr("No certificates reported.")}</p>}
             </div>
           )}
 
           <Allowed needs="manager" connId={connId}>
           <div className="flex flex-wrap gap-2 border-t border-[var(--border)] pt-3">
-            <Button size="sm" variant="secondary" disabled={orderAcme.isPending} onClick={() => orderAcme.mutate()}>
-              Order ACME certificate
-            </Button>
-            <Button size="sm" variant="destructive" disabled={revokeAcme.isPending} onClick={() => revokeAcmeCert()}>
-              Revoke ACME certificate
-            </Button>
+            <Button size="sm" variant="secondary" disabled={orderAcme.isPending} onClick={() => orderAcme.mutate()}>{tr("Order ACME certificate")}</Button>
+            <Button size="sm" variant="destructive" disabled={revokeAcme.isPending} onClick={() => revokeAcmeCert()}>{tr("Revoke ACME certificate")}</Button>
             <Button size="sm" variant="destructive" disabled={deleteCert.isPending} onClick={() => removeCert()}>
-              <Trash2 className="h-3.5 w-3.5" /> Remove custom certificate
-            </Button>
+              <Trash2 className="h-3.5 w-3.5" />{tr(" Remove custom certificate")}</Button>
           </div>
 
           <div className="space-y-1.5 border-t border-[var(--border)] pt-3">
-            <Label>Upload custom certificate (PEM)</Label>
+            <Label>{tr("Upload custom certificate (PEM)")}</Label>
             <Textarea
               className="text-xs"
               rows={4}
@@ -351,13 +334,12 @@ export function NodeSystemPanel({ connId, node }: NodeSystemPanelProps) {
             <Textarea
               className="text-xs"
               rows={4}
-              placeholder="-----BEGIN PRIVATE KEY----- (leave blank to keep the existing key)"
+              placeholder={tr("-----BEGIN PRIVATE KEY----- (leave blank to keep the existing key)")}
               value={keyPem}
               onChange={(e) => setKeyPem(e.target.value)}
             />
             <Button size="sm" disabled={!certPem} loading={uploadCert.isPending} onClick={() => uploadCert.mutate()}>
-              {!uploadCert.isPending && <Upload className="h-3.5 w-3.5" />} Upload
-            </Button>
+              {!uploadCert.isPending && <Upload className="h-3.5 w-3.5" />}{tr(" Upload")}</Button>
           </div>
           </Allowed>
         </CardContent>

@@ -1,3 +1,4 @@
+import { formatLocale } from "@/lib/i18n"
 import { cn, formatRelativeTime } from "@/lib/utils"
 
 /**
@@ -23,7 +24,7 @@ export function Timestamp({
   if (!iso) return <span className={className}>—</span>
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return <span className={className}>{iso}</span>
-  const full = d.toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+  const full = d.toLocaleString(formatLocale(), { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
   return (
     <span className={cn("tabular whitespace-nowrap", className)} data-tip={mode === "absolute" ? formatRelativeTime(iso) : full}>
       {mode === "absolute" ? full : formatRelativeTime(iso)}

@@ -1,3 +1,4 @@
+import { formatLocale, t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { KeyRound, Trash2 } from "lucide-react"
@@ -37,7 +38,7 @@ export function AllApiKeysCard() {
   const revoke = useMutation({
     mutationFn: (id: string) => api.delete(`/admin/apikeys/${id}`),
     onSuccess: () => {
-      toast.success("API key revoked")
+      toast.success(tr("API key revoked"))
       void queryClient.invalidateQueries({ queryKey: ["admin", "apikeys"] })
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : "Failed to revoke the key"),
@@ -47,17 +48,17 @@ export function AllApiKeysCard() {
     const ok = await confirm({
       title: `Revoke "${key.name}"?`,
       description: `This key belongs to ${key.username}. Whatever uses it stops working immediately. This cannot be undone.`,
-      confirmLabel: "Revoke key",
+      confirmLabel: tr("Revoke key"),
     })
     if (ok) revoke.mutate(key.id)
   }
 
   const columns = useMemo<ColumnDef<OwnedAPIKey>[]>(
     () => [
-      { accessorKey: "username", header: "User" },
+      { accessorKey: "username", header: tr("User") },
       {
         accessorKey: "name",
-        header: "Key",
+        header: tr("Key"),
         cell: (c) => (
           <div>
             <p className="font-medium">{c.row.original.name}</p>
@@ -67,26 +68,26 @@ export function AllApiKeysCard() {
       },
       {
         accessorKey: "scope",
-        header: "For",
+        header: tr("For"),
         cell: (c) => <Badge variant={c.getValue<string>() === "mcp" ? "brand" : "outline"}>{c.getValue<string>() === "mcp" ? "MCP" : "API"}</Badge>,
       },
       {
         accessorKey: "lastUsedAt",
-        header: "Last used",
+        header: tr("Last used"),
         meta: { hideBelowMd: true },
         cell: (c) => <span className="text-xs text-[var(--text-muted)]">{c.getValue<string | undefined>() ? formatRelativeTime(c.getValue<string>()) : "never"}</span>,
       },
       {
         accessorKey: "expiresAt",
-        header: "Expires",
+        header: tr("Expires"),
         meta: { hideBelowMd: true },
-        cell: (c) => <span className="text-xs text-[var(--text-muted)]">{c.getValue<string | undefined>() ? new Date(c.getValue<string>()).toLocaleDateString() : "never"}</span>,
+        cell: (c) => <span className="text-xs text-[var(--text-muted)]">{c.getValue<string | undefined>() ? new Date(c.getValue<string>()).toLocaleDateString(formatLocale()) : "never"}</span>,
       },
       {
         id: "actions",
         header: "",
         cell: (c) => (
-          <Hint label="Revoke key">
+          <Hint label={tr("Revoke key")}>
             <Button size="icon" variant="ghost-danger" aria-label={`Revoke ${c.row.original.name} (${c.row.original.username})`} onClick={() => void ask(c.row.original)}>
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -102,13 +103,12 @@ export function AllApiKeysCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <KeyRound className="h-4 w-4" /> API keys
-        </CardTitle>
-        <CardDescription>Every active key on this instance. A key can do whatever its owner can.</CardDescription>
+          <KeyRound className="h-4 w-4" />{tr(" API keys")}</CardTitle>
+        <CardDescription>{tr("Every active key on this instance. A key can do whatever its owner can.")}</CardDescription>
       </CardHeader>
       <CardContent>
         {query.isError ? (
-          <ErrorState title="Couldn't load API keys" onRetry={query.refetch} />
+          <ErrorState title={tr("Couldn't load API keys")} onRetry={query.refetch} />
         ) : (
           <DataTable
             storageKey="users-apikeys"
@@ -116,7 +116,7 @@ export function AllApiKeysCard() {
             data={query.data ?? []}
             loading={query.isLoading}
             searchPlaceholder="Search keys..."
-            emptyMessage="Nobody has created an API key."
+            emptyMessage={tr("Nobody has created an API key.")}
             pageSize={5}
           />
         )}

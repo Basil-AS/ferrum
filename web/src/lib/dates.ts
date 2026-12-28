@@ -1,3 +1,4 @@
+import { formatLocale } from "@/lib/i18n"
 /** Calendar-day helpers for the date-range picker. Everything here works in
  * the viewer's local time zone: "12 March" means their 12 March. */
 
@@ -38,7 +39,7 @@ export function monthGrid(month: Date, weekStartsOn: number): Date[] {
 /** First day of the week for the viewer's locale (0 = Sunday … 6 = Saturday). */
 export function localeWeekStart(locale?: string): number {
   try {
-    const loc = new Intl.Locale(locale ?? navigator.language) as Intl.Locale & {
+    const loc = new Intl.Locale(locale ?? formatLocale()) as Intl.Locale & {
       getWeekInfo?: () => { firstDay: number }
       weekInfo?: { firstDay: number }
     }
@@ -59,8 +60,8 @@ export function rangeToInstants(range: DateRange): { from?: string; to?: string 
   }
 }
 
-const dayMonth = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" })
-const dayMonthYear = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" })
+const dayMonth = new Intl.DateTimeFormat(formatLocale(), { day: "numeric", month: "short" })
+const dayMonthYear = new Intl.DateTimeFormat(formatLocale(), { day: "numeric", month: "short", year: "numeric" })
 
 /** "12 Mar 2026", "3 – 12 Mar 2026", "28 Dec 2025 – 4 Jan 2026". */
 export function formatRange(range: DateRange): string {

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation } from "@tanstack/react-query"
 import { ShieldQuestion } from "lucide-react"
 import { actionLabel, type ToolApproval } from "@/components/ai/chatStream"
@@ -28,8 +29,7 @@ export function ToolApprovalCard({ approval, onAnswered }: { approval: ToolAppro
   return (
     <div role="alert" className="my-1.5 max-w-xl rounded-xl border border-[var(--status-warn)] bg-[color-mix(in_oklab,var(--status-warn)_8%,var(--bg-surface))] p-3.5 text-sm">
       <p className="flex items-center gap-2 font-medium">
-        <ShieldQuestion className="h-4 w-4 shrink-0 text-[var(--status-warn)]" aria-hidden />
-        Allow this change? {actionLabel(approval.name)}
+        <ShieldQuestion className="h-4 w-4 shrink-0 text-[var(--status-warn)]" aria-hidden />{tr("Allow this change? ")}{actionLabel(approval.name)}
       </p>
       {args.length > 0 && (
         <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
@@ -42,13 +42,9 @@ export function ToolApprovalCard({ approval, onAnswered }: { approval: ToolAppro
         </dl>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Button size="sm" disabled={answer.isPending} onClick={() => answer.mutate(true)}>
-          Allow
-        </Button>
-        <Button size="sm" variant="secondary" disabled={answer.isPending} onClick={() => answer.mutate(false)}>
-          Don't allow
-        </Button>
-        <span className="text-xs text-[var(--text-muted)]">Nothing runs without your answer. The question closes after {Math.round(approval.expiresInSeconds / 60)} minutes.</span>
+        <Button size="sm" disabled={answer.isPending} onClick={() => answer.mutate(true)}>{tr("Allow")}</Button>
+        <Button size="sm" variant="secondary" disabled={answer.isPending} onClick={() => answer.mutate(false)}>{tr("Don't allow")}</Button>
+        <span className="text-xs text-[var(--text-muted)]">{tr("Nothing runs without your answer. The question closes after ")}{Math.round(approval.expiresInSeconds / 60)}{tr(" minutes.")}</span>
       </div>
       {answer.error && (
         <div className="mt-2">

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useCallback, useRef, useState } from "react"
 import { toast } from "sonner"
 import type { AIChatMessage } from "@/lib/api"
@@ -110,7 +111,7 @@ function save(key: string, conversations: Conversation[]) {
     // user without spamming a toast on every message while it stays over quota.
     if (!warnedAboutSaveFailure) {
       warnedAboutSaveFailure = true
-      toast.error("Chat history is too large to save — older messages may not persist after you reload.")
+      toast.error(tr("Chat history is too large to save — older messages may not persist after you reload."))
     }
   }
 }

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { ChevronDown, ChevronUp } from "lucide-react"
 import { type InputHTMLAttributes, forwardRef, useRef } from "react"
 import { cn } from "@/lib/utils"
@@ -83,13 +84,13 @@ const NumberField = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputEl
         >
           {/* tabIndex -1: the field itself already steps with ↑/↓, so these
               would only add two dead tab stops per number on every form. */}
-          <button type="button" tabIndex={-1} aria-label="Increase" disabled={locked} onClick={() => step(1)} className={stepButtonClass}>
+          <button type="button" tabIndex={-1} aria-label={tr("Increase")} disabled={locked} onClick={() => step(1)} className={stepButtonClass}>
             <ChevronUp className="h-3 w-3" aria-hidden />
           </button>
           <button
             type="button"
             tabIndex={-1}
-            aria-label="Decrease"
+            aria-label={tr("Decrease")}
             disabled={locked}
             onClick={() => step(-1)}
             className={cn(stepButtonClass, "border-t border-[var(--border)]")}

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { Check, ChevronDown, Eraser, LayoutDashboard, Pencil, Plus, Save, SlidersHorizontal, Trash2 } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
@@ -66,16 +67,16 @@ function NameDashboardForm({
     <DialogContent className="max-w-sm">
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>Only you see this — it's just a label for the switcher.</DialogDescription>
+        <DialogDescription>{tr("Only you see this — it's just a label for the switcher.")}</DialogDescription>
       </DialogHeader>
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="dashboard-name">Name</Label>
+          <Label htmlFor="dashboard-name">{tr("Name")}</Label>
           <Input id="dashboard-name" autoFocus maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <DialogFooter className="gap-2">
-          <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
-          <Button type="submit" disabled={!name.trim()}>Save</Button>
+          <Button type="button" variant="outline" onClick={onCancel}>{tr("Cancel")}</Button>
+          <Button type="submit" disabled={!name.trim()}>{tr("Save")}</Button>
         </DialogFooter>
       </form>
     </DialogContent>
@@ -253,8 +254,8 @@ export function DashboardPage() {
     const current = dashboards.find((d) => d.id === activeId)
     const ok = await confirm({
       title: `Delete "${current?.name}"?`,
-      description: "Every widget on this dashboard is removed. This cannot be undone.",
-      confirmLabel: "Delete",
+      description: tr("Every widget on this dashboard is removed. This cannot be undone."),
+      confirmLabel: tr("Delete"),
     })
     if (!ok) return
     try {
@@ -264,7 +265,7 @@ export function DashboardPage() {
       const next = remaining[0]?.id ?? null
       setActiveId(next)
       if (next) api.put("/auth/me/preferences", { activeDashboardId: next }).catch((err) => console.warn("failed to save active dashboard preference", err))
-      toast.success("Dashboard deleted")
+      toast.success(tr("Dashboard deleted"))
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "Failed to delete dashboard")
     }
@@ -342,9 +343,9 @@ export function DashboardPage() {
 
   async function clearWidgets() {
     const ok = await confirm({
-      title: "Clear all widgets?",
-      description: "Every widget on this dashboard is removed — you keep the dashboard itself and can add widgets back at any time. This cannot be undone.",
-      confirmLabel: "Clear",
+      title: tr("Clear all widgets?"),
+      description: tr("Every widget on this dashboard is removed — you keep the dashboard itself and can add widgets back at any time. This cannot be undone."),
+      confirmLabel: tr("Clear"),
     })
     if (!ok) return
     setWidgets([])
@@ -382,13 +383,13 @@ export function DashboardPage() {
           <DropdownMenu>
             <DropdownMenuTrigger
               className="inline-flex items-center gap-1.5 rounded-md px-1 -mx-1 transition-colors hover:bg-[var(--bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-              aria-label="Switch dashboard"
+              aria-label={tr("Switch dashboard")}
             >
               {activeName}
               <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-56">
-              <DropdownMenuLabel>Your dashboards</DropdownMenuLabel>
+              <DropdownMenuLabel>{tr("Your dashboards")}</DropdownMenuLabel>
               {dashboards?.map((d) => (
                 <DropdownMenuItem key={d.id} onSelect={() => switchDashboard(d.id)}>
                   <Check className={cn("h-3.5 w-3.5 shrink-0", d.id !== activeId && "invisible")} aria-hidden />
@@ -397,22 +398,19 @@ export function DashboardPage() {
               ))}
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => setNameDialog("create")}>
-                <Plus className="h-3.5 w-3.5" /> New dashboard
-              </DropdownMenuItem>
+                <Plus className="h-3.5 w-3.5" />{tr(" New dashboard")}</DropdownMenuItem>
               {activeId && (
                 <DropdownMenuItem onSelect={() => setNameDialog("rename")}>
-                  <Pencil className="h-3.5 w-3.5" /> Rename this dashboard
-                </DropdownMenuItem>
+                  <Pencil className="h-3.5 w-3.5" />{tr(" Rename this dashboard")}</DropdownMenuItem>
               )}
               {activeId && (dashboards?.length ?? 0) > 1 && (
                 <DropdownMenuItem onSelect={() => void deleteDashboard()} className="text-[var(--status-error)] data-[highlighted]:bg-[color-mix(in_oklab,var(--status-error)_10%,transparent)]">
-                  <Trash2 className="h-3.5 w-3.5" /> Delete this dashboard
-                </DropdownMenuItem>
+                  <Trash2 className="h-3.5 w-3.5" />{tr(" Delete this dashboard")}</DropdownMenuItem>
               )}
             </DropdownMenuContent>
           </DropdownMenu>
         }
-        description="Your own widget grid across every Proxmox connection — keep several named dashboards and switch between them, each widget scoped to one cluster or the whole fleet."
+        description={tr("Your own widget grid across every Proxmox connection — keep several named dashboards and switch between them, each widget scoped to one cluster or the whole fleet.")}
         icon={LayoutDashboard}
         actions={
           <>
@@ -420,8 +418,7 @@ export function DashboardPage() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="secondary" size="sm">
-                    <Plus className="h-3.5 w-3.5" /> Add widget
-                  </Button>
+                    <Plus className="h-3.5 w-3.5" />{tr(" Add widget")}</Button>
                 </DropdownMenuTrigger>
                 {/* Menu scrolls instead of overflowing the viewport when the
                     widget list is taller than the screen. */}
@@ -432,9 +429,7 @@ export function DashboardPage() {
                       label out to the container's true edges with negative
                       margins and re-add the padding itself, plus a border to
                       seal the boundary against the list scrolling under it. */}
-                  <DropdownMenuLabel className="sticky -top-1 z-10 -mx-1 -mt-1 border-b border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 pt-2.5">
-                    Available widgets
-                  </DropdownMenuLabel>
+                  <DropdownMenuLabel className="sticky -top-1 z-10 -mx-1 -mt-1 border-b border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 pt-2.5">{tr("Available widgets")}</DropdownMenuLabel>
                   {addableTypes.map((a) =>
                     a.fleetFree ? (
                       <DropdownMenuItem key={a.type} onSelect={() => addWidget(a.type)}>
@@ -458,12 +453,11 @@ export function DashboardPage() {
             )}
             {editing && widgets && widgets.length > 0 && (
               <Button variant="ghost" size="sm" onClick={() => void clearWidgets()}>
-                <Eraser className="h-3.5 w-3.5" /> Clear
-              </Button>
+                <Eraser className="h-3.5 w-3.5" />{tr(" Clear")}</Button>
             )}
             <Button variant={editing ? "default" : "secondary"} size="sm" onClick={() => (editing ? stopEditing() : setEditing(true))}>
               {editing ? <Save className="h-3.5 w-3.5" /> : <SlidersHorizontal className="h-3.5 w-3.5" />}
-              {editing ? "Done" : "Customize"}
+              {editing ? tr("Done") : "Customize"}
             </Button>
           </>
         }
@@ -473,20 +467,20 @@ export function DashboardPage() {
         open={nameDialog === "create"}
         onOpenChange={(o) => !o && setNameDialog(null)}
         initial=""
-        title="New dashboard"
+        title={tr("New dashboard")}
         onSave={createDashboard}
       />
       <NameDashboardDialog
         open={nameDialog === "rename"}
         onOpenChange={(o) => !o && setNameDialog(null)}
         initial={activeName}
-        title="Rename dashboard"
+        title={tr("Rename dashboard")}
         onSave={renameDashboard}
       />
 
       {loadError && (
         <ErrorState
-          title="Couldn't load your dashboard"
+          title={tr("Couldn't load your dashboard")}
           message="The layout could not be fetched. Your widgets will be back once the connection recovers."
           onRetry={() => {
             loadDashboardList()
@@ -585,8 +579,8 @@ export function DashboardPage() {
       {widgets && widgets.length === 0 && (
         <EmptyState
           icon={LayoutDashboard}
-          title="No widgets on this dashboard yet"
-          description="Click Customize, then Add widget to build your own fleet overview — every widget can be moved, resized and configured."
+          title={tr("No widgets on this dashboard yet")}
+          description={tr("Click Customize, then Add widget to build your own fleet overview — every widget can be moved, resized and configured.")}
         />
       )}
     </div>

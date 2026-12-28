@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { DonutChart, DonutLegend } from "@/components/charts/DonutChart"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
 import { useScopedInventory } from "@/lib/fleet"
@@ -19,7 +20,7 @@ export function GuestStatusWidget({ settings }: { settings: WidgetSettings }) {
   ]
 
   if (guests.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No guests found.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No guests found.")}</p>
   }
 
   return (

@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { Badge } from "@/components/ui/badge"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
 import { scopedConnection } from "@/lib/fleet"
@@ -28,7 +29,7 @@ export function RunningTasksWidget({ settings }: { settings: WidgetSettings }) {
   if (isError) return <WidgetError />
 
   if (rows.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No recent tasks.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No recent tasks.")}</p>
   }
 
   return (

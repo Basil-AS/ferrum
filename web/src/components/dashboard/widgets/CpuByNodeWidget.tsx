@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useQuery } from "@tanstack/react-query"
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
@@ -34,7 +35,7 @@ export function CpuByNodeWidget({ settings }: { settings: WidgetSettings }) {
     .sort((a, b) => b.pct - a.pct)
 
   if (nodes.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No nodes reporting yet.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No nodes reporting yet.")}</p>
   }
 
   return (
@@ -80,7 +81,7 @@ export function CpuByNodeWidget({ settings }: { settings: WidgetSettings }) {
         </BarChart>
       </ResponsiveContainer>
       <p className={cn("pt-1 text-center text-[10px] text-[var(--text-faint)]")}>
-        {nodes.length} node{nodes.length === 1 ? "" : "s"} · worst first{connId === "all" ? " · all connections" : ""}
+        {nodes.length}{tr(" node")}{nodes.length === 1 ? "" : "s"}{tr(" · worst first")}{connId === "all" ? " · all connections" : ""}
       </p>
     </div>
   )

@@ -1,3 +1,4 @@
+import { formatLocale, t as tr } from "@/lib/i18n"
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { Bot, CheckCircle2, ClipboardList, XCircle } from "lucide-react"
@@ -38,8 +39,8 @@ export function AuditPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Audit Log"
-        description="Every action taken through this Ferrum instance."
+        title={tr("Audit Log")}
+        description={tr("Every action taken through this Ferrum instance.")}
         icon={ClipboardList}
         onRefresh={() => {
           void queryClient.invalidateQueries({ queryKey: ["audit"] })
@@ -49,8 +50,8 @@ export function AuditPage() {
       <AuditStatusNote />
       <Tabs defaultValue="audit">
         <TabsList>
-          <TabsTrigger value="audit">General audit log</TabsTrigger>
-          <TabsTrigger value="ai">AI &amp; MCP activity</TabsTrigger>
+          <TabsTrigger value="audit">{tr("General audit log")}</TabsTrigger>
+          <TabsTrigger value="ai">{tr("AI & MCP activity")}</TabsTrigger>
         </TabsList>
         <TabsContent value="audit"><GeneralAuditLog /></TabsContent>
         <TabsContent value="ai"><AIActivityLog /></TabsContent>
@@ -74,11 +75,8 @@ function AuditStatusNote() {
           message={`${data.writeFailures} ${data.writeFailures === 1 ? "entry" : "entries"} could not be saved since Ferrum started, so this log is incomplete. The server's own log has them, along with the reason.`}
         />
       )}
-      <p className="text-xs text-[var(--text-muted)]">
-        Entries are kept for {data.retentionDays} days.{" "}
-        <Link to="/settings#system" className="underline underline-offset-2 hover:text-[var(--text)]">
-          Change
-        </Link>
+      <p className="text-xs text-[var(--text-muted)]">{tr("Entries are kept for ")}{data.retentionDays}{tr(" days.")}{" "}
+        <Link to="/settings#system" className="underline underline-offset-2 hover:text-[var(--text)]">{tr("Change")}</Link>
       </p>
     </>
   )
@@ -117,28 +115,28 @@ function GeneralAuditLog() {
     () => [
       {
         accessorKey: "createdAt",
-        header: "Time",
+        header: tr("Time"),
         // Forensic surface: absolute first, relative age on hover.
         cell: (c) => <Timestamp iso={c.getValue<string>()} mode="absolute" className="text-xs text-[var(--text-muted)]" />,
       },
-      { accessorKey: "username", header: "User" },
+      { accessorKey: "username", header: tr("User") },
       {
         accessorKey: "action",
-        header: "Action",
+        header: tr("Action"),
         cell: (c) => <span className="font-mono text-xs">{c.getValue<string>()}</span>,
       },
       {
         accessorKey: "category",
-        header: "Category",
+        header: tr("Category"),
         cell: (c) => <Badge variant={categoryVariant[c.getValue<string>()] ?? "default"}>{c.getValue<string>()}</Badge>,
       },
-      { accessorKey: "target", header: "Target", meta: { hideBelowMd: true }, cell: (c) => <span className="text-xs text-[var(--text-muted)]">{c.getValue<string>()}</span> },
+      { accessorKey: "target", header: tr("Target"), meta: { hideBelowMd: true }, cell: (c) => <span className="text-xs text-[var(--text-muted)]">{c.getValue<string>()}</span> },
       { accessorKey: "ip", header: "IP", meta: { hideBelowMd: true }, cell: (c) => <span className="font-mono text-xs text-[var(--text-muted)]">{c.getValue<string>()}</span> },
     ],
     [],
   )
 
-  if (isError) return <ErrorState title="Couldn't load the audit log" onRetry={refetch} />
+  if (isError) return <ErrorState title={tr("Couldn't load the audit log")} onRetry={refetch} />
 
   return (
     // Dimmed while a newly-picked range is loading: the rows still on screen
@@ -161,7 +159,7 @@ function GeneralAuditLog() {
                 selected={category}
                 onChange={setCategory}
                 allLabel="All categories"
-                label="Filter by category"
+                label={tr("Filter by category")}
                 className="w-44"
               />
             </>
@@ -172,8 +170,8 @@ function GeneralAuditLog() {
         {!isLoading && truncated && (
           <p className="mt-3 text-xs text-[var(--text-muted)]">
             {range.from
-              ? `Showing the newest ${limit.toLocaleString()} entries in this range — narrow the dates to see earlier ones.`
-              : `Showing the latest ${limit.toLocaleString()} entries — pick a date range to look further back.`}
+              ? `Showing the newest ${limit.toLocaleString(formatLocale())} entries in this range — narrow the dates to see earlier ones.`
+              : `Showing the latest ${limit.toLocaleString(formatLocale())} entries — pick a date range to look further back.`}
           </p>
         )}
       </CardContent>
@@ -192,19 +190,19 @@ function AIActivityLog() {
     () => [
       {
         accessorKey: "createdAt",
-        header: "Time",
+        header: tr("Time"),
         cell: (c) => <Timestamp iso={c.getValue<string>()} mode="absolute" className="text-xs text-[var(--text-muted)]" />,
       },
-      { accessorKey: "username", header: "User" },
+      { accessorKey: "username", header: tr("User") },
       {
         accessorKey: "source",
-        header: "Source",
+        header: tr("Source"),
         cell: (c) => <Badge variant={c.getValue<string>() === "mcp" ? "brand" : "outline"}>{c.getValue<string>() === "mcp" ? "MCP" : "Chat"}</Badge>,
       },
-      { accessorKey: "tool", header: "Tool", cell: (c) => <span className="font-mono text-xs">{c.getValue<string>()}</span> },
+      { accessorKey: "tool", header: tr("Tool"), cell: (c) => <span className="font-mono text-xs">{c.getValue<string>()}</span> },
       {
         accessorKey: "ok",
-        header: "Result",
+        header: tr("Result"),
         cell: (c) =>
           c.getValue<boolean>() ? (
             <span className="inline-flex items-center gap-1 text-xs text-[var(--status-ok)]"><CheckCircle2 className="h-3.5 w-3.5" /> OK</span>
@@ -212,7 +210,7 @@ function AIActivityLog() {
             // The provider's error text renders right in the cell — a
             // title-only tooltip is unreachable by keyboard and easy to miss.
             <span className="inline-flex max-w-56 flex-col items-start text-xs text-[var(--status-error)]">
-              <span className="inline-flex items-center gap-1"><XCircle className="h-3.5 w-3.5" /> Failed</span>
+              <span className="inline-flex items-center gap-1"><XCircle className="h-3.5 w-3.5" />{tr(" Failed")}</span>
               {c.row.original.error && (
                 <span className="w-full truncate text-[10px] text-[var(--text-muted)]" data-tip={c.row.original.error}>
                   {c.row.original.error}
@@ -225,7 +223,7 @@ function AIActivityLog() {
     [],
   )
 
-  if (isError) return <ErrorState title="Couldn't load AI/MCP activity" onRetry={refetch} />
+  if (isError) return <ErrorState title={tr("Couldn't load AI/MCP activity")} onRetry={refetch} />
 
   return (
     <Card>
@@ -237,12 +235,11 @@ function AIActivityLog() {
           loading={isLoading}
           searchPlaceholder="Search tool calls..."
           exportName={`ferrum-ai-activity-${new Date().toISOString().slice(0, 10)}`}
-          emptyMessage="No AI or MCP tool calls recorded yet."
+          emptyMessage={tr("No AI or MCP tool calls recorded yet.")}
         />
         {!isLoading && (data?.length ?? 0) === 0 && (
           <p className="mt-3 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-            <Bot className="h-3.5 w-3.5" /> This fills in once someone uses the AI Assistant or connects an MCP client.
-          </p>
+            <Bot className="h-3.5 w-3.5" />{tr(" This fills in once someone uses the AI Assistant or connects an MCP client.")}</p>
         )}
       </CardContent>
     </Card>

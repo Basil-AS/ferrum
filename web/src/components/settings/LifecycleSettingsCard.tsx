@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -33,15 +34,12 @@ export function LifecycleSettingsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Snapshot retention</CardTitle>
-        <CardDescription>
-          Deletes snapshots older than this window automatically — a guest tagged <code className="font-mono text-xs">retain:14d</code> overrides it.
-          Nothing is ever deleted until "Enforce" is turned on below; until then every decision is only logged.
-        </CardDescription>
+        <CardTitle>{tr("Snapshot retention")}</CardTitle>
+        <CardDescription>{tr("Deletes snapshots older than this window automatically — a guest tagged ")}<code className="font-mono text-xs">retain:14d</code>{tr(" overrides it. Nothing is ever deleted until \"Enforce\" is turned on below; until then every decision is only logged.")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {query.isError ? (
-          <ErrorState title="Couldn't load lifecycle settings" onRetry={query.refetch} />
+          <ErrorState title={tr("Couldn't load lifecycle settings")} onRetry={query.refetch} />
         ) : query.isLoading ? (
           <div className="space-y-3" aria-busy>
             <Skeleton className="h-9 w-full" />
@@ -76,7 +74,7 @@ function LifecycleForm({ initial }: { initial: LifecycleSettings }) {
         enforce,
       }),
     onSuccess: (data) => {
-      toast.success("Lifecycle settings saved")
+      toast.success(tr("Lifecycle settings saved"))
       queryClient.setQueryData(["settings", "lifecycle"], data)
     },
     // Failure surfaces inline via <FormError> below, not a toast.
@@ -86,29 +84,27 @@ function LifecycleForm({ initial }: { initial: LifecycleSettings }) {
     <>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label>Fleet-wide retention (days)</Label>
+          <Label>{tr("Fleet-wide retention (days)")}</Label>
           <Input
             type="number"
             min={0}
             value={retentionDays}
             onChange={(e) => setRetentionDays(e.target.value)}
-            placeholder="0 = no fleet-wide default"
+            placeholder={tr("0 = no fleet-wide default")}
           />
         </div>
       </div>
       <div className="flex items-center justify-between rounded-md border border-[var(--border)] px-3 py-2.5">
         <div>
-          <p className="text-sm font-medium">Enforce (actually delete)</p>
-          <p className="text-xs text-[var(--text-muted)]">Off = dry-run only, every decision still logged to Audit Log.</p>
+          <p className="text-sm font-medium">{tr("Enforce (actually delete)")}</p>
+          <p className="text-xs text-[var(--text-muted)]">{tr("Off = dry-run only, every decision still logged to Audit Log.")}</p>
         </div>
-        <Switch aria-label="Enforce (actually delete)" checked={enforce} onCheckedChange={setEnforce} />
+        <Switch aria-label={tr("Enforce (actually delete)")} checked={enforce} onCheckedChange={setEnforce} />
       </div>
       <FormError
         message={save.error instanceof ApiError ? save.error.message : save.error ? "Couldn't save lifecycle settings — try again." : null}
       />
-      <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate()}>
-        Save
-      </Button>
+      <Button size="sm" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate()}>{tr("Save")}</Button>
     </>
   )
 }

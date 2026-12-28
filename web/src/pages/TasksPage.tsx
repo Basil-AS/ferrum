@@ -1,3 +1,4 @@
+import { formatLocale, t as tr } from "@/lib/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { CheckCircle2, Loader2, ScrollText, Square, Terminal, XCircle } from "lucide-react"
@@ -95,7 +96,7 @@ export function TasksPage() {
   const cancelMutation = useMutation({
     mutationFn: (task: FleetTask) => api.delete(`/connections/${task.connId}/nodes/${task.node}/tasks/${encodeURIComponent(task.upid)}`),
     onSuccess: () => {
-      toast.success("Task cancelled")
+      toast.success(tr("Task cancelled"))
       refetch()
       queryClient.invalidateQueries({ queryKey: ["inventory"] })
     },
@@ -105,8 +106,8 @@ export function TasksPage() {
   async function cancelTask(task: FleetTask) {
     const ok = await confirm({
       title: `Cancel ${task.type} on ${task.node}?`,
-      description: "Proxmox is asked to stop the task. Depending on the task type it may take a moment to actually terminate.",
-      confirmLabel: "Cancel task",
+      description: tr("Proxmox is asked to stop the task. Depending on the task type it may take a moment to actually terminate."),
+      confirmLabel: tr("Cancel task"),
     })
     if (ok) cancelMutation.mutate(task)
   }
@@ -148,19 +149,19 @@ export function TasksPage() {
     () => [
       {
         accessorKey: "starttime",
-        header: "When",
+        header: tr("When"),
         cell: (c) => (
           <div className="min-w-0 whitespace-nowrap">
-            <p className="text-xs font-medium tabular">{new Date(c.getValue<number>() * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</p>
-            <p className="text-[10px] text-[var(--text-muted)] tabular">{new Date(c.getValue<number>() * 1000).toLocaleDateString([], { month: "short", day: "numeric" })}</p>
+            <p className="text-xs font-medium tabular">{new Date(c.getValue<number>() * 1000).toLocaleTimeString(formatLocale(), { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</p>
+            <p className="text-[10px] text-[var(--text-muted)] tabular">{new Date(c.getValue<number>() * 1000).toLocaleDateString(formatLocale(), { month: "short", day: "numeric" })}</p>
           </div>
         ),
       },
-      { accessorKey: "connName", header: "Cluster", cell: (c) => <span className="block max-w-36 truncate text-xs font-medium" data-tip={c.getValue<string>()}>{c.getValue<string>()}</span> },
-      { accessorKey: "node", header: "Node", cell: (c) => <span className="block max-w-28 truncate font-mono text-xs" data-tip={c.getValue<string>()}>{c.getValue<string>()}</span> },
+      { accessorKey: "connName", header: tr("Cluster"), cell: (c) => <span className="block max-w-36 truncate text-xs font-medium" data-tip={c.getValue<string>()}>{c.getValue<string>()}</span> },
+      { accessorKey: "node", header: tr("Node"), cell: (c) => <span className="block max-w-28 truncate font-mono text-xs" data-tip={c.getValue<string>()}>{c.getValue<string>()}</span> },
       {
         accessorKey: "type",
-        header: "Task",
+        header: tr("Task"),
         cell: (c) => {
           const vmid = guestVmid(c.row.original)
           const label = <span className="block max-w-40 truncate text-xs" data-tip={c.getValue<string>()}>{taskLabel(c.row.original)}</span>
@@ -175,16 +176,16 @@ export function TasksPage() {
           )
         },
       },
-      { accessorKey: "user", header: "User", meta: { hideBelowMd: true }, cell: (c) => <span className="block max-w-32 truncate font-mono text-xs text-[var(--text-muted)]" data-tip={c.getValue<string>()}>{c.getValue<string>()}</span> },
+      { accessorKey: "user", header: tr("User"), meta: { hideBelowMd: true }, cell: (c) => <span className="block max-w-32 truncate font-mono text-xs text-[var(--text-muted)]" data-tip={c.getValue<string>()}>{c.getValue<string>()}</span> },
       {
         id: "duration",
-        header: "Duration",
+        header: tr("Duration"),
         meta: { hideBelowMd: true },
         cell: (c) => <span className="whitespace-nowrap font-mono text-xs text-[var(--text-muted)] tabular">{duration(c.row.original)}</span>,
       },
       {
         accessorKey: "status",
-        header: "Status",
+        header: tr("Status"),
         cell: (c) => {
           const raw = c.getValue<string>() || ""
           const failed = isFailed(c.row.original)
@@ -193,7 +194,7 @@ export function TasksPage() {
             // (e.g. a whole termproxy command) — truncate here, full text
             // lives in the log dialog.
             <div className="min-w-0 max-w-64">
-              <Badge variant={failed ? "error" : raw === "OK" ? "ok" : "warn"}>{failed ? "failed" : raw || "running"}</Badge>
+              <Badge variant={failed ? "error" : raw === "OK" ? "ok" : "warn"}>{failed ? tr("failed") : raw || "running"}</Badge>
               {failed && (
                 <p className="mt-0.5 truncate font-mono text-[11px] text-[var(--text-muted)]" data-tip={raw}>
                   {raw}
@@ -209,17 +210,17 @@ export function TasksPage() {
         size: 72,
         cell: (c) => (
           <div className="flex items-center justify-end gap-1">
-            <Hint label="View log">
-              <Button size="icon" variant="ghost" aria-label="View log" onClick={() => setLogTask(c.row.original)}>
+            <Hint label={tr("View log")}>
+              <Button size="icon" variant="ghost" aria-label={tr("View log")} onClick={() => setLogTask(c.row.original)}>
                 <ScrollText className="h-3.5 w-3.5" />
               </Button>
             </Hint>
             {!c.row.original.endtime && (
-              <Hint label="Cancel task">
+              <Hint label={tr("Cancel task")}>
                 <Button needs="manager" connId={c.row.original.connId}
                   size="icon"
                   variant="ghost-danger"
-                  aria-label="Cancel task"
+                  aria-label={tr("Cancel task")}
                   disabled={cancelMutation.isPending}
                   onClick={() => cancelTask(c.row.original)}
                 >
@@ -238,21 +239,21 @@ export function TasksPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Task Center"
-        description="Recent and running Proxmox tasks across every connected cluster and node."
+        title={tr("Task Center")}
+        description={tr("Recent and running Proxmox tasks across every connected cluster and node.")}
         icon={Terminal}
         onRefresh={() => void refetch()}
         refreshing={isLoading}
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <SummaryChip label="Running" value={counts.running} tone="warn" icon={<Loader2 className={cn("h-3.5 w-3.5", counts.running > 0 && "animate-spin")} />} active={onlyStatus === "running"} onClick={() => toggleStatus("running")} />
-        <SummaryChip label="Finished OK" value={counts.ok} tone="ok" icon={<CheckCircle2 className="h-3.5 w-3.5" />} active={onlyStatus === "ok"} onClick={() => toggleStatus("ok")} />
-        <SummaryChip label="Failed" value={counts.failed} tone="error" icon={<XCircle className="h-3.5 w-3.5" />} active={onlyStatus === "failed"} onClick={() => toggleStatus("failed")} />
+        <SummaryChip label={tr("Running")} value={counts.running} tone="warn" icon={<Loader2 className={cn("h-3.5 w-3.5", counts.running > 0 && "animate-spin")} />} active={onlyStatus === "running"} onClick={() => toggleStatus("running")} />
+        <SummaryChip label={tr("Finished OK")} value={counts.ok} tone="ok" icon={<CheckCircle2 className="h-3.5 w-3.5" />} active={onlyStatus === "ok"} onClick={() => toggleStatus("ok")} />
+        <SummaryChip label={tr("Failed")} value={counts.failed} tone="error" icon={<XCircle className="h-3.5 w-3.5" />} active={onlyStatus === "failed"} onClick={() => toggleStatus("failed")} />
       </div>
 
       {isError && (
-        <ErrorState title="Couldn't load tasks" message="The task list could not be fetched from your connections." onRetry={refetch} />
+        <ErrorState title={tr("Couldn't load tasks")} message="The task list could not be fetched from your connections." onRetry={refetch} />
       )}
 
       {!isError && (
@@ -273,7 +274,7 @@ export function TasksPage() {
                   selected={connFilter}
                   onChange={(v) => setConnFilter(v)}
                   allLabel="All clusters"
-                  label="Filter by cluster"
+                  label={tr("Filter by cluster")}
                   className="w-44"
                 />
                 <MultiSelect
@@ -281,25 +282,23 @@ export function TasksPage() {
                   selected={nodeFilter}
                   onChange={setNodeFilter}
                   allLabel="All nodes"
-                  label="Filter by node"
+                  label={tr("Filter by node")}
                   className="w-40"
                 />
                 <MultiSelect
                   options={[
-                    { value: "running", label: "Running" },
-                    { value: "ok", label: "Finished OK" },
-                    { value: "failed", label: "Failed" },
+                    { value: "running", label: tr("Running") },
+                    { value: "ok", label: tr("Finished OK") },
+                    { value: "failed", label: tr("Failed") },
                   ]}
                   selected={statusFilter}
                   onChange={setStatusFilter}
                   allLabel="All statuses"
-                  label="Filter by status"
+                  label={tr("Filter by status")}
                   className="w-40"
                 />
                 {(connFilter.length > 0 || nodeFilter.length > 0 || statusFilter.length > 0) && (
-                  <Button size="sm" variant="ghost" onClick={() => (setConnFilter([]), setNodeFilter([]), setStatusFilter([]))}>
-                    Reset filters
-                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => (setConnFilter([]), setNodeFilter([]), setStatusFilter([]))}>{tr("Reset filters")}</Button>
                 )}
               </div>
             }
@@ -314,7 +313,7 @@ export function TasksPage() {
             <DialogTitle>{logTask && taskLabel(logTask)}</DialogTitle>
             <DialogDescription>
               {logTask?.node} · {logTask?.connName}
-              {logTask && !logTask.endtime && <span className="ml-2 text-[var(--status-warn)]">· running, log follows live</span>}
+              {logTask && !logTask.endtime && <span className="ml-2 text-[var(--status-warn)]">{tr("· running, log follows live")}</span>}
               {logTask && isFailed(logTask) && (
                 <p className="mt-1 break-all font-mono text-[11px] text-[var(--status-error)]">{logTask.status}</p>
               )}

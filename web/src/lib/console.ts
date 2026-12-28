@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { toast } from "sonner"
 import type { ClusterResource } from "@/lib/api"
 
@@ -103,7 +104,7 @@ export function isConsoleReadyMessage(data: unknown): boolean {
 export function openConsolePopup(url: string, features: string, mintTicket: () => Promise<ConsoleHandoff>): void {
   const popup = window.open(url, "_blank", features)
   if (!popup) {
-    toast.error("Popup blocked — allow popups for this site to open the console/shell.")
+    toast.error(tr("Popup blocked — allow popups for this site to open the console/shell."))
     return
   }
   const onMessage = (evt: MessageEvent) => {

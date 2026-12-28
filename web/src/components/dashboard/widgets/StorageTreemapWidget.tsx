@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n"
 import { TreemapChart } from "@/components/charts/TreemapChart"
 import type { WidgetSettings } from "@/lib/dashboardTypes"
 import { useScopedInventory } from "@/lib/fleet"
@@ -26,15 +27,13 @@ export function StorageTreemapWidget({ settings }: { settings: WidgetSettings })
     .sort((a, b) => b.size - a.size)
 
   if (tiles.length === 0) {
-    return <p className="text-sm text-[var(--text-muted)]">No storage reporting usage yet.</p>
+    return <p className="text-sm text-[var(--text-muted)]">{tr("No storage reporting usage yet.")}</p>
   }
 
   return (
     <div>
       <TreemapChart data={tiles} valueFormatter={formatBytes} height={190} />
-      <p className="mt-1 text-center text-[10px] text-[var(--text-faint)]">
-        Area = used space · darker = closer to full
-      </p>
+      <p className="mt-1 text-center text-[10px] text-[var(--text-faint)]">{tr("Area = used space · darker = closer to full")}</p>
     </div>
   )
 }
