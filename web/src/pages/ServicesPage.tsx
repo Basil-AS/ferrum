@@ -4,7 +4,8 @@ import { useState } from "react"
 import { Link } from "react-router-dom"
 import { toast } from "sonner"
 import { ServiceBadges } from "@/components/dashboard/widgets/ServicesWidget"
-import { ServiceEditor, serviceEditorCopy } from "@/components/inventory/ServiceEditor"
+import { ServiceEditor, serviceEditorCopy, type ServiceDraft } from "@/components/inventory/ServiceEditor"
+import { ServiceDiscovery, discoveryCopy } from "@/components/inventory/ServiceDiscovery"
 import { useAuth } from "@/lib/auth"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -17,7 +18,8 @@ export function ServicesPage() {
   const t = servicesCopy[language]
   const editorText=serviceEditorCopy[language]
   const { user }=useAuth()
-  const [editor,setEditor]=useState<{row?:ServiceStatus}|null>(null)
+  const [editor,setEditor]=useState<{row?:ServiceStatus;initial?:Partial<ServiceDraft>}|null>(null)
+  const [discovery,setDiscovery]=useState(false)
   const query = useServices()
   const client = useQueryClient()
   const confirm = useConfirm()
@@ -39,11 +41,13 @@ export function ServicesPage() {
   const format = (date?: string) => date ? new Date(date).toLocaleString(language === "ru" ? "ru-RU" : "en-US") : t.noTime
 
   return <div className="space-y-5">
-    {editor&&<ServiceEditor row={editor.row} language={language} onClose={()=>setEditor(null)}/>}
+    {editor&&<ServiceEditor row={editor.row} initial={editor.initial} language={language} onClose={()=>setEditor(null)}/>}
+    {discovery&&user?.isAdmin&&<ServiceDiscovery language={language} services={rows} onClose={()=>setDiscovery(false)} onImport={candidate=>{setDiscovery(false);setEditor({initial:{name:candidate.name,connectionId:candidate.connectionId,guestId:candidate.guestId}})}}/>}
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><h1 className="text-2xl font-semibold">{t.title}</h1><p className="text-sm text-[var(--text-muted)]">{t.description}</p></div>
       <div className="flex flex-wrap items-center gap-2">
         {user?.isAdmin&&<Button size="sm" onClick={()=>setEditor({})}>{editorText.add}</Button>}
+        {user?.isAdmin&&<Button size="sm" variant="secondary" onClick={()=>setDiscovery(true)}>{discoveryCopy[language].title}</Button>}
         <Button size="sm" variant="secondary" onClick={() => { const next = language === "ru" ? "en" : "ru"; saveServiceLanguage(next); setLanguage(next) }} aria-label="English / Русский">{language === "ru" ? "EN" : "RU"}</Button>
         <Button size="sm" variant="secondary" disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCw className="h-4 w-4" />{t.refresh}</Button>
       </div>

@@ -92,3 +92,14 @@ browser, never fetched by Ferrum. A web entry without a probe reports unknown
 application health. The existing guest dialog remains the path for native
 Proxmox controls. An absent deployment probe after a configuration change is
 treated as unconfigured until restored or changed.
+
+## Discover application candidates
+
+Open Discover services. Ferrum reuses the authorized Proxmox inventory and
+automatically refreshes candidates while the dialog is open. It excludes
+templates, already-linked guests, backup servers and stale/offline inventory.
+Tag a guest `ferrum-service` in Proxmox to prioritize it or use the tag filter.
+Import pre-fills a web catalog record for review; it never starts a guest,
+installs an agent, scans the LAN, probes guessed addresses or interprets a VM's
+power state as application health. Multiple applications sharing one guest can
+still be added manually. Configure an approved health probe after import.
