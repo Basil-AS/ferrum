@@ -11,7 +11,7 @@ const service = { id: "app", name: "Example app", connectionId: "cluster", guest
 
 function mount(isAdmin: boolean) {
   const request = vi.fn((url: string, init?: RequestInit) => {
-    const data = url.includes("setup-status") ? { needsSetup: false } : url.includes("/auth/me") ? { id: "u", isAdmin, access: { default: "viewer", connections: {} } } : init?.method === "POST" ? { status: "accepted" } : [{ ...service, actions: isAdmin ? service.actions : [] }]
+    const data = url.endsWith("/connections/")||url.endsWith("/services/probes")?[]:url.includes("setup-status") ? { needsSetup: false } : url.includes("/auth/me") ? { id: "u", isAdmin, access: { default: "viewer", connections: {} } } : init?.method === "POST" ? { status: "accepted" } : [{ ...service, actions: isAdmin ? service.actions : [] }]
     return Promise.resolve(new Response(JSON.stringify(data), { headers: { "content-type": "application/json" } }))
   })
   vi.stubGlobal("fetch", request)
@@ -33,6 +33,13 @@ describe("Services page", () => {
     expect(request.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false)
     await user.click(await screen.findByRole("button", { name: "Confirm" }))
     await waitFor(() => expect(request.mock.calls.some(([url, init]) => url.endsWith("/services/app/actions/update") && init?.method === "POST")).toBe(true))
+  })
+  it("allows administrators to open the catalog editor", async () => {
+    mount(true)
+    const user=userEvent.setup()
+    await user.click(await screen.findByRole("button",{name:"Add service"}))
+    expect(await screen.findByRole("dialog")).toBeInTheDocument()
+    expect(screen.getByRole("button",{name:"Save"})).toBeDisabled()
   })
   it("does not render lifecycle actions for a viewer and switches to Russian", async () => {
     mount(false)

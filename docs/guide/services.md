@@ -78,3 +78,17 @@ receive health transitions and newly reported updates.
   service names may be included in these notifications.
 - Automatic update installation is deliberately not enabled; check
   freshness and review the intended version before confirming an update.
+
+## Manage the catalog in the web UI
+
+Administrators can add, edit and remove web-managed entries in Services.
+Names, links and Proxmox connection/VMID mappings live in Ferrum's existing
+SQLite or Postgres database. Removing entries does not delete their guests.
+YAML-owned entries and commands remain immutable from the web. Add exact
+trusted health endpoints using `serviceProbes` in the configuration file;
+administrators may select a probe by ID but cannot change its URL, headers,
+body match or expected status. The application link is only opened by the
+browser, never fetched by Ferrum. A web entry without a probe reports unknown
+application health. The existing guest dialog remains the path for native
+Proxmox controls. An absent deployment probe after a configuration change is
+treated as unconfigured until restored or changed.

@@ -4,6 +4,8 @@ import { useState } from "react"
 import { Link } from "react-router-dom"
 import { toast } from "sonner"
 import { ServiceBadges } from "@/components/dashboard/widgets/ServicesWidget"
+import { ServiceEditor, serviceEditorCopy } from "@/components/inventory/ServiceEditor"
+import { useAuth } from "@/lib/auth"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useConfirm } from "@/components/ui/confirm-dialog"
@@ -13,6 +15,9 @@ import { guestPath, safeServiceLink, saveServiceLanguage, serviceLanguage, servi
 export function ServicesPage() {
   const [language, setLanguage] = useState(serviceLanguage)
   const t = servicesCopy[language]
+  const editorText=serviceEditorCopy[language]
+  const { user }=useAuth()
+  const [editor,setEditor]=useState<{row?:ServiceStatus}|null>(null)
   const query = useServices()
   const client = useQueryClient()
   const confirm = useConfirm()
@@ -22,6 +27,9 @@ export function ServicesPage() {
     onSuccess: () => { toast.success(t.accepted); void client.invalidateQueries({ queryKey: ["services"] }) },
     onError: (error) => toast.error(error instanceof ApiError && error.status === 409 ? t.busy : t.errorState),
   })
+  const remove=useMutation({mutationFn:(id:string)=>api.delete("/services/"+encodeURIComponent(id)),onSuccess:()=>{void client.invalidateQueries({queryKey:["services"]})},onError:()=>toast.error(t.errorState)})
+  const deleteLabel=language==="ru"?"Удалить":"Delete"
+  const removeRow=async(row:ServiceStatus)=>{if(await confirm({title:deleteLabel+" · "+row.name,description:language==="ru"?"Удаляется только запись каталога, а не VM/LXC.":"Only the catalog entry is removed, not the VM/LXC.",confirmLabel:deleteLabel,cancelLabel:t.cancel,destructive:true})) remove.mutate(row.id)}
   const run = async (row: ServiceStatus, name: ServiceAction) => {
     if (!await confirm({ title: label(name) + " · " + row.name, description: t.warning, confirmLabel: t.confirm, cancelLabel: t.cancel, destructive: ["stop", "restart", "update"].includes(name) })) return
     action.mutate({ id: row.id, action: name })
@@ -31,9 +39,11 @@ export function ServicesPage() {
   const format = (date?: string) => date ? new Date(date).toLocaleString(language === "ru" ? "ru-RU" : "en-US") : t.noTime
 
   return <div className="space-y-5">
+    {editor&&<ServiceEditor row={editor.row} language={language} onClose={()=>setEditor(null)}/>}
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><h1 className="text-2xl font-semibold">{t.title}</h1><p className="text-sm text-[var(--text-muted)]">{t.description}</p></div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {user?.isAdmin&&<Button size="sm" onClick={()=>setEditor({})}>{editorText.add}</Button>}
         <Button size="sm" variant="secondary" onClick={() => { const next = language === "ru" ? "en" : "ru"; saveServiceLanguage(next); setLanguage(next) }} aria-label="English / Русский">{language === "ru" ? "EN" : "RU"}</Button>
         <Button size="sm" variant="secondary" disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCw className="h-4 w-4" />{t.refresh}</Button>
       </div>
@@ -59,6 +69,7 @@ export function ServicesPage() {
               {row.actions.length > 0 && <div className="flex flex-wrap gap-2 border-t border-[var(--border)] pt-3">
                 {row.actions.map(name => <Button key={name} adminOnly size="sm" variant="secondary" disabled={busy} onClick={() => void run(row, name)}>{label(name)}</Button>)}
               </div>}
+              {user?.isAdmin&&row.managed&&<div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" onClick={()=>setEditor({row})}>{editorText.edit}</Button><Button size="sm" variant="ghost" disabled={remove.isPending} onClick={()=>void removeRow(row)}>{deleteLabel}</Button></div>}
               {row.operation && <div role="status" className="text-xs text-[var(--text-muted)]">{label(row.operation.action)}: {t[row.operation.outcome]} · {format(row.operation.finishedAt ?? row.operation.startedAt)}</div>}
             </CardContent>
           </Card>

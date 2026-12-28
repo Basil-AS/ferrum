@@ -56,11 +56,12 @@ type OIDCConfig struct {
 }
 
 type Config struct {
-	Server   ServerConfig    `yaml:"server"`
-	DB       DBConfig        `yaml:"db"`
-	Secret   string          `yaml:"secret"`
-	OIDC     OIDCConfig      `yaml:"oidc"`
-	Services []services.Spec `yaml:"services"`
+	Server        ServerConfig     `yaml:"server"`
+	DB            DBConfig         `yaml:"db"`
+	Secret        string           `yaml:"secret"`
+	OIDC          OIDCConfig       `yaml:"oidc"`
+	Services      []services.Spec  `yaml:"services"`
+	ServiceProbes []services.Probe `yaml:"serviceProbes"`
 }
 
 func defaults() Config {
@@ -97,6 +98,9 @@ func Load(path string) (Config, error) {
 	}
 
 	applyEnv(&cfg)
+	if err := services.ValidateProbes(cfg.ServiceProbes); err != nil {
+		return cfg, err
+	}
 	if err := services.Validate(cfg.Services); err != nil {
 		return cfg, err
 	}

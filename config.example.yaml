@@ -79,3 +79,12 @@ oidc:
 #     actions:
 #       check: ["/usr/local/libexec/example-check"]
 #       update: ["/usr/local/libexec/example-update"]
+
+# Optional trusted exact health endpoints selectable by administrators when
+# creating a catalog entry in the web UI. No URL/path/command input is accepted
+# by the web API. Do not choose endpoints containing credentials or side effects.
+# serviceProbes:
+#   - id: example-health
+#     name: Example health endpoint
+#     url: https://app.example.org/health
+#     status: 200
