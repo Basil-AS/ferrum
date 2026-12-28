@@ -10,12 +10,25 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-func (s *Server) ConfigureServices(specs []services.Spec) {
+func (s *Server) ConfigureServices(specs []services.Spec, probes ...[]services.Probe) error {
+	if len(probes) > 0 {
+		s.serviceProbes = probes[0]
+	}
 	s.services = services.New(specs, func(ctx context.Context, title, message string) {
 		for _, err := range s.Notifier().Notify(ctx, title, message) {
 			slog.Warn("service notification failed", "error", err)
 		}
 	})
+	records, err := s.webServices(context.Background())
+	if err != nil {
+		return err
+	}
+	managed, err := s.compileWebServices(records)
+	if err != nil {
+		return err
+	}
+	s.services.ReplaceManaged(managed)
+	return nil
 }
 func (s *Server) RunServices(ctx context.Context) {
 	if s.services != nil {

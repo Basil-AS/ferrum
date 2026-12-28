@@ -43,6 +43,8 @@ type Source struct {
 
 // Spec is read only from the server configuration, not from end-user input.
 type Spec struct {
+	Managed        bool   `yaml:"-"`
+	ProbeID        string `yaml:"-"`
 	ID             string `yaml:"id"`
 	Name           string `yaml:"name"`
 	ConnectionID   string `yaml:"connectionId"`
@@ -67,6 +69,8 @@ type Operation struct {
 }
 
 type Status struct {
+	Managed           bool       `json:"managed,omitempty"`
+	ProbeID           string     `json:"probeId,omitempty"`
 	ID                string     `json:"id"`
 	Name              string     `json:"name"`
 	ConnectionID      string     `json:"connectionId,omitempty"`
@@ -146,21 +150,23 @@ type job struct {
 }
 
 type Manager struct {
-	specs   []Spec
-	client  *http.Client
-	mu      sync.RWMutex
-	rows    map[string]Status
-	busy    bool
-	jobs    chan job
-	refresh chan struct{}
-	notify  func(context.Context, string, string)
+	specs      []Spec
+	configured []Spec
+	generation uint64
+	client     *http.Client
+	mu         sync.RWMutex
+	rows       map[string]Status
+	busy       bool
+	jobs       chan job
+	refresh    chan struct{}
+	notify     func(context.Context, string, string)
 }
 
 func New(specs []Spec, notify func(context.Context, string, string)) *Manager {
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	// Do not leak local probes through an environment-configured HTTP proxy.
 	tr.Proxy = nil
-	m := &Manager{specs: specs, client: &http.Client{Transport: tr, Timeout: 5 * time.Second,
+	m := &Manager{specs: specs, configured: append([]Spec(nil), specs...), client: &http.Client{Transport: tr, Timeout: 5 * time.Second,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
 		rows: map[string]Status{}, jobs: make(chan job, 1), refresh: make(chan struct{}, 1), notify: notify}
 	for _, s := range specs {
@@ -169,7 +175,7 @@ func New(specs []Spec, notify func(context.Context, string, string)) *Manager {
 			actions = append(actions, a)
 		}
 		sort.Strings(actions)
-		m.rows[s.ID] = Status{ID: s.ID, Name: s.Name, ConnectionID: s.ConnectionID, GuestID: s.GuestID, Link: s.Link, Health: "unknown", Updates: "unknown", Actions: actions}
+		m.rows[s.ID] = Status{Managed: s.Managed, ProbeID: s.ProbeID, ID: s.ID, Name: s.Name, ConnectionID: s.ConnectionID, GuestID: s.GuestID, Link: s.Link, Health: "unknown", Updates: "unknown", Actions: actions}
 	}
 	return m
 }
@@ -217,9 +223,7 @@ func (m *Manager) Start(id, action string, done func(string)) error {
 // Run is tied to server shutdown. One action at a time avoids concurrently
 // recreating a guest, updating its dependencies, or racing its backup.
 func (m *Manager) Run(ctx context.Context) {
-	if len(m.specs) == 0 {
-		return
-	}
+
 	var wg sync.WaitGroup
 	wg.Go(func() {
 		ticker := time.NewTicker(pollInterval)
@@ -280,19 +284,30 @@ func (m *Manager) Run(ctx context.Context) {
 func (m *Manager) poll(ctx context.Context, versions bool) {
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, 8)
-	for _, s := range m.specs {
+	m.mu.RLock()
+	specs := append([]Spec(nil), m.specs...)
+	generation := m.generation
+	m.mu.RUnlock()
+	for _, s := range specs {
 		select {
 		case <-ctx.Done():
 			wg.Wait()
 			return
 		case sem <- struct{}{}:
 		}
-		wg.Go(func() { defer func() { <-sem }(); m.pollOne(ctx, s, versions) })
+		wg.Go(func() { defer func() { <-sem }(); m.pollGeneration(ctx, s, versions, generation) })
 	}
 	wg.Wait()
 }
 
 func (m *Manager) pollOne(ctx context.Context, s Spec, versions bool) {
+	m.mu.RLock()
+	generation := m.generation
+	m.mu.RUnlock()
+	m.pollGeneration(ctx, s, versions, generation)
+}
+
+func (m *Manager) pollGeneration(ctx context.Context, s Spec, versions bool, generation uint64) {
 	health := "unknown"
 	var checked *time.Time
 	var latency int64
@@ -340,6 +355,10 @@ func (m *Manager) pollOne(ctx context.Context, s Spec, versions bool) {
 		versionAt = &now
 	}
 	m.mu.Lock()
+	if generation != m.generation {
+		m.mu.Unlock()
+		return
+	}
 	row := m.rows[s.ID]
 	oldHealth, oldUpdates := row.Health, row.Updates
 	row.Health, row.CheckedAt, row.LatencyMS = health, checked, latency
@@ -474,4 +493,30 @@ func jsonString(v any, pointer string) (string, bool) {
 	}
 	str, ok := v.(string)
 	return str, ok
+}
+
+// CheckManaged validates a replacement against the immutable YAML catalog.
+func (m *Manager) CheckManaged(specs []Spec) error {
+	return Validate(append(append([]Spec(nil), m.configured...), specs...))
+}
+
+// ReplaceManaged swaps web records without altering deployment-owned actions.
+func (m *Manager) ReplaceManaged(specs []Spec) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.generation++
+	all := append(append([]Spec(nil), m.configured...), specs...)
+	for _, old := range m.specs {
+		if old.Managed {
+			delete(m.rows, old.ID)
+		}
+	}
+	for _, spec := range specs {
+		m.rows[spec.ID] = Status{ID: spec.ID, Name: spec.Name, ConnectionID: spec.ConnectionID, GuestID: spec.GuestID, Link: spec.Link, Managed: true, ProbeID: spec.ProbeID, Health: "unknown", Updates: "unknown", Actions: []string{}}
+	}
+	m.specs = all
+	select {
+	case m.refresh <- struct{}{}:
+	default:
+	}
 }

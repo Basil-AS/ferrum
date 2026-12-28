@@ -4,6 +4,8 @@ import { api } from "@/lib/api"
 export type ServiceAction = "start" | "stop" | "restart" | "check" | "update"
 export interface ServiceStatus {
   id: string
+  managed?: boolean
+  probeId?: string
   name: string
   connectionId?: string
   guestId?: number

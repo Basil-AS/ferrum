@@ -34,14 +34,16 @@ import (
 )
 
 type Server struct {
-	db          *store.DB
-	auth        *auth.Service
-	secrets     *secrets.Box
-	connections *connections.Resolver
-	mcp         *mcp.Server
-	options     ServerOptions
-	services    *services.Manager
-	web         *webAssets // nil until SetWebFS is called
+	db               *store.DB
+	auth             *auth.Service
+	secrets          *secrets.Box
+	connections      *connections.Resolver
+	mcp              *mcp.Server
+	options          ServerOptions
+	services         *services.Manager
+	serviceProbes    []services.Probe
+	serviceCatalogMu sync.Mutex
+	web              *webAssets // nil until SetWebFS is called
 
 	oidcMu sync.RWMutex
 	oidc   *auth.OIDCClient // nil when SSO isn't configured; guarded because the settings UI can replace it at any time
@@ -625,6 +627,10 @@ func (s *Server) Router() http.Handler {
 			})
 
 			r.Get("/services", s.listServices)
+			r.With(s.requireAdmin, s.requireSession).Get("/services/probes", s.listServiceProbes)
+			r.With(s.requireAdmin, s.requireSession).Post("/services", s.saveWebService)
+			r.With(s.requireAdmin, s.requireSession).Put("/services/{id}", s.saveWebService)
+			r.With(s.requireAdmin, s.requireSession).Delete("/services/{id}", s.deleteWebService)
 			r.With(s.requireAdmin, s.requireSession).Post("/services/{id}/actions/{action}", s.serviceAction)
 
 			r.Route("/inventory", func(r chi.Router) {

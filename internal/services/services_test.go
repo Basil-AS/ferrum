@@ -128,3 +128,28 @@ func TestActions(t *testing.T) {
 		}
 	}
 }
+
+func TestManagedCatalogDropsStalePoll(t *testing.T) {
+	gate := make(chan struct{})
+	started := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { close(started); <-gate; fmt.Fprint(w, "ok") }))
+	defer srv.Close()
+	m := New([]Spec{{ID: "static", Name: "Static"}}, nil)
+	spec := Spec{ID: "web-test", Name: "Old", Managed: true, HealthURL: srv.URL}
+	m.ReplaceManaged([]Spec{spec})
+	done := make(chan struct{})
+	go func() { m.poll(t.Context(), true); close(done) }()
+	<-started
+	m.ReplaceManaged(nil)
+	close(gate)
+	<-done
+	rows := m.List()
+	if len(rows) != 1 || rows[0].ID != "static" {
+		t.Fatal(rows)
+	}
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	if _, exists := m.rows[spec.ID]; exists {
+		t.Fatal("stale poll resurrected deleted entry")
+	}
+}
