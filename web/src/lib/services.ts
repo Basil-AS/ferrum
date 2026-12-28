@@ -2,7 +2,9 @@ import { useQuery } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 
 export type ServiceAction = "start" | "stop" | "restart" | "check" | "update"
+export interface ReleaseSource { provider: "" | "github" | "dockerhub" | "ghcr"; repository: string; tag: string; installedVersion: string }
 export interface ServiceStatus {
+  release?: ReleaseSource
   id: string
   managed?: boolean
   probeId?: string

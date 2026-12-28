@@ -43,18 +43,19 @@ type Source struct {
 
 // Spec is read only from the server configuration, not from end-user input.
 type Spec struct {
-	Managed        bool   `yaml:"-"`
-	ProbeID        string `yaml:"-"`
-	ID             string `yaml:"id"`
-	Name           string `yaml:"name"`
-	ConnectionID   string `yaml:"connectionId"`
-	GuestID        int    `yaml:"guestId"`
-	Link           string `yaml:"link"`
-	HealthURL      string `yaml:"healthUrl"`
-	HealthStatus   int    `yaml:"healthStatus"`
-	HealthContains string `yaml:"healthContains"`
-	Installed      Source `yaml:"installed"`
-	Latest         Source `yaml:"latest"`
+	Release        ReleaseSpec `yaml:"release"`
+	Managed        bool        `yaml:"-"`
+	ProbeID        string      `yaml:"-"`
+	ID             string      `yaml:"id"`
+	Name           string      `yaml:"name"`
+	ConnectionID   string      `yaml:"connectionId"`
+	GuestID        int         `yaml:"guestId"`
+	Link           string      `yaml:"link"`
+	HealthURL      string      `yaml:"healthUrl"`
+	HealthStatus   int         `yaml:"healthStatus"`
+	HealthContains string      `yaml:"healthContains"`
+	Installed      Source      `yaml:"installed"`
+	Latest         Source      `yaml:"latest"`
 	// UpdateState is optional, e.g. a field from a release-check report.
 	// Accepts only "ok", "update", "error" or "unknown".
 	UpdateState Source              `yaml:"updateState"`
@@ -69,22 +70,23 @@ type Operation struct {
 }
 
 type Status struct {
-	Managed           bool       `json:"managed,omitempty"`
-	ProbeID           string     `json:"probeId,omitempty"`
-	ID                string     `json:"id"`
-	Name              string     `json:"name"`
-	ConnectionID      string     `json:"connectionId,omitempty"`
-	GuestID           int        `json:"guestId,omitempty"`
-	Link              string     `json:"link,omitempty"`
-	Health            string     `json:"health"`
-	CheckedAt         *time.Time `json:"checkedAt,omitempty"`
-	LatencyMS         int64      `json:"latencyMs"`
-	Installed         string     `json:"installed,omitempty"`
-	Latest            string     `json:"latest,omitempty"`
-	Updates           string     `json:"updates"`
-	VersionsCheckedAt *time.Time `json:"versionsCheckedAt,omitempty"`
-	Actions           []string   `json:"actions"`
-	Operation         *Operation `json:"operation,omitempty"`
+	Release           *ReleaseSpec `json:"release,omitempty"`
+	Managed           bool         `json:"managed,omitempty"`
+	ProbeID           string       `json:"probeId,omitempty"`
+	ID                string       `json:"id"`
+	Name              string       `json:"name"`
+	ConnectionID      string       `json:"connectionId,omitempty"`
+	GuestID           int          `json:"guestId,omitempty"`
+	Link              string       `json:"link,omitempty"`
+	Health            string       `json:"health"`
+	CheckedAt         *time.Time   `json:"checkedAt,omitempty"`
+	LatencyMS         int64        `json:"latencyMs"`
+	Installed         string       `json:"installed,omitempty"`
+	Latest            string       `json:"latest,omitempty"`
+	Updates           string       `json:"updates"`
+	VersionsCheckedAt *time.Time   `json:"versionsCheckedAt,omitempty"`
+	Actions           []string     `json:"actions"`
+	Operation         *Operation   `json:"operation,omitempty"`
 }
 
 func validURL(raw string) bool {
@@ -124,6 +126,9 @@ func Validate(specs []Spec) error {
 			len(s.HealthContains) > 4096 || !s.Installed.validate() || !s.Latest.validate() || !s.UpdateState.validate() {
 			return fmt.Errorf("invalid endpoint or source for service %s", s.ID)
 		}
+		if !s.Release.valid() || (s.Release.enabled() && (!s.Latest.empty() || !s.UpdateState.empty() || (!s.Installed.empty() && s.Release.InstalledVersion != ""))) {
+			return fmt.Errorf("invalid native release source for %s", s.ID)
+		}
 		for action, argv := range s.Actions {
 			switch action {
 			case "start", "stop", "restart", "check", "update":
@@ -153,6 +158,7 @@ type Manager struct {
 	specs      []Spec
 	configured []Spec
 	generation uint64
+	releases   releaseCache
 	client     *http.Client
 	mu         sync.RWMutex
 	rows       map[string]Status
@@ -166,7 +172,7 @@ func New(specs []Spec, notify func(context.Context, string, string)) *Manager {
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	// Do not leak local probes through an environment-configured HTTP proxy.
 	tr.Proxy = nil
-	m := &Manager{specs: specs, configured: append([]Spec(nil), specs...), client: &http.Client{Transport: tr, Timeout: 5 * time.Second,
+	m := &Manager{releases: releaseCache{rows: map[string]releaseCacheRow{}}, specs: specs, configured: append([]Spec(nil), specs...), client: &http.Client{Transport: tr, Timeout: 5 * time.Second,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
 		rows: map[string]Status{}, jobs: make(chan job, 1), refresh: make(chan struct{}, 1), notify: notify}
 	for _, s := range specs {
@@ -175,7 +181,7 @@ func New(specs []Spec, notify func(context.Context, string, string)) *Manager {
 			actions = append(actions, a)
 		}
 		sort.Strings(actions)
-		m.rows[s.ID] = Status{Managed: s.Managed, ProbeID: s.ProbeID, ID: s.ID, Name: s.Name, ConnectionID: s.ConnectionID, GuestID: s.GuestID, Link: s.Link, Health: "unknown", Updates: "unknown", Actions: actions}
+		m.rows[s.ID] = Status{Release: releaseInfo(s.Release), Managed: s.Managed, ProbeID: s.ProbeID, ID: s.ID, Name: s.Name, ConnectionID: s.ConnectionID, GuestID: s.GuestID, Link: s.Link, Health: "unknown", Updates: "unknown", Actions: actions}
 	}
 	return m
 }
@@ -187,6 +193,10 @@ func (m *Manager) List() []Status {
 	for _, s := range m.specs {
 		row := m.rows[s.ID]
 		row.Actions = append([]string{}, row.Actions...)
+		if row.Release != nil {
+			r := *row.Release
+			row.Release = &r
+		}
 		if row.Operation != nil {
 			op := *row.Operation
 			row.Operation = &op
@@ -329,12 +339,22 @@ func (m *Manager) pollGeneration(ctx context.Context, s Spec, versions bool, gen
 	}
 	installed, latest, updates := "", "", "unknown"
 	var versionAt *time.Time
-	if versions && (!s.Installed.empty() || !s.Latest.empty() || !s.UpdateState.empty()) {
+	if versions && (s.Release.enabled() || !s.Installed.empty() || !s.Latest.empty() || !s.UpdateState.empty()) {
 		var ok1, ok2, ok3 bool
 		installed, ok1 = m.value(ctx, s.Installed)
 		latest, ok2 = m.value(ctx, s.Latest)
 		explicit, ok3 := m.value(ctx, s.UpdateState)
-		if !ok1 || !ok2 || !ok3 {
+		if s.Release.enabled() {
+			if s.Installed.empty() {
+				installed = s.Release.InstalledVersion
+			}
+			latest, ok2 = m.nativeLatest(ctx, s.Release)
+			if !ok1 || !ok2 {
+				updates = "error"
+			} else {
+				updates = releaseState(s.Release, installed, latest)
+			}
+		} else if !ok1 || !ok2 || !ok3 {
 			updates = "error"
 		} else if !s.UpdateState.empty() {
 			switch explicit {
@@ -512,11 +532,18 @@ func (m *Manager) ReplaceManaged(specs []Spec) {
 		}
 	}
 	for _, spec := range specs {
-		m.rows[spec.ID] = Status{ID: spec.ID, Name: spec.Name, ConnectionID: spec.ConnectionID, GuestID: spec.GuestID, Link: spec.Link, Managed: true, ProbeID: spec.ProbeID, Health: "unknown", Updates: "unknown", Actions: []string{}}
+		m.rows[spec.ID] = Status{Release: releaseInfo(spec.Release), ID: spec.ID, Name: spec.Name, ConnectionID: spec.ConnectionID, GuestID: spec.GuestID, Link: spec.Link, Managed: true, ProbeID: spec.ProbeID, Health: "unknown", Updates: "unknown", Actions: []string{}}
 	}
 	m.specs = all
 	select {
 	case m.refresh <- struct{}{}:
 	default:
 	}
+}
+
+func releaseInfo(r ReleaseSpec) *ReleaseSpec {
+	if !r.enabled() {
+		return nil
+	}
+	return &r
 }
